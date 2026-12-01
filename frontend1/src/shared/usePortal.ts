@@ -516,9 +516,9 @@ export function usePortal() {
     await refreshData();
   };
 
-  const handleEndSession = async (sessionId: string, declined = false) => {
+  const handleEndSession = async (sessionId: string) => {
     endedBySelfRef.current = sessionId;
-    await api.endSession(sessionId, declined);
+    await api.endSession(sessionId);
     await refreshData();
   };
 

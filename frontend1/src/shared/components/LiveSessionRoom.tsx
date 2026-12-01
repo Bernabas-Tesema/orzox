@@ -33,7 +33,6 @@ import {
   Maximize2,
   Minimize2,
   X,
-  XCircle,
   ChevronUp,
   ChevronDown,
 } from 'lucide-react';
@@ -49,9 +48,9 @@ interface ChatMessageItem {
 interface LiveSessionRoomProps {
   session: InterpretationSession;
   currentUser: User;
-  onEndSession: (sessionId: string, declined?: boolean) => Promise<void>;
+  onEndSession: (sessionId: string) => Promise<void>;
   onClose: () => void;
-  onCallFinished?: (sessionId: string, status?: string) => void;
+  onCallFinished?: (sessionId: string) => void;
   onOpenCompletionModal: (sessionId: string) => void;
   onTakeWaitingCall?: (reference: string) => Promise<void>;
   pendingCompletionSessionIds?: string[];
@@ -488,10 +487,10 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
   const onCallFinishedRef = useRef(onCallFinished);
   onCallFinishedRef.current = onCallFinished;
 
-  const leaveBecauseCallEnded = (status?: string) => {
+  const leaveBecauseCallEnded = () => {
     roomRef.current?.disconnect();
     localStreamRef.current?.getTracks().forEach((track) => track.stop());
-    if (onCallFinishedRef.current) onCallFinishedRef.current(session.id, status);
+    if (onCallFinishedRef.current) onCallFinishedRef.current(session.id);
     else onCloseRef.current();
   };
 
@@ -502,7 +501,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         const res = await api.getSession(session.id);
         if (stopped || !['completed', 'cancelled', 'expired'].includes(res.session.status)) return;
         stopped = true;
-        leaveBecauseCallEnded(res.session.status);
+        leaveBecauseCallEnded();
       } catch {
         // A missed status check should not drop a live call.
       }
@@ -620,8 +619,8 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     }
   };
 
-  // End Call or Decline Call — disconnect media first, then notify backend.
-  const handleEndCall = async (declined = false) => {
+  // End Call — disconnect media first, then notify backend.
+  const handleEndCall = async () => {
     if (endingCall) return;
     setEndingCall(true);
     setWaitingCalls([]);
@@ -635,21 +634,18 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
     } catch { /* ignore */ }
 
-    // 2. Tell the backend the session ended or was declined.
+    // 2. Tell the backend the session ended.
     try {
-      await onEndSession(session.id, declined);
+      await onEndSession(session.id);
     } catch (err: any) {
       console.warn('End-session API call failed (session will be cleaned up by poll):', err?.message ?? err);
     }
 
     // 3. Exit the room UI.
-    // The person who clicked Decline exits cleanly without seeing the "Call Declined" card.
-    if (declined) {
-      onClose();
-    } else if (currentUser.role === 'interpreter') {
+    if (currentUser.role === 'interpreter') {
       onOpenCompletionModal(session.id);
     } else if (onCallFinished) {
-      onCallFinished(session.id, 'completed');
+      onCallFinished(session.id);
     } else {
       onClose();
     }
@@ -879,11 +875,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   </span>
                 )}
               </button>
-              <button onClick={() => handleEndCall(true)} disabled={endingCall} className="border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 font-bold px-4 py-2.5 rounded-xl cursor-pointer flex items-center gap-1.5 disabled:opacity-60">
-                <XCircle className="w-4 h-4" />
-                <span>Decline Call</span>
-              </button>
-              <button onClick={() => handleEndCall(false)} disabled={endingCall} className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-60">
+              <button onClick={handleEndCall} disabled={endingCall} className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-60">
                 <PhoneOff className="w-4 h-4" />
                 <span>{endingCall ? 'Ending...' : 'End Call'}</span>
               </button>

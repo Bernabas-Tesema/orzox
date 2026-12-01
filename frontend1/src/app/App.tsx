@@ -207,15 +207,10 @@ export default function App() {
           currentUser={currentUser}
           onEndSession={portal.handleEndSession}
           onClose={() => portal.setActiveSessionRoomId(null)}
-          onCallFinished={(sessionId, status) => {
+          onCallFinished={(sessionId) => {
             portal.setActiveSessionRoomId(null);
-            const bySelf = portal.consumeEndedBySelf(sessionId);
-            if (!bySelf && status === 'cancelled') {
-              portal.setCallDeclinedInfo({
-                sessionId,
-                message: 'The call was declined by the other side.',
-              });
-            } else if (currentUser.role === 'client' && status === 'completed') {
+            portal.consumeEndedBySelf(sessionId);
+            if (currentUser.role === 'client') {
               portal.setFeedbackModalSessionId(sessionId);
             }
             portal.refreshData();
