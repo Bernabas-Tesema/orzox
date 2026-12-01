@@ -581,126 +581,196 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
           </section>
         )}
 
-        {/* HOW IT WORKS PAGE */}
+        {/* HOW IT WORKS PAGE (Image 2 UI & Layout, ORZO content only, no services grid) */}
         {activeTab === 'how' && (
-          <section className="mx-auto max-w-[1380px] px-5 py-10 lg:px-8 space-y-10">
-            <div className="rounded-3xl bg-[#10255a] p-8 sm:p-12 text-white shadow-xl">
-              <div className="text-center max-w-2xl mx-auto">
-                <p className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.24em] text-amber-300">
-                  <EthiopianFlag className="w-4 h-3" /> How ORZO Ethiopia Works
-                </p>
-                <h1 className="mt-3 text-2xl sm:text-3xl font-black">Three steps to clear communication</h1>
-                <p className="mt-3 text-sm text-slate-200">
-                  Designed for speed, clinical/legal privacy, and reliable audio even on Ethiopian mobile networks.
+          <div>
+            {/* Dark Hero Banner */}
+            <section className="relative bg-[#22252a] text-white overflow-hidden">
+              <img
+                src="/ethiopia-hero.jpg"
+                alt="How ORZO Ethiopia Works"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
+                }}
+                className="absolute inset-0 h-full w-full object-cover object-top opacity-20 grayscale"
+              />
+              <div className="relative z-10 mx-auto max-w-[1380px] px-5 pt-16 pb-24 text-center lg:px-8">
+                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-amber-300">
+                  <EthiopianFlag className="w-4 h-3" />
+                  <span>ORZO Ethiopia Dispatch</span>
+                </div>
+                <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-white">
+                  How It Works
+                </h1>
+                <p className="mt-2.5 max-w-xl mx-auto text-sm text-slate-300">
+                  Fast, human-led interpretation designed for Ethiopian hospitals, courts, and public desks.
                 </p>
               </div>
-              <div className="mt-10 grid gap-6 md:grid-cols-3">
-                {steps.map((step, index) => (
-                  <article key={step.title} className="rounded-2xl border border-white/15 bg-white/[0.08] p-7">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e67e22] text-sm font-black shadow-lg">{index + 1}</div>
-                    <h2 className="mt-5 text-lg font-black">{step.title}</h2>
-                    <p className="mt-2 text-sm leading-6 text-slate-200">{step.text}</p>
-                  </article>
-                ))}
+            </section>
+
+            {/* Floating Coral/Orange Dispatch CTA Bar */}
+            <div className="relative z-20 mx-auto max-w-5xl px-5 -mt-11">
+              <div className="rounded-2xl bg-[#f05232] text-white px-6 py-5 sm:px-8 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 shrink-0">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-white/10">
+                    <PhoneCall className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">24/7 Ethiopian Dispatch</p>
+                    <p className="text-lg font-black tracking-tight">+251 11 000 0000</p>
+                  </div>
+                </div>
+                <p className="text-xs text-white/90 text-center md:text-left max-w-md leading-5">
+                  Connect Ethiopian hospitals, courts, and public desks with certified local interpreters in seconds.
+                </p>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="shrink-0 rounded-full bg-white hover:bg-slate-100 px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-slate-900 shadow-md cursor-pointer transition"
+                >
+                  Request Interpreter
+                </button>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9">
-              <h2 className="text-2xl font-black text-[#10255a]">Frequently asked questions</h2>
-              <div className="mt-5 divide-y divide-slate-200">
-                {questions.map((item, index) => (
-                  <div key={item.q}>
-                    <button type="button" onClick={() => setOpenQuestion(openQuestion === index ? null : index)} className="flex w-full items-center justify-between py-4 text-left font-bold cursor-pointer">
-                      {item.q}
-                      <ChevronDown className={`h-5 w-5 transition-transform ${openQuestion === index ? 'rotate-180' : ''}`} />
-                    </button>
-                    {openQuestion === index && <p className="pb-4 text-sm leading-6 text-slate-600">{item.a}</p>}
-                  </div>
-                ))}
+            {/* White "Process We Follow" Section with 3 Circular Step Cards */}
+            <section className="bg-white py-16">
+              <div className="mx-auto max-w-[1380px] px-5 lg:px-8">
+                <div className="text-center max-w-2xl mx-auto">
+                  <span className="inline-block rounded-full border border-slate-200 bg-slate-50 px-4 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+                    Our Process
+                  </span>
+                  <h2 className="mt-3 text-3xl sm:text-4xl font-black text-slate-900">
+                    <span className="text-[#f05232]">Process</span> We Follow
+                  </h2>
+                  <p className="mt-3 text-xs sm:text-sm text-slate-500 leading-6">
+                    Designed for speed, clinical/legal privacy, and reliable audio even on Ethiopian mobile networks.
+                  </p>
+                </div>
+
+                <div className="relative mt-14 grid gap-8 md:grid-cols-3 items-center max-w-5xl mx-auto">
+                  {steps.map((step, index) => (
+                    <div
+                      key={step.title}
+                      className={`relative mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-full border-8 border-slate-100 bg-white p-7 text-center shadow-[0_18px_45px_rgba(15,23,42,0.08)] ${
+                        index === 1 ? 'md:translate-y-6' : ''
+                      }`}
+                    >
+                      <span className="absolute right-4 top-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#f05232] text-sm font-black text-white shadow-lg ring-4 ring-white">
+                        0{index + 1}
+                      </span>
+                      <h3 className="text-base font-black text-slate-900">{step.title}</h3>
+                      <p className="mt-2 text-xs leading-5 text-slate-500">{step.text}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+
+            {/* Frequently Asked Questions */}
+            <section className="mx-auto max-w-[1380px] px-5 pb-16 lg:px-8">
+              <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9 shadow-sm">
+                <h2 className="text-2xl font-black text-[#10255a]">Frequently asked questions</h2>
+                <div className="mt-5 divide-y divide-slate-200">
+                  {questions.map((item, index) => (
+                    <div key={item.q}>
+                      <button type="button" onClick={() => setOpenQuestion(openQuestion === index ? null : index)} className="flex w-full items-center justify-between py-4 text-left font-bold cursor-pointer">
+                        {item.q}
+                        <ChevronDown className={`h-5 w-5 transition-transform ${openQuestion === index ? 'rotate-180' : ''}`} />
+                      </button>
+                      {openQuestion === index && <p className="pb-4 text-sm leading-6 text-slate-600">{item.a}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </div>
         )}
 
-        {/* CONTACT PAGE */}
+        {/* CONTACT PAGE (Image 1 UI & Layout, ORZO Ethiopia content) */}
         {activeTab === 'contact' && (
-          <section className="mx-auto max-w-[1380px] px-5 py-10 lg:px-8 space-y-8">
-            <div className="rounded-3xl bg-gradient-to-r from-[#10255a] via-[#105b7a] to-[#0c7a5f] p-8 sm:p-10 text-white shadow-xl">
-              <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-amber-300">
-                <EthiopianFlag className="w-5 h-3.5" />
-                <span>Contact ORZO Ethiopia</span>
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight">Get in touch with our Addis Ababa team</h1>
-              <p className="mt-2.5 max-w-2xl text-sm text-white/85">
-                Partner your Ethiopian hospital, court, university, NGO, or public office with certified on-demand interpreters.
-              </p>
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-              <div className="space-y-4">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-                  <h2 className="text-xl font-black text-[#10255a]">Addis Ababa Operations Desk</h2>
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                      <MapPin className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Headquarters</p>
-                      <p className="text-xs text-slate-600">Bole Sub-City, Addis Ababa, Ethiopia</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                      <PhoneCall className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Dispatch &amp; Support Line</p>
-                      <p className="text-xs text-slate-600">+251 11 000 0000 (Ethiopia 24/7 Urgent Desk)</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
-                      <Mail className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Email</p>
-                      <p className="text-xs text-slate-600">support@orzo.et</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-                      <Clock className="w-5 h-5" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Hours (East Africa Time · UTC+3)</p>
-                      <p className="text-xs text-slate-600">24/7 Live Emergency Dispatch · Office Mon–Sat 8:00 AM – 6:00 PM EAT</p>
-                    </div>
-                  </div>
+          <div>
+            {/* Dark Slate Skyline Hero Banner */}
+            <section className="relative bg-[#3b4554] text-white overflow-hidden">
+              <img
+                src="/ethiopia-hero.jpg"
+                alt="Addis Ababa Ethiopia"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
+                }}
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-20 grayscale"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#333d4b]/85 via-[#3f4b5c]/80 to-[#29323f]/95" />
+              <div className="relative z-10 mx-auto max-w-3xl px-5 py-16 sm:py-20 text-center">
+                <h1 className="text-3xl sm:text-4xl font-black tracking-wide text-[#f05232] uppercase">
+                  Contact Us
+                </h1>
+                <div className="mt-3 flex items-center justify-center gap-1.5">
+                  {[0, 1, 2, 3, 4, 5].map((dot) => (
+                    <span key={dot} className="h-1 w-1 rounded-full bg-white/70" />
+                  ))}
                 </div>
-
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <Headphones className="w-8 h-8 text-emerald-700 shrink-0" />
-                    <div>
-                      <p className="text-sm font-black text-slate-900">Already have an institution account?</p>
-                      <p className="text-xs text-slate-600">Sign in to connect immediately with an interpreter.</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onLogin}
-                    className="shrink-0 h-10 px-4 rounded-xl bg-[#e67e22] hover:bg-[#d35400] text-white text-xs font-bold cursor-pointer"
-                  >
-                    Sign In
-                  </button>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-                <h2 className="text-xl font-black text-[#10255a]">Send an Inquiry</h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Tell us about your Ethiopian hospital, court, organization, or interpreter application.
+                <p className="mt-4 text-sm sm:text-base text-slate-100 leading-relaxed max-w-xl mx-auto">
+                  Need an Ethiopian interpreter or institution onboarding? You are more than welcome to leave your contact info and we will be in touch shortly.
                 </p>
+              </div>
+            </section>
+
+            {/* 3-Column Centered Info Strip */}
+            <section className="bg-white border-b border-slate-200">
+              <div className="mx-auto max-w-[1200px] px-5 py-14 lg:px-8">
+                <div className="grid gap-10 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-center">
+                  <div className="pt-4 md:pt-0 md:px-6 flex flex-col items-center">
+                    <Building2 className="w-9 h-9 text-[#f05232]" />
+                    <h2 className="mt-4 text-sm font-black uppercase tracking-wider text-slate-800">Visit Us</h2>
+                    <p className="mt-2 text-xs text-slate-500 leading-5 max-w-xs">
+                      Addis Ababa coordination hub serving hospitals, courts, and public desks across Ethiopia.
+                    </p>
+                    <p className="mt-3 text-xs font-extrabold text-[#f05232]">
+                      Bole Sub-City, Addis Ababa, Ethiopia
+                    </p>
+                  </div>
+
+                  <div className="pt-8 md:pt-0 md:px-6 flex flex-col items-center">
+                    <PhoneCall className="w-9 h-9 text-[#f05232]" />
+                    <h2 className="mt-4 text-sm font-black uppercase tracking-wider text-slate-800">Call Us</h2>
+                    <p className="mt-2 text-xs text-slate-500 leading-5 max-w-xs">
+                      24/7 live emergency dispatch and institutional support (East Africa Time · UTC+3).
+                    </p>
+                    <p className="mt-3 text-xs font-extrabold text-[#f05232]">
+                      +251 11 000 0000
+                    </p>
+                  </div>
+
+                  <div className="pt-8 md:pt-0 md:px-6 flex flex-col items-center">
+                    <Mail className="w-9 h-9 text-[#f05232]" />
+                    <h2 className="mt-4 text-sm font-black uppercase tracking-wider text-slate-800">Contact Us</h2>
+                    <p className="mt-2 text-xs text-slate-500 leading-5 max-w-xs">
+                      Reach our Ethiopian operations team for onboarding, dialect coverage, or interpreter inquiries.
+                    </p>
+                    <p className="mt-3 text-xs font-extrabold text-[#f05232]">
+                      support@orzo.et
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Inquiry Form Below */}
+            <section className="mx-auto max-w-4xl px-5 py-12 lg:px-8">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-black text-[#10255a]">Send an Inquiry</h2>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Tell us about your Ethiopian hospital, court, organization, or interpreter application.
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+                    <Clock className="w-4 h-4 text-[#f05232]" />
+                    <span>Mon–Sat 8:00 AM – 6:00 PM EAT</span>
+                  </div>
+                </div>
 
                 {contactSent ? (
                   <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-3">
@@ -728,7 +798,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                           value={contactName}
                           onChange={(e) => setContactName(e.target.value)}
                           placeholder="e.g. Dr. Abebe Bikila"
-                          className="w-full h-11 px-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full h-11 px-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#f05232]"
                         />
                       </div>
                       <div>
@@ -741,7 +811,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                             value={contactOrg}
                             onChange={(e) => setContactOrg(e.target.value)}
                             placeholder="e.g. Tikur Anbessa Hospital"
-                            className="w-full h-11 pl-9 pr-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full h-11 pl-9 pr-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#f05232]"
                           />
                         </div>
                       </div>
@@ -755,7 +825,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                           value={contactEmail}
                           onChange={(e) => setContactEmail(e.target.value)}
                           placeholder="name@hospital.et or +251..."
-                          className="w-full h-11 px-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full h-11 px-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#f05232]"
                         />
                       </div>
                       <div>
@@ -763,7 +833,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                         <select
                           value={contactTopic}
                           onChange={(e) => setContactTopic(e.target.value)}
-                          className="w-full h-11 px-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="w-full h-11 px-3 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-[#f05232]"
                         >
                           <option>Hospital / Health Center Onboarding</option>
                           <option>Court / Legal Institution Access</option>
@@ -780,12 +850,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
                         placeholder="How can our team in Ethiopia help?"
-                        className="w-full p-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full p-3.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-[#f05232]"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="w-full h-12 rounded-xl bg-[#e67e22] hover:bg-[#d35400] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                      className="w-full h-12 rounded-xl bg-[#f05232] hover:bg-[#d84325] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
                       Send Message
@@ -793,8 +863,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   </form>
                 )}
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         )}
       </main>
 
