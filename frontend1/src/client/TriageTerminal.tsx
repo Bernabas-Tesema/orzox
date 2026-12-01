@@ -488,13 +488,15 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
               <motion.div
                 animate={{ y: [0, -5, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className="hidden sm:flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md shadow-xl"
+                className="hidden sm:flex items-center gap-3 rounded-2xl border border-white/25 bg-white/10 p-2 pr-4 backdrop-blur-md shadow-xl"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-300 text-slate-900 shadow-md">
-                  <Headphones className="w-6 h-6" />
-                </div>
+                <img
+                  src="/ethiopia-hero.jpg"
+                  alt="Ethiopian Interpreter"
+                  className="h-14 w-14 rounded-xl object-cover object-top ring-2 ring-amber-300/70"
+                />
                 <div>
-                  <p className="text-xs font-extrabold text-white">Live Audio & Video</p>
+                  <p className="text-xs font-extrabold text-white">Ethiopian Desk</p>
                   <div className="mt-1 flex items-end gap-1 h-3">
                     {[0.4, 0.85, 0.55, 1, 0.7].map((h, i) => (
                       <motion.span
