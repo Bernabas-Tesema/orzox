@@ -153,10 +153,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   const [activeTab, setActiveTab] = useState<LandingTab>('home');
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
   const [showAllLanguages, setShowAllLanguages] = useState(false);
-  const [quickPatientLang, setQuickPatientLang] = useState('Afaan Oromoo');
-  const [quickStaffLang, setQuickStaffLang] = useState('Amharic (አማርኛ)');
-  const [quickService, setQuickService] = useState('Healthcare & Clinics');
-  const [quickCity, setQuickCity] = useState('Addis Ababa');
 
   // Contact form state
   const [contactName, setContactName] = useState('');
@@ -291,112 +287,55 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
         {/* HOME PAGE (structured like the second reference image, keeping all ORZO Ethiopia contents) */}
         {activeTab === 'home' && (
           <>
-            {/* Rounded Hero Showcase with Aligned Top Text + Background Image + Floating White Bar */}
-            <section className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 pt-5 pb-12">
-              <div className="relative overflow-hidden rounded-3xl bg-[#0d1f44] shadow-2xl">
-                {/* Background hero image aligned at the top */}
-                <img
-                  src="/ethiopia-hero.jpg"
-                  alt="Ethiopian interpreter on ORZO platform"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
-                  }}
-                  className="absolute inset-0 h-full w-full object-cover object-top opacity-40"
-                />
-                <div className="absolute inset-0 bg-gradient-to-b from-[#0b1b3a]/85 via-[#0f2957]/75 to-[#0b1b3a]/90" />
+            {/* Full-Width Hero Showcase with Full Image + Two Buttons at Bottom */}
+            <section className="relative w-full min-h-[520px] sm:min-h-[580px] overflow-hidden bg-[#0d1f44] flex flex-col justify-between">
+              <img
+                src="/ethiopia-hero.jpg"
+                alt="Ethiopian interpreter on ORZO platform"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
+                }}
+                className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0b1b3a]/80 via-[#0f2957]/45 to-[#0b1b3a]/85" />
 
-                <div className="relative z-10 px-6 sm:px-12 pt-10 pb-10 text-center text-white">
-                  <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45 }}
-                    className="mx-auto max-w-3xl"
-                  >
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-blue-100 backdrop-blur-sm">
-                      <EthiopianFlag className="w-4 h-3" />
-                      <span>Welcome to ORZO Ethiopia</span>
-                    </div>
-
-                    <h1 className="mt-4 text-2xl sm:text-3xl lg:text-[2.45rem] font-black leading-[1.18] tracking-tight text-white">
-                      Every Ethiopian voice
-                      <span className="block text-amber-300">understood clearly</span>
-                    </h1>
-
-                    <p className="mt-3 mx-auto max-w-2xl text-xs sm:text-sm leading-6 text-slate-200">
-                      Real-time Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, and Wolaytta interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
-                    </p>
-
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                      <button
-                        type="button"
-                        onClick={onLogin}
-                        className="h-11 rounded-lg bg-[#e67e22] hover:bg-[#d35400] px-6 text-xs sm:text-sm font-bold text-white shadow-lg transition cursor-pointer"
-                      >
-                        Request Interpreter
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectTab('contact')}
-                        className="h-11 rounded-lg border border-white/60 bg-white/10 hover:bg-white/20 px-6 text-xs sm:text-sm font-bold text-white backdrop-blur-sm transition cursor-pointer"
-                      >
-                        Contact Now
-                      </button>
-                    </div>
-                  </motion.div>
-
-                  {/* Floating White Quick-Filter Bar (like reference image) */}
-                  <div className="mt-8 mx-auto max-w-5xl rounded-2xl bg-white p-3 shadow-2xl text-left">
-                    <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
-                      <select
-                        value={quickPatientLang}
-                        onChange={(e) => setQuickPatientLang(e.target.value)}
-                        aria-label="Patient Language"
-                        className="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        {ethiopianLanguages.map((l) => (
-                          <option key={l.name} value={l.name}>Patient: {l.name}</option>
-                        ))}
-                      </select>
-                      <select
-                        value={quickStaffLang}
-                        onChange={(e) => setQuickStaffLang(e.target.value)}
-                        aria-label="Staff Language"
-                        className="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="Amharic (አማርኛ)">Staff: Amharic (አማርኛ)</option>
-                        <option value="English">Staff: English</option>
-                        <option value="Afaan Oromoo">Staff: Afaan Oromoo</option>
-                        <option value="Tigrinya (ትግርኛ)">Staff: Tigrinya (ትግርኛ)</option>
-                      </select>
-                      <select
-                        value={quickService}
-                        onChange={(e) => setQuickService(e.target.value)}
-                        aria-label="Service Sector"
-                        className="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        {services.map((s) => (
-                          <option key={s.title} value={s.title}>{s.title}</option>
-                        ))}
-                      </select>
-                      <select
-                        value={quickCity}
-                        onChange={(e) => setQuickCity(e.target.value)}
-                        aria-label="Ethiopia City"
-                        className="h-11 px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        {ethiopianCities.map((c) => (
-                          <option key={c} value={c}>{c}, Ethiopia</option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={onLogin}
-                        className="h-11 px-6 rounded-xl bg-[#e67e22] hover:bg-[#d35400] text-white text-xs font-extrabold cursor-pointer transition"
-                      >
-                        Connect
-                      </button>
-                    </div>
+              <div className="relative z-10 mx-auto w-full max-w-[1380px] flex-1 flex flex-col justify-between px-6 sm:px-12 py-10 sm:py-12 text-center text-white">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45 }}
+                  className="mx-auto max-w-3xl"
+                >
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/25 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-blue-50 backdrop-blur-sm">
+                    <EthiopianFlag className="w-4 h-3" />
+                    <span>Welcome to ORZO Ethiopia</span>
                   </div>
+
+                  <h1 className="mt-4 text-2xl sm:text-3xl lg:text-[2.45rem] font-black leading-[1.18] tracking-tight text-white drop-shadow-sm">
+                    Every Ethiopian voice
+                    <span className="block text-amber-300">understood clearly</span>
+                  </h1>
+
+                  <p className="mt-3 mx-auto max-w-2xl text-xs sm:text-sm leading-6 text-slate-100 drop-shadow-xs">
+                    Real-time Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, and Wolaytta interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
+                  </p>
+                </motion.div>
+
+                <div className="pt-8 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={onLogin}
+                    className="h-12 rounded-xl bg-[#e67e22] hover:bg-[#d35400] px-7 text-xs sm:text-sm font-bold text-white shadow-xl transition cursor-pointer"
+                  >
+                    Request Interpreter
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('contact')}
+                    className="h-12 rounded-xl border border-white/75 bg-white/15 hover:bg-white/25 px-7 text-xs sm:text-sm font-bold text-white backdrop-blur-sm transition cursor-pointer"
+                  >
+                    Contact Now
+                  </button>
                 </div>
               </div>
             </section>
