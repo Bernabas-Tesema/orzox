@@ -260,19 +260,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
         {/* HOME PAGE (structured like the second reference image, keeping all ORZO Ethiopia contents) */}
         {activeTab === 'home' && (
           <>
-            {/* Full-Width Hero Showcase with Compact Image + Two Buttons at Bottom */}
-            <section className="relative w-full min-h-[340px] sm:min-h-[380px] overflow-hidden bg-[#0d1f44] flex flex-col justify-between">
+            {/* First-Screen Full Hero Image + Menu Visible Above + Both Buttons Visible at Bottom */}
+            <section className="relative w-full h-[calc(100vh-4.75rem)] min-h-[480px] max-h-[760px] overflow-hidden bg-[#0d1f44] flex flex-col justify-between">
               <img
                 src="/ethiopia-hero.jpg"
                 alt="Ethiopian interpreter on ORZO platform"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
                 }}
-                className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
+                className="absolute inset-0 h-full w-full object-cover object-top opacity-80"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0b1b3a]/80 via-[#0f2957]/45 to-[#0b1b3a]/85" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0b1b3a]/75 via-[#0f2957]/40 to-[#0b1b3a]/85" />
 
-              <div className="relative z-10 mx-auto w-full max-w-[1380px] flex-1 flex flex-col justify-between px-6 sm:px-12 py-7 sm:py-9 text-center text-white">
+              <div className="relative z-10 mx-auto w-full max-w-[1380px] flex-1 flex flex-col justify-between px-6 sm:px-12 py-6 sm:py-9 text-center text-white">
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
