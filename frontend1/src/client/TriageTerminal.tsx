@@ -15,7 +15,14 @@ import {
   ChevronDown,
   Check,
   Search,
-  Languages
+  Languages,
+  Globe,
+  Users,
+  User as UserIcon,
+  FileText,
+  MessageSquare,
+  Link2,
+  Headphones
 } from 'lucide-react';
 import { workplaceContext, workplaceLanguageLabel, workplaceOf } from '../shared/workplace';
 
@@ -405,23 +412,106 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
   }, [phoneRinging]);
 
   return (
-    <div className={`relative w-full flex items-center justify-center overflow-hidden ${showCalling ? 'min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),transparent_40%),linear-gradient(135deg,#020617,#0f172a_60%,#020617)]' : 'min-h-[calc(100vh-140px)] p-4 sm:p-8 bg-gradient-to-br from-slate-50 via-[#eef4ff] to-[#ecfeff]'}`}>
-      {/* Animated ambient orbs */}
+    <div className={`relative w-full flex flex-col items-center justify-center overflow-hidden ${showCalling ? 'min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),transparent_40%),linear-gradient(135deg,#020617,#0f172a_60%,#020617)]' : 'min-h-[calc(100vh-140px)] pb-10 bg-gradient-to-b from-[#e8f1ff] via-[#f4f8ff] to-[#ffffff]'}`}>
+      {/* Animated ambient orbs & subtle bottom skyline glow */}
       {!showCalling && (
         <>
           <motion.div
             aria-hidden
             animate={{ x: [0, 30, -15, 0], y: [0, -25, 15, 0], scale: [1, 1.08, 0.96, 1] }}
             transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-blue-400/20 blur-3xl"
+            className="pointer-events-none absolute top-24 -right-24 h-96 w-96 rounded-full bg-blue-400/20 blur-3xl"
           />
           <motion.div
             aria-hidden
             animate={{ x: [0, -25, 20, 0], y: [0, 20, -20, 0], scale: [1, 0.94, 1.06, 1] }}
             transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-teal-400/20 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-emerald-400/15 blur-3xl"
           />
         </>
+      )}
+
+      {!showCalling && (
+        <motion.div
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-full overflow-hidden bg-gradient-to-br from-[#0a2570] via-[#1354b8] to-[#2684eb] text-white shadow-lg"
+        >
+          {/* Decorative animated radial glow & Ethiopian-inspired accent ribbon */}
+          <motion.div
+            aria-hidden
+            animate={{ scale: [1, 1.12, 1], opacity: [0.25, 0.4, 0.25] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute -right-16 -top-16 h-72 w-72 rounded-full bg-cyan-300/25 blur-3xl"
+          />
+          <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-2 w-48 sm:w-72 bg-gradient-to-r from-emerald-400 via-amber-400 to-red-500 opacity-90 rounded-tl-full" />
+
+          <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8 pt-6 pb-16 sm:pb-20">
+            {/* Top Bar */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 border border-white/25 backdrop-blur-md shadow-inner">
+                  <span className="text-xs font-black text-white -translate-x-1 -translate-y-0.5">A</span>
+                  <span className="text-xs font-black text-emerald-300 translate-x-1 translate-y-1">አ</span>
+                </div>
+                <div>
+                  <p className="text-sm font-extrabold tracking-tight text-white">Live Interpretation Desk</p>
+                  <p className="text-[11px] font-medium text-blue-100/80">Connect • Communicate • Include</p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 px-3 py-1 text-xs font-bold text-emerald-100 backdrop-blur-sm">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                Ready
+              </span>
+            </div>
+
+            {/* Hero Copy + Animated Live Badge */}
+            <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div>
+                <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                  Request an <span className="text-amber-300">Interpreter</span>
+                </h1>
+                <p className="mt-1.5 text-sm text-blue-100/90 font-medium">
+                  Get real-time language support for better communication.
+                </p>
+                {currentUser.organizationName && (
+                  <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-0.5 text-[11px] font-semibold text-blue-50">
+                    {currentUser.organizationName}
+                  </p>
+                )}
+              </div>
+
+              <motion.div
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                className="hidden sm:flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur-md shadow-xl"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-300 text-slate-900 shadow-md">
+                  <Headphones className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-xs font-extrabold text-white">Live Audio & Video</p>
+                  <div className="mt-1 flex items-end gap-1 h-3">
+                    {[0.4, 0.85, 0.55, 1, 0.7].map((h, i) => (
+                      <motion.span
+                        key={i}
+                        animate={{ scaleY: [0.4, 1, 0.4] }}
+                        transition={{ duration: 1.1, repeat: Infinity, delay: i * 0.14 }}
+                        style={{ height: `${Math.round(h * 12)}px` }}
+                        className="w-1 rounded-full bg-emerald-300 origin-bottom"
+                      />
+                    ))}
+                    <span className="ml-1.5 text-[10px] font-bold text-emerald-200">On-Demand</span>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </motion.div>
       )}
 
       {/* Triage Card */}
@@ -429,34 +519,9 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative z-10 w-full ${showCalling ? 'max-w-md px-4 py-8' : 'max-w-2xl rounded-[2rem] border border-white/80 bg-white/95 backdrop-blur-2xl overflow-hidden text-slate-900 shadow-[0_30px_90px_rgba(15,23,42,0.12)]'}`}
+        className={`relative z-10 w-full ${showCalling ? 'max-w-md px-4 py-8' : 'mx-auto max-w-3xl -mt-10 sm:-mt-12 px-4 sm:px-6'}`}
       >
-        {!showCalling && (
-          <div className="relative overflow-hidden bg-gradient-to-r from-[#0f294a] via-[#155b86] to-[#14919b] px-6 sm:px-9 py-6 text-white">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/15 border border-white/20">
-                  <Languages className="w-4 h-4 text-teal-200" />
-                </span>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-teal-200">Live Interpretation Desk</p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/20 border border-emerald-300/30 px-2.5 py-1 text-[10px] font-bold text-emerald-100">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-300" />
-                </span>
-                Ready
-              </span>
-            </div>
-            <h1 className="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Request an Interpreter
-            </h1>
-            <p className="text-xs sm:text-sm text-white/80 mt-1 font-medium">
-              {currentUser.organizationName || 'Tikur Anbessa Specialized Hospital (Addis Ababa)'}
-            </p>
-          </div>
-        )}
-        <div className={showCalling ? '' : 'p-6 sm:p-8 space-y-6'}>
+        <div className={showCalling ? '' : 'rounded-[1.75rem] border border-blue-100/90 bg-white/95 backdrop-blur-2xl p-6 sm:p-8 space-y-6 text-slate-900 shadow-[0_24px_70px_rgba(15,23,42,0.12)]'}>
 
         {error && !showCalling && (
           <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2">
@@ -524,21 +589,25 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
             onOpenSupport={() => { stopOutgoingRing(ringRef); setCalling(false); setAttempt(1); onOpenSupport?.(); }}
           />
         ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Languages Card */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 grid gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Languages Row */}
+          <div className="grid gap-5 sm:grid-cols-2">
             {/* Patient Language Searchable Dropdown */}
             <div ref={sourceDropdownRef} className="relative">
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                {workplaceLanguageLabel(workplace)}
+              <label className="flex items-center gap-2 text-xs font-extrabold text-slate-800 mb-2">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs">
+                  <UserIcon className="w-3.5 h-3.5" />
+                </span>
+                <span>{workplaceLanguageLabel(workplace)}</span>
               </label>
               <button
                 type="button"
                 onClick={() => setSourceOpen((o) => !o)}
-                className="w-full h-11 px-3.5 pr-9 text-left text-sm font-semibold border border-slate-200 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer shadow-xs truncate relative"
+                className="w-full h-12 pl-10 pr-9 text-left text-sm font-semibold border border-slate-200 hover:border-blue-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition cursor-pointer shadow-xs truncate relative"
               >
+                <Globe className="w-4 h-4 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
                 <span className="truncate block">{selectedSourceLabel}</span>
-                <ChevronDown className={`w-4 h-4 text-slate-400 absolute right-3 top-3.5 transition-transform ${sourceOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 text-slate-500 absolute right-3 top-4 transition-transform ${sourceOpen ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
@@ -611,14 +680,18 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
 
             {/* Staff Language Dropdown */}
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Staff Language
+              <label className="flex items-center gap-2 text-xs font-extrabold text-slate-800 mb-2">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs">
+                  <Users className="w-3.5 h-3.5" />
+                </span>
+                <span>Staff Language</span>
               </label>
               <div className="relative">
+                <Languages className="w-4 h-4 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
                 <select
                   value={targetLanguage}
                   onChange={(e) => setTargetLanguage(e.target.value)}
-                  className="w-full h-11 px-3.5 pr-9 text-sm font-semibold border border-slate-200 rounded-xl bg-white text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition cursor-pointer shadow-xs"
+                  className="w-full h-12 pl-10 pr-9 text-sm font-semibold border border-slate-200 hover:border-blue-300 rounded-xl bg-white text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition cursor-pointer shadow-xs"
                 >
                   {staffLanguageOptions.map((opt) => (
                     <option key={opt.code} value={opt.code} className="bg-white text-slate-900">
@@ -626,45 +699,60 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-3.5 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-4 pointer-events-none" />
               </div>
             </div>
           </div>
 
           {/* Context Input */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-              Context
+            <label className="flex items-center gap-2 text-xs font-extrabold text-slate-800 mb-2">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
+                <FileText className="w-3.5 h-3.5" />
+              </span>
+              <span>Context</span>
             </label>
-            <input
-              type="text"
-              value={context}
-              onChange={(e) => setContext(e.target.value)}
-              placeholder={workplaceContext(workplace)}
-              className="w-full h-12 px-4 text-sm border border-slate-300 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition"
-            />
+            <div className="relative">
+              <MessageSquare className="w-4 h-4 text-slate-400 absolute left-3.5 top-4 pointer-events-none" />
+              <input
+                type="text"
+                value={context}
+                onChange={(e) => setContext(e.target.value)}
+                placeholder={workplaceContext(workplace)}
+                className="w-full h-12 pl-10 pr-4 text-sm border border-slate-200 hover:border-blue-300 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-xs"
+              />
+            </div>
           </div>
 
           {/* Call Preference (Audio vs Video) */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-              Call Preference
+            <label className="flex items-center gap-2 text-xs font-extrabold text-slate-800 mb-2.5">
+              <PhoneCall className="w-4 h-4 text-blue-600" />
+              <span>Call Preference</span>
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3.5">
               <motion.button
                 type="button"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setCallMode('audio')}
-                className={`h-14 rounded-2xl border-2 font-bold text-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                className={`h-14 px-4 rounded-xl border font-bold text-sm flex items-center justify-between transition-all cursor-pointer ${
                   callMode === 'audio'
-                    ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-600/25'
-                    : 'bg-white border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50/40'
+                    ? 'bg-gradient-to-r from-blue-600 to-blue-500 border-blue-600 text-white shadow-lg shadow-blue-600/30'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/40'
                 }`}
               >
-                <PhoneCall className="w-4 h-4" />
-                <span>Audio Call</span>
-                {callMode === 'audio' && <Check className="w-3.5 h-3.5 ml-0.5" />}
+                <span className="flex items-center gap-2.5">
+                  <PhoneCall className="w-4 h-4" />
+                  <span>Audio Call</span>
+                </span>
+                {callMode === 'audio' ? (
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-blue-600">
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </span>
+                ) : (
+                  <span className="h-5 w-5 rounded-full border-2 border-slate-300" />
+                )}
               </motion.button>
 
               <motion.button
@@ -672,27 +760,35 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setCallMode('video')}
-                className={`h-14 rounded-2xl border-2 font-bold text-xs flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                className={`h-14 px-4 rounded-xl border font-bold text-sm flex items-center justify-between transition-all cursor-pointer ${
                   callMode === 'video'
-                    ? 'bg-blue-600 border-blue-600 text-white shadow-lg shadow-blue-600/25'
-                    : 'bg-white border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50/40'
+                    ? 'bg-gradient-to-r from-blue-600 to-blue-500 border-blue-600 text-white shadow-lg shadow-blue-600/30'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/40'
                 }`}
               >
-                <Video className="w-4 h-4" />
-                <span>Video Call</span>
-                {callMode === 'video' && <Check className="w-3.5 h-3.5 ml-0.5" />}
+                <span className="flex items-center gap-2.5">
+                  <Video className="w-4 h-4" />
+                  <span>Video Call</span>
+                </span>
+                {callMode === 'video' ? (
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white text-blue-600">
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  </span>
+                ) : (
+                  <span className="h-5 w-5 rounded-full border-2 border-slate-300" />
+                )}
               </motion.button>
             </div>
           </div>
 
           {/* Connect with Interpreter Button */}
-          <div className="pt-2">
+          <div className="pt-1">
             <motion.button
               type="submit"
               disabled={isSubmitting}
               whileHover={{ scale: 1.01, y: -1 }}
               whileTap={{ scale: 0.99 }}
-              className="w-full h-13 rounded-2xl bg-gradient-to-r from-[#123c68] via-blue-600 to-teal-600 hover:from-[#0f3358] hover:via-blue-500 hover:to-teal-500 text-white font-extrabold text-sm transition-all shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full h-13 rounded-xl bg-gradient-to-r from-[#0d3b9e] via-[#0e7490] to-[#059669] hover:from-[#0a2f80] hover:via-[#0b5e75] hover:to-[#047857] text-white font-extrabold text-sm transition-all shadow-xl shadow-blue-700/25 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>
@@ -701,6 +797,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                 </>
               ) : (
                 <>
+                  <Link2 className="w-4 h-4" />
                   <span>Connect with Interpreter</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
