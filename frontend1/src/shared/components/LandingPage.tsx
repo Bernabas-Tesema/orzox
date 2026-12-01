@@ -188,33 +188,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#F8FAFC] text-[#111827]">
-      {/* Slim navy utility bar (matching reference template) */}
-      <div className="bg-[#10255a] text-white text-xs">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-2 px-5 py-2 lg:px-8">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 font-semibold">
-              <EthiopianFlag className="w-5 h-3.5" />
-              <span>Ethiopia</span>
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-blue-100">
-              <PhoneCall className="w-3.5 h-3.5 text-amber-300" />
-              +251 11 000 0000
-            </span>
-            <span className="hidden md:inline-flex items-center gap-1.5 text-blue-100">
-              <Mail className="w-3.5 h-3.5 text-amber-300" />
-              support@orzo.et
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onLogin}
-            className="font-bold text-blue-100 hover:text-white cursor-pointer"
-          >
-            Login / Staff Portal
-          </button>
-        </div>
-      </div>
-
       {/* Main White Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-18 max-w-[1380px] items-center justify-between px-5 lg:px-8">
@@ -607,20 +580,67 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             </section>
 
             {/* Frequently Asked Questions */}
-            <section className="mx-auto max-w-[1380px] px-5 pb-16 lg:px-8">
-              <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-9 shadow-sm">
-                <h2 className="text-2xl font-black text-[#10255a]">Frequently asked questions</h2>
-                <div className="mt-5 divide-y divide-slate-200">
-                  {questions.map((item, index) => (
-                    <div key={item.q}>
-                      <button type="button" onClick={() => setOpenQuestion(openQuestion === index ? null : index)} className="flex w-full items-center justify-between py-4 text-left font-bold cursor-pointer">
-                        {item.q}
-                        <ChevronDown className={`h-5 w-5 transition-transform ${openQuestion === index ? 'rotate-180' : ''}`} />
+            <section className="mx-auto max-w-4xl px-5 py-14 lg:px-8">
+              <div className="text-center mb-8">
+                <span className="inline-block rounded-full border border-blue-200 bg-blue-50 px-4 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#10255a]">
+                  FAQ
+                </span>
+                <h2 className="mt-3 text-2xl sm:text-3xl font-black text-[#10255a]">
+                  Frequently Asked <span className="text-[#e67e22]">Questions</span>
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-slate-500">
+                  Everything Ethiopian hospitals, courts, and interpreters need to know about ORZO.
+                </p>
+              </div>
+              <div className="space-y-3.5">
+                {questions.map((item, index) => {
+                  const isOpen = openQuestion === index;
+                  return (
+                    <div
+                      key={item.q}
+                      className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                        isOpen
+                          ? 'border-[#10255a]/30 bg-white shadow-lg shadow-blue-900/5'
+                          : 'border-slate-200 bg-white hover:border-slate-300 shadow-xs'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenQuestion(isOpen ? null : index)}
+                        className="flex w-full items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3.5">
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors ${
+                              isOpen
+                                ? 'bg-[#e67e22] text-white'
+                                : 'bg-slate-100 text-[#10255a]'
+                            }`}
+                          >
+                            0{index + 1}
+                          </span>
+                          <span className="text-sm sm:text-base font-extrabold text-[#10255a]">
+                            {item.q}
+                          </span>
+                        </div>
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            isOpen ? 'bg-blue-50 text-[#10255a]' : 'text-slate-400'
+                          }`}
+                        >
+                          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                        </span>
                       </button>
-                      {openQuestion === index && <p className="pb-4 text-sm leading-6 text-slate-600">{item.a}</p>}
+                      {isOpen && (
+                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 pl-[4.25rem] sm:pl-[4.75rem]">
+                          <p className="text-xs sm:text-sm leading-6 text-slate-600 border-t border-slate-100 pt-3">
+                            {item.a}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </section>
           </div>
