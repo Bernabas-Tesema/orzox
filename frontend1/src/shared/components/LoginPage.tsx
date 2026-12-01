@@ -38,7 +38,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           <div className="relative z-10 flex flex-col flex-1">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <img src="/orzo-logo.png" alt="ORZO Ethiopia" className="w-14 h-14 rounded-2xl ring-2 ring-white/40 shadow-lg" />
+                <img src="/orzo-logo.jpg" alt="ORZO Ethiopia" className="w-14 h-14 rounded-full object-cover ring-2 ring-white/40 shadow-lg" />
                 <div>
                   <p className="text-lg font-black tracking-[0.2em]">ORZO <span className="text-amber-300">ET</span></p>
                   <p className="text-[10px] uppercase tracking-[0.18em] text-white/75">Ethiopia Language Access</p>
