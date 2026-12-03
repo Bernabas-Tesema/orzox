@@ -78,7 +78,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
   const [showTerminology, setShowTerminology] = useState(false);
   const [endingCall, setEndingCall] = useState(false);
 
-  // LiveKit Connection States (credentials come from server .env â€” no UI config)
+  // LiveKit Connection States (credentials come from server .env — no UI config)
   const [connectionState, setConnectionState] = useState<string>('initializing');
   const [connectionNotice, setConnectionNotice] = useState<string | null>(null);
 
@@ -252,7 +252,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     }
   };
 
-  // Eliotel-style join flow on LiveKit: authorize â†’ token â†’ connect shared room â†’ publish
+  // Eliotel-style join flow on LiveKit: authorize → token → connect shared room → publish
   useEffect(() => {
     let active = true;
 
@@ -261,7 +261,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         setConnectionState('connecting');
         setConnectionNotice('Joining secure interpretation room...');
 
-        // 1) Mark participant joined (session â†’ active / request â†’ in_session)
+        // 1) Mark participant joined (session → active / request → in_session)
         try {
           const token =
             session.sessionToken && !session.sessionToken.startsWith('SES-LIVE')
@@ -315,7 +315,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
               remoteAudioRef.current.muted = false;
               remoteAudioRef.current.volume = 1;
               void remoteAudioRef.current.play().catch(() => {
-                // Browser autoplay policy blocked playback â€” user must click to enable.
+                // Browser autoplay policy blocked playback — user must click to enable.
                 setAudioBlocked(true);
               });
             } else {
@@ -434,7 +434,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         // Bind tracks already in the room (second joiner / reconnect).
         bindExistingRemoteTracks();
 
-        // 3) Publish local AV through LiveKit (single capture path â€” no double getUserMedia)
+        // 3) Publish local AV through LiveKit (single capture path — no double getUserMedia)
         try {
           if (isVideoMode) {
             await room.localParticipant.setMicrophoneEnabled(true);
@@ -513,7 +513,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     };
   }, [session.id]);
 
-  // Toggle Mute â€” LiveKit local participant is the source of truth
+  // Toggle Mute — LiveKit local participant is the source of truth
   const handleToggleMute = async () => {
     const nextMuted = !isMuted;
     setIsMuted(nextMuted);
@@ -526,7 +526,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     }
   };
 
-  // Toggle Video â€” publish/unpublish via LiveKit only.
+  // Toggle Video — publish/unpublish via LiveKit only.
   // Works in both audio and video modes so participants can turn on
   // their camera mid-call.
   const handleToggleVideo = async () => {
@@ -544,7 +544,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     }
   };
 
-  // Enable audio â€” called from a user click to satisfy browser autoplay policy
+  // Enable audio — called from a user click to satisfy browser autoplay policy
   const handleEnableAudio = async () => {
     try {
       if (remoteAudioRef.current) {
@@ -554,12 +554,14 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       }
       setAudioBlocked(false);
     } catch {
-      // Still blocked â€” user may need to click again
+      // Still blocked — user may need to click again
     }
   };
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll only the message list — scrollIntoView would also scroll the fixed call screen.
+    const list = chatEndRef.current?.parentElement;
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   }, [chatMessages]);
 
   // Poll backend session chat so messages work reliably on both client & interpreter sides
@@ -651,25 +653,35 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     }
   };
 
+  const remoteDisplayName =
+    remoteParticipantName || (currentUser.role === 'interpreter' ? session.clientName : session.interpreterName) || 'Participant';
+  const initialsOf = (name: string) =>
+    name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+  const ctrlBase = 'flex h-12 w-12 items-center justify-center rounded-full transition-all cursor-pointer';
+  const ctrlIdle = 'bg-white/10 text-white hover:bg-white/20';
+
   return (
-    <div className="fixed inset-0 z-50 bg-[#f4f7f9] text-slate-900 flex flex-col overflow-hidden select-none">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0a1615] text-white select-none">
+      <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-[#2E7370]/25 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-[#2E7370]/15 blur-3xl" />
+
       {/* Remote Audio Track (Hidden) — must autoplay + playsInline for mobile/desktop */}
       <audio ref={remoteAudioRef} autoPlay playsInline />
 
       {/* Audio enable overlay — browser autoplay policy requires a user gesture */}
       {audioBlocked && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm text-white">
-          <div className="text-center space-y-4 px-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/40">
-              <Volume2 className="w-8 h-8 text-emerald-300" />
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#0a1615]/85 backdrop-blur-md text-white">
+          <div className="max-w-sm space-y-4 rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-10 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 ring-1 ring-emerald-400/30">
+              <Volume2 className="h-8 w-8 text-emerald-300" />
             </div>
-            <h3 className="text-lg font-bold text-white">Click to enable audio</h3>
-            <p className="text-sm text-white/70 max-w-xs">
+            <h3 className="text-lg font-bold">Click to enable audio</h3>
+            <p className="text-sm text-white/60">
               Your browser blocked automatic audio playback for security. Click below to hear the interpreter.
             </p>
             <button
               onClick={handleEnableAudio}
-              className="px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition-all cursor-pointer"
+              className="h-12 rounded-full bg-emerald-500 px-8 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-400 cursor-pointer"
             >
               Enable Audio
             </button>
@@ -678,183 +690,182 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       )}
 
       {/* Top Header Bar */}
-      <div className="relative bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 z-10">
+      <header className="relative z-10 flex items-center justify-between gap-3 border-b border-white/[0.08] bg-black/20 px-4 py-3 backdrop-blur-xl sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-              connectionState === 'connected'
-                ? 'bg-emerald-500'
-                : connectionState === 'connecting'
-                ? 'bg-amber-400 animate-pulse'
-                : 'bg-slate-400'
-            }`}
-          />
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            {connectionState === 'connected' && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />}
+            <span
+              className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
+                connectionState === 'connected' ? 'bg-emerald-400' : connectionState === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'
+              }`}
+            />
+          </span>
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
-              <span className="truncate font-bold text-sm sm:text-base text-slate-900 tracking-tight">
-                Live Interpretation Session
-              </span>
-              <span className="hidden sm:inline shrink-0 whitespace-nowrap text-xs bg-slate-100 text-slate-700 font-mono px-2.5 py-0.5 rounded-lg border border-slate-200 font-bold">
+              <span className="truncate text-sm font-semibold tracking-tight sm:text-base">Live Interpretation Session</span>
+              <span className="hidden shrink-0 whitespace-nowrap rounded-md bg-white/[0.08] px-2 py-0.5 font-mono text-[11px] text-white/70 sm:inline">
                 {session.id}
               </span>
-              <span className="hidden sm:inline text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-lg border border-slate-200">
+              <span className="hidden whitespace-nowrap rounded-md bg-white/[0.08] px-2 py-0.5 text-[11px] text-white/60 lg:inline">
                 Ref: {session.requestReference}
               </span>
             </div>
-            <p className="truncate text-xs text-slate-500 mt-0.5">
+            <p className="mt-0.5 truncate text-xs text-white/50">
               {session.organizationName} • {session.serviceCategory.replace('_', ' ').toUpperCase()} •{' '}
-              <strong className="text-blue-700">
+              <strong className="font-semibold text-[#a6eee4]">
                 {session.sourceLanguage.toUpperCase()} ⇄ {session.targetLanguage.toUpperCase()}
               </strong>
             </p>
           </div>
         </div>
 
-        {/* Center / Right stats: Pending Report, Duration & LiveKit Status */}
         <div className="flex shrink-0 items-center gap-2">
           {currentUser.role === 'interpreter' && pendingCompletionSessionIds.length > 0 && onOpenPendingCompletion && (
             <button
               type="button"
               onClick={() => onOpenPendingCompletion(pendingCompletionSessionIds[0])}
-              className="flex items-center space-x-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-xl font-extrabold text-xs shadow-xs cursor-pointer transition-colors"
+              className="flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1.5 text-xs font-bold text-slate-950 transition-colors hover:bg-amber-300 cursor-pointer"
               title={`Fill completion report for previous session ${pendingCompletionSessionIds[0]}`}
             >
-              <FileCheck className="w-4 h-4 shrink-0" />
-              <span>
+              <FileCheck className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">
                 Report {pendingCompletionSessionIds[0]}
                 {pendingCompletionSessionIds.length > 1 ? ` (+${pendingCompletionSessionIds.length - 1})` : ''}
               </span>
             </button>
           )}
 
-          {/* Duration Pill */}
-          <div className="flex items-center space-x-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-xs">
-            <Clock className="w-3.5 h-3.5 text-slate-500" />
-            <span className="font-bold text-slate-800">{formatTimer(duration)}</span>
+          <div className="flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 font-mono text-xs">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+            <Clock className="h-3.5 w-3.5 text-white/50" />
+            <span className="font-semibold tabular-nums">{formatTimer(duration)}</span>
           </div>
 
-          {/* Connection status */}
           <div
-            className={`hidden sm:flex items-center space-x-1.5 text-xs px-2.5 py-1.5 rounded-xl border ${
-              connectionState === 'connected'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-amber-50 text-amber-700 border-amber-200'
+            className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold sm:flex ${
+              connectionState === 'connected' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
             }`}
             title="Live media connection"
           >
-            <Signal className="w-3.5 h-3.5" />
-            <span className="font-bold">
-              {connectionState === 'connected' ? 'Live Connected' : 'Connecting…'}
-            </span>
+            <Signal className="h-3.5 w-3.5" />
+            <span>{connectionState === 'connected' ? 'Live Connected' : 'Connecting…'}</span>
           </div>
 
-          {/* Security badge */}
-          <div className="hidden md:flex items-center space-x-1.5 text-[11px] bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-1.5 rounded-xl">
-            <Shield className="w-3.5 h-3.5 text-slate-500" />
+          <div className="hidden items-center gap-1.5 rounded-full bg-white/[0.06] px-3 py-1.5 text-[11px] text-white/60 md:flex">
+            <Shield className="h-3.5 w-3.5" />
             <span>Encrypted · No Recording</span>
           </div>
 
-          {/* Glossary */}
           <button
             onClick={() => setShowTerminology(!showTerminology)}
-            className="p-2 text-xs bg-white hover:bg-slate-100 text-slate-700 rounded-xl border border-slate-200 flex items-center space-x-1 cursor-pointer transition"
+            aria-pressed={showTerminology}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              showTerminology ? 'bg-white text-[#13302f]' : 'bg-white/[0.08] text-white/80 hover:bg-white/15'
+            }`}
             title="Linguistic Glossary"
           >
-            <BookOpen className="w-4 h-4 text-slate-500" />
-            <span className="hidden lg:inline font-semibold">Glossary</span>
+            <BookOpen className="h-4 w-4" />
+            <span className="hidden lg:inline">Glossary</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Connection / permission notices */}
       {connectionNotice && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-800 flex items-center gap-2 z-10">
-          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="relative z-10 flex items-center gap-2 border-b border-amber-400/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-300" />
           <span className="truncate">{connectionNotice}</span>
         </div>
       )}
 
-      {/* Main Workspace Body — stacked video boxes (up/down) on mobile, side-by-side on desktop */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden z-10 relative">
-
-        {/* Left: Framed Caller & Interpreter (Up/Down on Mobile, Left/Right on Desktop) + Controls */}
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden p-2.5 sm:p-4 gap-2.5 sm:gap-3">
-          {/* 2-Card Video Grid: 1 col x 2 rows (up & down) on mobile, 2 cols x 1 row on md+ */}
-          <div className="flex-1 grid grid-cols-1 grid-rows-2 md:grid-cols-2 md:grid-rows-1 gap-3 min-h-0">
-            {/* Top (Mobile) / Left (Desktop) Frame: Local */}
-            <div className="relative bg-slate-900 rounded-2xl overflow-hidden shadow-lg border-2 border-blue-500/40 ring-1 ring-slate-200 min-h-0">
-              <video ref={localVideoRef} autoPlay playsInline muted className="w-full h-full object-cover -scale-x-100" />
-              {isVideoOff && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 z-10 bg-slate-900">
-                  <div className="w-20 h-20 rounded-2xl bg-cyan-950/80 border border-cyan-700/50 flex items-center justify-center">
-                    <UserIcon className="w-10 h-10 text-cyan-300" />
-                  </div>
-                  <span className="text-xs font-semibold text-slate-300">
-                    {isMuted ? <span className="text-red-400">Muted</span> : 'Camera Off'}
-                  </span>
-                </div>
-              )}
-              <div className="absolute top-3 left-3 bg-blue-600/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-white z-10">
-                {currentUser.role === 'interpreter' ? 'Interpreter (You)' : 'Caller (You)'}
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm px-3 py-1 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 z-10">
-                <span className={`w-2 h-2 rounded-full ${isMuted ? 'bg-red-400' : 'bg-emerald-400'}`} />
-                <span>{currentUser.fullName}</span>
-                {isMuted && <MicOff className="w-3.5 h-3.5 text-red-400" />}
-              </div>
-            </div>
-
-            {/* Bottom (Mobile) / Right (Desktop) Frame: Remote */}
-            <div className="relative bg-slate-900 rounded-2xl overflow-hidden shadow-lg border-2 border-emerald-500/40 ring-1 ring-slate-200 min-h-0">
-              <video ref={remoteVideoRef} autoPlay playsInline className="w-full h-full object-cover" />
+      {/* Main Workspace Body */}
+      <div className="relative z-10 flex flex-1 flex-col overflow-hidden md:flex-row">
+        {/* Stage + controls */}
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 sm:p-5">
+          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-3 md:grid-cols-2 md:grid-rows-1 sm:gap-4">
+            {/* Remote participant */}
+            <div className="group relative min-h-0 overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40 md:order-2">
+              <video ref={remoteVideoRef} autoPlay playsInline className="h-full w-full object-cover" />
               {!hasRemoteVideo && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 z-10 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-                  <div className="w-20 h-20 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center">
-                    <Volume2 className="w-10 h-10 text-emerald-300" />
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 pb-10 sm:gap-5 sm:pb-0 bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.45),#0f2524_70%)]">
+                  <div className="relative flex h-16 w-16 items-center justify-center sm:h-28 sm:w-28">
+                    <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/10 [animation-duration:2.2s]" />
+                    <span className="absolute inset-2 rounded-full bg-emerald-400/10" />
+                    <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#4f9b96] to-[#1f4a48] text-base font-bold ring-4 ring-white/10 sm:h-20 sm:w-20 sm:text-2xl">
+                      {initialsOf(remoteDisplayName)}
+                    </span>
                   </div>
-                  <div className="flex items-end gap-1 h-6">
-                    {[0.4,0.7,1.0,0.6,0.8,0.5,0.9].map((h, i) => (
-                      <span key={i} className="w-1 rounded-full bg-emerald-400 animate-bounce" style={{ height: `${Math.round(h*20)}px`, animationDelay: `${i*0.1}s`, animationDuration: '0.9s' }} />
+                  <div className="hidden h-6 items-end gap-1 sm:flex">
+                    {[0.4, 0.7, 1.0, 0.6, 0.8, 0.5, 0.9].map((h, i) => (
+                      <span key={i} className="w-1 animate-bounce rounded-full bg-emerald-300/80" style={{ height: `${Math.round(h * 20)}px`, animationDelay: `${i * 0.1}s`, animationDuration: '0.9s' }} />
                     ))}
                   </div>
-                  <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="hidden items-center gap-1.5 text-xs font-semibold text-emerald-200 sm:flex">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
                     Live Audio
                   </span>
                 </div>
               )}
-              <div className="absolute top-3 left-3 bg-emerald-600/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-white z-10">
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+              <div className="absolute left-3 top-3 z-10 rounded-full bg-emerald-500/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm backdrop-blur-sm sm:left-4 sm:top-4">
                 {currentUser.role === 'interpreter' ? 'Caller' : 'Interpreter'}
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm px-3 py-1 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 z-10">
-                <span className="w-2 h-2 rounded-full bg-cyan-400" />
-                <span>{remoteParticipantName || (currentUser.role === 'interpreter' ? session.clientName : session.interpreterName) || 'Participant'}</span>
-                {remoteIsMuted && <MicOff className="w-3.5 h-3.5 text-red-400" />}
+              <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-black/45 py-1.5 pl-1.5 pr-3.5 text-sm font-medium backdrop-blur-md sm:bottom-4 sm:left-4">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(remoteDisplayName)}</span>
+                <span className="max-w-[12rem] truncate">{remoteDisplayName}</span>
+                {remoteIsMuted ? <MicOff className="h-3.5 w-3.5 text-red-400" /> : <Mic className="h-3.5 w-3.5 text-emerald-300" />}
+              </div>
+            </div>
+
+            {/* Local participant */}
+            <div className="relative min-h-0 overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40 md:order-1">
+              <video ref={localVideoRef} autoPlay playsInline muted className="h-full w-full object-cover -scale-x-100" />
+              {isVideoOff && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 pb-10 sm:pb-0 bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.35),#0f2524_70%)]">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-base font-bold ring-4 ring-white/5 sm:h-20 sm:w-20 sm:text-2xl">
+                    {initialsOf(currentUser.fullName)}
+                  </span>
+                  <span className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/70 sm:flex">
+                    {isMuted ? <><MicOff className="h-3.5 w-3.5 text-red-400" /><span className="text-red-300">Muted</span></> : <><VideoOff className="h-3.5 w-3.5" />Camera Off</>}
+                  </span>
+                </div>
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+              <div className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f] shadow-sm sm:left-4 sm:top-4">
+                {currentUser.role === 'interpreter' ? 'Interpreter (You)' : 'Caller (You)'}
+              </div>
+              <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-black/45 py-1.5 pl-1.5 pr-3.5 text-sm font-medium backdrop-blur-md sm:bottom-4 sm:left-4">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(currentUser.fullName)}</span>
+                <span className="max-w-[12rem] truncate">{currentUser.fullName}</span>
+                {isMuted ? <MicOff className="h-3.5 w-3.5 text-red-400" /> : <Mic className="h-3.5 w-3.5 text-emerald-300" />}
               </div>
             </div>
           </div>
 
           {/* Speakerphone banner */}
           {session.communicationMode === 'phone_assisted' && (
-            <div className="p-2.5 bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs rounded-xl flex items-center gap-2">
-              <Radio className="w-4 h-4 text-cyan-600 shrink-0" />
+            <div className="flex items-center gap-2 rounded-2xl border border-cyan-400/20 bg-cyan-500/10 p-2.5 text-xs text-cyan-100">
+              <Radio className="h-4 w-4 shrink-0 text-cyan-300" />
               <span><strong>Speakerphone Mode</strong> — Active on terminal speakerphone.</span>
             </div>
           )}
 
           {/* Control Bar */}
-          <div className="flex-shrink-0 flex justify-center">
-            <div className="bg-white border border-slate-200 rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-center gap-2 sm:gap-3 shadow-sm">
-              <button onClick={handleToggleMute} className={`p-3 rounded-xl cursor-pointer transition-all ${isMuted ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`} title={isMuted ? 'Unmute' : 'Mute'} aria-label={isMuted ? 'Unmute' : 'Mute'}>
-                {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+          <div className="flex flex-shrink-0 justify-center">
+            <div className="flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-3 sm:px-3">
+              <button onClick={handleToggleMute} className={`${ctrlBase} ${isMuted ? 'bg-red-500 text-white hover:bg-red-400' : ctrlIdle}`} title={isMuted ? 'Unmute' : 'Mute'} aria-label={isMuted ? 'Unmute' : 'Mute'} aria-pressed={isMuted}>
+                {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
               </button>
-              <button onClick={handleToggleVideo} className={`p-3 rounded-xl cursor-pointer transition-all ${isVideoOff ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}`} title={isVideoOff ? 'Turn on camera' : 'Turn off camera'} aria-label={isVideoOff ? 'Turn on camera' : 'Turn off camera'}>
-                {isVideoOff ? <VideoOff className="w-5 h-5" /> : <VideoIcon className="w-5 h-5" />}
+              <button onClick={handleToggleVideo} className={`${ctrlBase} ${isVideoOff ? 'bg-red-500 text-white hover:bg-red-400' : ctrlIdle}`} title={isVideoOff ? 'Turn on camera' : 'Turn off camera'} aria-label={isVideoOff ? 'Turn on camera' : 'Turn off camera'} aria-pressed={isVideoOff}>
+                {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
               </button>
-              <button onClick={() => setIsLowBandwidth(!isLowBandwidth)} className={`px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 ${isLowBandwidth ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
-                <Wifi className="w-4 h-4" />
+              <button
+                onClick={() => setIsLowBandwidth(!isLowBandwidth)}
+                aria-pressed={isLowBandwidth}
+                title="Low-Bandwidth"
+                className={`flex h-12 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer sm:px-4 ${isLowBandwidth ? 'bg-[#a6eee4] text-[#13302f]' : ctrlIdle}`}
+              >
+                <Wifi className="h-4 w-4" />
                 <span className="hidden sm:inline">Low-Bandwidth</span>
               </button>
               <button
@@ -864,19 +875,21 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   setRightTab('chat');
                   setUnreadChat(0);
                 }}
-                className={`relative px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 ${showRightPanel && rightTab === 'chat' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                aria-pressed={showRightPanel && rightTab === 'chat'}
+                className={`relative flex h-12 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer sm:px-4 ${showRightPanel && rightTab === 'chat' ? 'bg-white text-[#13302f]' : ctrlIdle}`}
                 title="Toggle Session Chat"
               >
-                <MessageSquare className="w-4 h-4" />
+                <MessageSquare className="h-4 w-4" />
                 <span className="hidden sm:inline">Chat</span>
                 {unreadChat > 0 && (!showRightPanel || rightTab !== 'chat') && (
-                  <span className="ml-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.5">
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold text-white ring-2 ring-[#0a1615]">
                     {unreadChat}
                   </span>
                 )}
               </button>
-              <button onClick={handleEndCall} disabled={endingCall} className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 sm:px-5 py-2.5 rounded-xl shadow-sm whitespace-nowrap cursor-pointer flex items-center gap-1.5 disabled:opacity-60">
-                <PhoneOff className="w-4 h-4" />
+              <span className="mx-0.5 hidden h-8 w-px bg-white/10 sm:block" aria-hidden />
+              <button onClick={handleEndCall} disabled={endingCall} className="flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-red-500 px-5 text-sm font-semibold text-white shadow-lg shadow-red-500/30 transition hover:bg-red-600 disabled:opacity-60 cursor-pointer sm:px-6">
+                <PhoneOff className="h-4 w-4" />
                 <span>{endingCall ? 'Ending...' : 'End Call'}</span>
               </button>
             </div>
@@ -890,15 +903,18 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
           const hasWaiting = isInterpreter && visibleWaiting.length > 0;
           if (!showRightPanel && !hasWaiting) return null;
           const widthClass = chatWidth === 'narrow' ? 'md:w-72' : chatWidth === 'wide' ? 'md:w-[28rem] lg:w-[32rem]' : 'md:w-80 lg:w-96';
+          const iconBtn = 'rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-30 cursor-pointer';
           return (
-        <aside className={`w-full ${widthClass} max-h-[48vh] md:max-h-none flex-shrink-0 bg-white border-t md:border-t-0 md:border-l border-slate-200 flex flex-col gap-3 p-3 overflow-hidden transition-all duration-200`}>
-          {/* Top Card: Waiting / Incoming Calls (always visible for interpreters in live session) */}
+        <aside className={`w-full ${widthClass} flex max-h-[44vh] flex-shrink-0 flex-col gap-3 overflow-hidden border-t border-white/[0.08] bg-black/20 p-3 backdrop-blur-xl transition-all duration-200 md:max-h-none md:border-l md:border-t-0`}>
+          {/* Waiting / Incoming Calls (always visible for interpreters in live session) */}
           {isInterpreter && (
-            <div className={`rounded-2xl border p-3 flex flex-col gap-2.5 max-h-64 overflow-y-auto flex-shrink-0 ${hasWaiting ? 'border-emerald-200 bg-slate-50' : 'border-slate-200 bg-slate-50/70'}`}>
+            <div className={`flex max-h-64 flex-shrink-0 flex-col gap-2.5 overflow-y-auto rounded-2xl border p-3 ${hasWaiting ? 'border-emerald-400/25 bg-emerald-500/[0.06]' : 'border-white/[0.08] bg-white/[0.03]'}`}>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <PhoneCall className={`w-4 h-4 ${hasWaiting ? 'text-emerald-600 animate-pulse' : 'text-slate-400'}`} />
-                  <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                  <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${hasWaiting ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/[0.06] text-white/40'}`}>
+                    <PhoneCall className={`h-3.5 w-3.5 ${hasWaiting ? 'animate-pulse' : ''}`} />
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-white/90">
                     {hasWaiting ? `Incoming Call (${visibleWaiting.length})` : 'Waiting Calls (0)'}
                   </span>
                 </div>
@@ -906,14 +922,14 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   <button
                     type="button"
                     onClick={() => addClearedWaitingRefs(visibleWaiting.map((c) => c.reference))}
-                    className="text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded-lg cursor-pointer"
+                    className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white/60 hover:bg-white/10 hover:text-white cursor-pointer"
                   >
                     Clear All
                   </button>
                 )}
               </div>
               {!hasWaiting && (
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-white/45">
                   No callers waiting right now. New matching calls will appear here.
                 </p>
               )}
@@ -926,133 +942,116 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   : Math.max(0, 60 - Math.max(0, Math.floor((Date.now() - createdMs) / 1000)));
                 const isMissed = secondsLeft <= 0;
                 return (
-                  <div key={call.reference} className={`rounded-xl border-2 p-3 space-y-2 shadow-xs transition-colors ${isMissed ? 'border-red-500 bg-red-100/90' : 'border-emerald-400 bg-emerald-50/70'}`}>
+                  <div key={call.reference} className={`relative overflow-hidden rounded-xl border p-3 transition-colors ${isMissed ? 'border-red-400/25 bg-red-500/[0.08]' : 'border-emerald-400/30 bg-white/[0.05]'}`}>
+                    <span className={`absolute inset-y-0 left-0 w-1 ${isMissed ? 'bg-red-500' : 'bg-emerald-400'}`} aria-hidden />
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] text-slate-800 font-bold">{call.reference}</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md ${isMissed ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
+                      <span className="font-mono text-[11px] text-white/50">{call.reference}</span>
+                      <div className="flex items-center gap-1">
+                        <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${isMissed ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}`}>
                           {secondsLeft}s
                         </span>
                         <button
                           type="button"
                           onClick={() => addClearedWaitingRefs([call.reference])}
-                          className="p-0.5 rounded text-slate-500 hover:text-slate-900 cursor-pointer"
+                          className="rounded-md p-1 text-white/40 hover:bg-white/10 hover:text-white cursor-pointer"
                           title="Clear card"
+                          aria-label="Clear card"
                         >
-                          <X className="w-3.5 h-3.5" />
+                          <X className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
-                    <p className="font-bold text-slate-900 text-xs leading-tight truncate">
+                    <p className="mt-1.5 truncate text-sm font-semibold leading-tight text-white">
                       {call.requesterName}
-                      {call.organizationName ? <span className="font-normal text-slate-600"> · {call.organizationName}</span> : <span className="font-normal text-slate-600"> wants to connect</span>}
+                      {call.organizationName ? <span className="font-normal text-white/50"> · {call.organizationName}</span> : <span className="font-normal text-white/50"> wants to connect</span>}
                     </p>
-                    <div className="flex items-center gap-1.5 text-[11px]">
-                      <span className="font-bold text-blue-700">{call.sourceLanguage?.toUpperCase()}</span>
-                      <span className="text-slate-400">→</span>
-                      <span className="font-bold text-slate-900">{call.targetLanguage?.toUpperCase()}</span>
-                      <span className="text-slate-400">·</span>
-                      <span className="text-slate-600 capitalize truncate">{call.serviceCategory?.replace(/_/g, ' ')}</span>
+                    <div className="mt-1.5 flex items-center gap-1.5 text-[11px]">
+                      <span className="font-semibold text-[#a6eee4]">{call.sourceLanguage?.toUpperCase()}</span>
+                      <span className="text-white/30">→</span>
+                      <span className="font-semibold text-white">{call.targetLanguage?.toUpperCase()}</span>
+                      <span className="text-white/30">·</span>
+                      <span className="truncate capitalize text-white/50">{call.serviceCategory?.replace(/_/g, ' ')}</span>
                       {call.urgency === 'emergency' && (
-                        <span className="ml-auto text-[10px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold uppercase">Emergency</span>
+                        <span className="ml-auto rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">Emergency</span>
                       )}
                     </div>
-                    {isMissed ? (
-                      <button
-                        type="button"
-                        disabled
-                        className="w-full py-2 rounded-xl bg-red-600 text-white text-xs font-extrabold flex items-center justify-center cursor-not-allowed"
-                      >
-                        Missed Call
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => handleTakeCall(call.reference)}
-                        disabled={takingCall === call.reference}
-                        className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all"
-                      >
-                        <PhoneCall className="w-3.5 h-3.5" />
-                        {takingCall === call.reference ? 'Connecting...' : 'Take Call'}
-                      </button>
-                    )}
+                    <div className="mt-2.5">
+                      {isMissed ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="flex h-9 w-full items-center justify-center rounded-lg bg-red-500/15 text-xs font-semibold text-red-300 cursor-not-allowed"
+                        >
+                          Missed Call
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleTakeCall(call.reference)}
+                          disabled={takingCall === call.reference}
+                          className="flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 text-xs font-semibold text-white transition-all hover:bg-emerald-400 disabled:opacity-50 cursor-pointer"
+                        >
+                          <PhoneCall className="h-3.5 w-3.5" />
+                          {takingCall === call.reference ? 'Connecting...' : 'Take Call'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
           )}
 
-          {/* Bottom Card: Session Chat & Participants (arrows to make taller/shorter + width controls) */}
-          <div className={`${chatHeight === 'short' ? 'h-60 mt-auto flex-shrink-0' : 'flex-1 min-h-0'} rounded-2xl border border-slate-200 bg-white flex flex-col overflow-hidden shadow-xs transition-all duration-200`}>
-            <div className="p-2 border-b border-slate-100 flex items-center gap-1 bg-slate-50/70">
-              <div className="flex-1 min-w-0 grid grid-cols-2 gap-1">
+          {/* Session Chat & Participants */}
+          <div className={`${chatHeight === 'short' ? 'mt-auto h-60 flex-shrink-0' : 'min-h-0 flex-1'} flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03] transition-all duration-200`}>
+            <div className="flex items-center gap-1 border-b border-white/[0.08] p-2">
+              <div role="tablist" className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-xl bg-black/20 p-1">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={rightTab === 'chat'}
                   onClick={() => setRightTab('chat')}
-                  className={`py-2 px-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    rightTab === 'chat' ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-200/60'
+                  className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    rightTab === 'chat' ? 'bg-white text-[#13302f] shadow-sm' : 'text-white/60 hover:text-white'
                   }`}
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
+                  <MessageSquare className="hidden h-3.5 w-3.5 2xl:block" />
                   <span className="truncate">Session Chat</span>
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={rightTab === 'participants'}
                   onClick={() => setRightTab('participants')}
-                  className={`py-2 px-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    rightTab === 'participants' ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-200/60'
+                  className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    rightTab === 'participants' ? 'bg-white text-[#13302f] shadow-sm' : 'text-white/60 hover:text-white'
                   }`}
                 >
-                  <Users className="w-3.5 h-3.5" />
+                  <Users className="hidden h-3.5 w-3.5 2xl:block" />
                   <span>Participants</span>
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setChatHeight((h) => (h === 'short' ? 'normal' : h === 'normal' ? 'tall' : 'tall'))}
-                disabled={chatHeight === 'tall'}
-                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
-                title="Make chat taller"
-                aria-label="Make chat taller"
-              >
-                <ChevronUp className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => setChatHeight((h) => (h === 'short' ? 'normal' : h === 'normal' ? 'tall' : 'tall'))} disabled={chatHeight === 'tall'} className={iconBtn} title="Make chat taller" aria-label="Make chat taller">
+                <ChevronUp className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setChatHeight((h) => (h === 'tall' ? 'normal' : h === 'normal' ? 'short' : 'short'))}
-                disabled={chatHeight === 'short'}
-                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
-                title="Make chat shorter"
-                aria-label="Make chat shorter"
-              >
-                <ChevronDown className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => setChatHeight((h) => (h === 'tall' ? 'normal' : h === 'normal' ? 'short' : 'short'))} disabled={chatHeight === 'short'} className={iconBtn} title="Make chat shorter" aria-label="Make chat shorter">
+                <ChevronDown className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setChatWidth((w) => (w === 'wide' ? 'normal' : w === 'normal' ? 'narrow' : 'normal'))}
-                disabled={chatWidth === 'narrow'}
-                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer hidden md:inline-flex"
-                title="Make chat narrower"
-                aria-label="Make chat narrower"
-              >
-                <Minimize2 className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => setChatWidth((w) => (w === 'wide' ? 'normal' : w === 'normal' ? 'narrow' : 'normal'))} disabled={chatWidth === 'narrow'} className={`${iconBtn} hidden md:inline-flex`} title="Make chat narrower" aria-label="Make chat narrower">
+                <Minimize2 className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setChatWidth((w) => (w === 'narrow' ? 'normal' : w === 'normal' ? 'wide' : 'wide'))}
-                disabled={chatWidth === 'wide'}
-                className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer hidden md:inline-flex"
-                title="Make chat wider"
-                aria-label="Make chat wider"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
+              <button type="button" onClick={() => setChatWidth((w) => (w === 'narrow' ? 'normal' : w === 'normal' ? 'wide' : 'wide'))} disabled={chatWidth === 'wide'} className={`${iconBtn} hidden md:inline-flex`} title="Make chat wider" aria-label="Make chat wider">
+                <Maximize2 className="h-3.5 w-3.5" />
               </button>
             </div>
 
             {rightTab === 'chat' ? (
               <>
-                <div className="flex-1 overflow-y-auto p-3 space-y-3">
+                <div className="flex-1 space-y-3 overflow-y-auto p-3">
                   {chatMessages.length === 0 && (
-                    <div className="text-center py-8 text-xs text-slate-400">
+                    <div className="flex flex-col items-center gap-2 py-8 text-center text-xs text-white/40">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06]">
+                        <MessageSquare className="h-4 w-4" />
+                      </span>
                       Send a message to the other participant in this session.
                     </div>
                   )}
@@ -1060,14 +1059,12 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                     const isMe = msg.senderId === currentUser.id;
                     return (
                       <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                        <span className="text-[11px] font-semibold text-slate-400 mb-1 px-1">
+                        <span className="mb-1 px-1 text-[11px] text-white/40">
                           {isMe ? 'You' : msg.senderName} · {msg.timestamp}
                         </span>
                         <div
-                          className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
-                            isMe
-                              ? 'bg-emerald-600 text-white rounded-br-sm'
-                              : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+                          className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${
+                            isMe ? 'rounded-br-md bg-[#2E7370] text-white' : 'rounded-bl-md bg-white/10 text-white/90'
                           }`}
                         >
                           {msg.text}
@@ -1078,38 +1075,42 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   <div ref={chatEndRef} />
                 </div>
 
-                <form onSubmit={handleSendChat} className="p-2.5 border-t border-slate-100 flex items-center gap-2 bg-slate-50/50">
+                <form onSubmit={handleSendChat} className="flex items-center gap-2 border-t border-white/[0.08] p-2.5">
                   <input
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Type message..."
-                    className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    aria-label="Type message"
+                    className="h-10 flex-1 rounded-full border border-white/10 bg-white/[0.06] px-4 text-sm text-white placeholder:text-white/35 focus:border-[#a6eee4]/50 focus:outline-none focus:ring-2 focus:ring-[#a6eee4]/20"
                   />
                   <button
                     type="submit"
-                    className="h-9 w-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center cursor-pointer shrink-0 shadow-xs"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2E7370] text-white transition hover:bg-[#3a8580] cursor-pointer"
                     title="Send message"
+                    aria-label="Send message"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send className="h-4 w-4" />
                   </button>
                 </form>
               </>
             ) : (
-              <div className="flex-1 overflow-y-auto p-3 space-y-2">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">{currentUser.fullName} (You)</p>
-                    <p className="text-[11px] text-slate-500 capitalize">{currentUser.role}</p>
+              <div className="flex-1 space-y-2 overflow-y-auto p-3">
+                <div className="flex items-center gap-3 rounded-xl bg-white/[0.05] p-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2E7370] text-xs font-bold">{initialsOf(currentUser.fullName)}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{currentUser.fullName} (You)</p>
+                    <p className="text-xs capitalize text-white/45">{currentUser.role}</p>
                   </div>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Connected</span>
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Connected</span>
                 </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">{remoteParticipantName || session.interpreterName || 'Participant'}</p>
-                    <p className="text-[11px] text-slate-500">{session.organizationName}</p>
+                <div className="flex items-center gap-3 rounded-xl bg-white/[0.05] p-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold">{initialsOf(remoteParticipantName || session.interpreterName || 'Participant')}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">{remoteParticipantName || session.interpreterName || 'Participant'}</p>
+                    <p className="truncate text-xs text-white/45">{session.organizationName}</p>
                   </div>
-                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${remoteParticipantName ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${remoteParticipantName ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>
                     {remoteParticipantName ? 'Connected' : 'Waiting'}
                   </span>
                 </div>
@@ -1122,11 +1123,11 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
 
         {/* Sidebar Glossary */}
         {showTerminology && (
-          <div className="w-80 bg-slate-950/85 backdrop-blur-2xl border-l border-white/15 p-4 overflow-y-auto flex flex-col justify-between z-20">
+          <div className="z-20 flex w-full flex-col justify-between overflow-y-auto border-t border-white/[0.08] bg-black/30 p-4 backdrop-blur-xl md:w-80 md:border-l md:border-t-0">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center space-x-2">
-                  <BookOpen className="w-4 h-4 text-blue-400" />
+                  <BookOpen className="w-4 h-4 text-[#a6eee4]" />
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider">
                     Linguistic Glossary
                   </h3>
@@ -1140,21 +1141,21 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
               </div>
 
               <div className="mt-4 space-y-3">
-                <div className="p-2.5 bg-slate-800/80 rounded-lg text-xs">
-                  <div className="font-bold text-blue-400">Clinical Consent (á‹¨áˆ•áŠ­áˆáŠ“ áˆá‰ƒá‹µ)</div>
-                  <div className="text-[11px] text-slate-300 mt-1">
-                    <strong>Amharic:</strong> á‹¨áˆ…áŠ­áˆáŠ“ áˆµáˆáˆáŠá‰µ áˆ˜áˆµáŒ á‰µ
+                <div className="rounded-xl bg-white/[0.05] p-3 text-xs">
+                  <div className="font-semibold text-[#a6eee4]">Clinical Consent (የሕክምና ፈቃድ)</div>
+                  <div className="mt-1.5 text-[12px] leading-5 text-white/70">
+                    <strong>Amharic:</strong> የህክምና ስምምነት መስጠት
                     <br />
                     <strong>Oromo:</strong> Hayyama yaalaa kennuu
                     <br />
-                    <strong>Tigrinya:</strong> áˆµáˆáˆá‹• áˆ•áŠ­áˆáŠ“ áˆáˆƒá‰¥
+                    <strong>Tigrinya:</strong> ስምምዕ ሕክምና ምሃብ
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-slate-800/80 rounded-lg text-xs">
-                  <div className="font-bold text-blue-400">Sworn Testimony (á‹¨áˆ˜áˆƒáˆ‹ á‰ƒáˆ)</div>
-                  <div className="text-[11px] text-slate-300 mt-1">
-                    <strong>Amharic:</strong> á‹¨áˆ˜áˆáˆ‹ á‰ƒáˆ áˆ˜áˆµáŒ á‰µ
+                <div className="rounded-xl bg-white/[0.05] p-3 text-xs">
+                  <div className="font-semibold text-[#a6eee4]">Sworn Testimony (የመሃላ ቃል)</div>
+                  <div className="mt-1.5 text-[12px] leading-5 text-white/70">
+                    <strong>Amharic:</strong> የመሐላ ቃል መስጠት
                     <br />
                     <strong>Oromo:</strong> Kakuudhaan ragaa kennuu
                     <br />
@@ -1162,20 +1163,20 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-slate-800/80 rounded-lg text-xs">
-                  <div className="font-bold text-blue-400">Triage / Emergency (áŠ áˆµá‰¸áŠ³á‹­ áˆ•áŠ­áˆáŠ“)</div>
-                  <div className="text-[11px] text-slate-300 mt-1">
-                    <strong>Amharic:</strong> á‹µáŠ•áŒˆá‰°áŠ› á‹¨áˆ•áŠ­áˆáŠ“ áŠ¥áˆ­á‹³á‰³
+                <div className="rounded-xl bg-white/[0.05] p-3 text-xs">
+                  <div className="font-semibold text-[#a6eee4]">Triage / Emergency (አስቸኳይ ሕክምና)</div>
+                  <div className="mt-1.5 text-[12px] leading-5 text-white/70">
+                    <strong>Amharic:</strong> ድንገተኛ የሕክምና እርዳታ
                     <br />
                     <strong>Oromo:</strong> Yaala ariifachiisaa
                     <br />
-                    <strong>Tigrinya:</strong> áˆ…áŒ¹áŒ½ áˆ¨á‹µáŠ¤á‰µ áˆ•áŠ­áˆáŠ“
+                    <strong>Tigrinya:</strong> ህጹጽ ረድኤት ሕክምና
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400">
+            <div className="mt-4 border-t border-white/[0.08] pt-3 text-[11px] text-white/40">
               Verified clinical & legal terminology.
             </div>
           </div>

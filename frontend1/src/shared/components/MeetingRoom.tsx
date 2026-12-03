@@ -388,19 +388,41 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
     onClose();
   };
 
+  const initialsOf = (name: string) =>
+    name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
+  const isHost = meeting.creatorId === currentUser.id;
+  const total = participants.length + 1;
+  const gridClass =
+    total === 1
+      ? 'grid-cols-1 max-w-4xl'
+      : total === 2
+        ? 'grid-cols-1 md:grid-cols-2 max-w-6xl'
+        : total <= 4
+          ? 'grid-cols-1 sm:grid-cols-2 max-w-6xl'
+          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1380px]';
+  const tileClass =
+    'relative aspect-video w-full overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40';
+  const avatarBg = ['from-[#4f9b96] to-[#1f4a48]', 'from-[#7fbbb6] to-[#245b58]', 'from-[#8E989E] to-[#4b5563]', 'from-[#3a8580] to-[#13302f]'];
+  const ctrlBase = 'flex h-12 w-12 items-center justify-center rounded-full transition-all cursor-pointer';
+
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(34,211,238,0.12),transparent_28%),linear-gradient(135deg,#07111f,#0b1020_55%,#111827)] text-white select-none">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0a1615] text-white select-none">
+      <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-[#2E7370]/25 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-[#2E7370]/15 blur-3xl" />
+
       {/* Hidden audio element as fallback */}
       <audio ref={remoteAudioRef} autoPlay playsInline />
 
       {audioBlocked && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
-          <div className="text-center space-y-4 px-6">
-            <Volume2 className="w-10 h-10 text-emerald-300 mx-auto" />
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-[#0a1615]/85 backdrop-blur-md">
+          <div className="space-y-4 rounded-3xl border border-white/10 bg-white/[0.04] px-8 py-10 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 ring-1 ring-emerald-400/30">
+              <Volume2 className="h-8 w-8 text-emerald-300" />
+            </div>
             <h3 className="text-lg font-bold">Click to enable audio</h3>
             <button
               onClick={handleEnableAudio}
-              className="px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer transition-all"
+              className="h-12 rounded-full bg-emerald-500 px-8 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-400 cursor-pointer"
             >
               Enable Audio
             </button>
@@ -409,95 +431,106 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
       )}
 
       {/* Header */}
-      <div className="z-10 flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-6">
-        <div className="flex items-center space-x-3">
-          <Users className="w-5 h-5 text-cyan-400" />
-          <div>
-            <span className="font-bold text-sm sm:text-base">{meeting.title}</span>
-            <span className="text-xs text-slate-400 ml-2">
-              {participants.length + 1} participant{participants.length !== 0 ? 's' : ''}
-            </span>
+      <header className="relative z-10 flex items-center justify-between gap-3 border-b border-white/[0.08] bg-black/20 px-4 py-3 backdrop-blur-xl sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2E7370]/40 text-[#a6eee4] ring-1 ring-white/10">
+            <Users className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold sm:text-base">{meeting.title}</p>
+            <div className="mt-0.5 flex items-center gap-2">
+              <div className="flex -space-x-1.5">
+                {[currentUser.fullName, ...participants.map((p) => p.name)].slice(0, 4).map((name, i) => (
+                  <span key={`${name}-${i}`} className={`flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[i % avatarBg.length]} text-[8px] font-bold ring-2 ring-[#0a1615]`}>
+                    {initialsOf(name)}
+                  </span>
+                ))}
+              </div>
+              <span className="text-xs text-white/50">
+                {participants.length + 1} participant{participants.length !== 0 ? 's' : ''}
+              </span>
+            </div>
           </div>
         </div>
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center space-x-1.5 bg-slate-900/60 px-3 py-1.5 rounded-xl border border-white/10 font-mono text-sm">
-            <Clock className="w-4 h-4 text-cyan-400" />
-            <span className="font-bold text-cyan-300">{formatTimer(duration)}</span>
+        <div className="flex shrink-0 items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1.5 font-mono text-xs">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+            <Clock className="h-3.5 w-3.5 text-white/50" />
+            <span className="font-semibold tabular-nums">{formatTimer(duration)}</span>
           </div>
-          <div className={`flex items-center space-x-1.5 text-xs px-2.5 py-1.5 rounded-xl border ${
-            connectionState === 'connected'
-              ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40'
-              : 'bg-cyan-950/60 text-cyan-300 border-cyan-500/40'
+          <div className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
+            connectionState === 'connected' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
           }`}>
-            <Signal className="w-3.5 h-3.5" />
+            <Signal className="h-3.5 w-3.5" />
             <span>{connectionState === 'connected' ? 'Live' : 'Connecting…'}</span>
           </div>
         </div>
-      </div>
+      </header>
 
       {connectionNotice && (
-        <div className="bg-blue-950/70 px-4 py-2 text-xs text-blue-200 flex items-center gap-2 z-10">
+        <div className="relative z-10 flex items-center gap-2 border-b border-amber-400/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
           <span className="truncate">{connectionNotice}</span>
         </div>
       )}
 
       {/* Participant Grid */}
-      <div className="flex-1 overflow-auto p-3 sm:p-5">
-        <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative z-10 flex flex-1 items-center overflow-auto p-3 sm:p-6">
+        <div className={`mx-auto grid w-full gap-3 sm:gap-4 ${gridClass}`}>
           {/* Local participant tile */}
-          <div className="relative h-[240px] overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/5 shadow-2xl sm:h-[280px] lg:h-[min(34vh,360px)]">
-            <div className="absolute inset-0 w-full h-full">
-              <video
-                ref={localVideoRef}
-                autoPlay
-                playsInline
-                muted
-                className="w-full h-full object-cover -scale-x-100"
-              />
-            </div>
+          <div className={tileClass}>
+            <video
+              ref={localVideoRef}
+              autoPlay
+              playsInline
+              muted
+              className="absolute inset-0 h-full w-full object-cover -scale-x-100"
+            />
             {isVideoOff && (
-              <div className="absolute inset-0 flex items-center justify-center z-10">
-                <div className="w-16 h-16 rounded-2xl bg-cyan-950/60 flex items-center justify-center border border-cyan-700/50">
-                  <UserIcon className="w-8 h-8 text-cyan-300" />
-                </div>
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.45),#0f2524_70%)]">
+                <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[0]} text-2xl font-bold ring-4 ring-white/10`}>
+                  {initialsOf(currentUser.fullName)}
+                </span>
               </div>
             )}
-            <div className="absolute bottom-2 left-2 bg-black/60 px-2.5 py-1 rounded-lg text-xs font-semibold z-10 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              {currentUser.fullName} (You)
-              {isMuted && <MicOff className="w-3 h-3 text-red-400 ml-1" />}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+            {isHost && (
+              <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f]">Host</span>
+            )}
+            <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-black/45 py-1.5 pl-1.5 pr-3.5 text-sm font-medium backdrop-blur-md">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(currentUser.fullName)}</span>
+              <span className="max-w-[12rem] truncate">{currentUser.fullName} (You)</span>
+              {isMuted ? <MicOff className="h-3.5 w-3.5 text-red-400" /> : <Mic className="h-3.5 w-3.5 text-emerald-300" />}
             </div>
           </div>
 
           {/* Remote participant tiles */}
-          {participants.map((p) => (
-            <div
-              key={p.identity}
-              className="relative h-[240px] overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/5 shadow-2xl sm:h-[280px] lg:h-[min(34vh,360px)]"
-            >
+          {participants.map((p, index) => (
+            <div key={p.identity} className={tileClass}>
               {/* Always render video element so ref is populated before track arrives */}
-              <div className="absolute inset-0 w-full h-full">
-                <video
-                  ref={(el) => onRemoteVideoMount(p.identity, el)}
-                  autoPlay
-                  playsInline
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              <video
+                ref={(el) => onRemoteVideoMount(p.identity, el)}
+                autoPlay
+                playsInline
+                className="absolute inset-0 h-full w-full object-cover"
+              />
 
               {/* Avatar overlay when no video */}
               {!p.hasVideo && (
-                <div className="absolute inset-0 flex items-center justify-center z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-blue-950/60 flex items-center justify-center border border-blue-700/50">
-                    <UserIcon className="w-8 h-8 text-blue-300" />
-                  </div>
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.35),#0f2524_70%)]">
+                  <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[(index + 1) % avatarBg.length]} text-2xl font-bold ring-4 ring-white/10`}>
+                    {initialsOf(p.name)}
+                  </span>
                 </div>
               )}
 
-              <div className="absolute bottom-2 left-2 bg-black/60 px-2.5 py-1 rounded-lg text-xs font-semibold z-10 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                {p.name}
-                {p.isMuted && <MicOff className="w-3 h-3 text-red-400 ml-1" />}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+              {p.identity === meeting.creatorId && (
+                <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f]">Host</span>
+              )}
+              <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-black/45 py-1.5 pl-1.5 pr-3.5 text-sm font-medium backdrop-blur-md">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(p.name)}</span>
+                <span className="max-w-[12rem] truncate">{p.name}</span>
+                {p.isMuted ? <MicOff className="h-3.5 w-3.5 text-red-400" /> : <Mic className="h-3.5 w-3.5 text-emerald-300" />}
               </div>
             </div>
           ))}
@@ -505,44 +538,42 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
       </div>
 
       {/* Control Bar */}
-      <div className="z-10 flex items-center justify-center p-4 pb-5">
-        <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/15 bg-slate-900/85 backdrop-blur-xl px-5 py-3 shadow-2xl">
-        <button
-          onClick={handleToggleMute}
-          className={`p-3 rounded-xl transition-all cursor-pointer ${
-            isMuted
-              ? 'bg-red-600 hover:bg-red-500 text-white'
-              : 'bg-white/10 hover:bg-white/20 text-slate-100 border border-white/10'
-          }`}
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-        </button>
+      <div className="relative z-10 flex items-center justify-center p-4 pb-5">
+        <div className="flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-3 sm:px-3">
+          <button
+            onClick={handleToggleMute}
+            aria-pressed={isMuted}
+            aria-label={isMuted ? 'Unmute' : 'Mute'}
+            className={`${ctrlBase} ${isMuted ? 'bg-red-500 text-white hover:bg-red-400' : 'bg-white/10 text-white hover:bg-white/20'}`}
+            title={isMuted ? 'Unmute' : 'Mute'}
+          >
+            {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+          </button>
 
-        <button
-          onClick={handleToggleVideo}
-          className={`p-3 rounded-xl transition-all cursor-pointer ${
-            isVideoOff
-              ? 'bg-white/10 hover:bg-white/20 text-slate-100 border border-white/10'
-              : 'bg-emerald-600/80 hover:bg-emerald-500 text-white'
-          }`}
-          title={isVideoOff ? 'Turn on camera' : 'Turn off camera'}
-        >
-          {isVideoOff ? <VideoOff className="w-5 h-5" /> : <VideoIcon className="w-5 h-5" />}
-        </button>
+          <button
+            onClick={handleToggleVideo}
+            aria-pressed={isVideoOff}
+            aria-label={isVideoOff ? 'Turn on camera' : 'Turn off camera'}
+            className={`${ctrlBase} ${isVideoOff ? 'bg-red-500 text-white hover:bg-red-400' : 'bg-white/10 text-white hover:bg-white/20'}`}
+            title={isVideoOff ? 'Turn on camera' : 'Turn off camera'}
+          >
+            {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
+          </button>
 
-        <button
-          onClick={handleEndMeeting}
-          disabled={endingMeeting}
-          className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-lg transition-all cursor-pointer flex items-center space-x-1.5 disabled:opacity-60"
-        >
-          <PhoneOff className="w-4 h-4" />
-          <span>
-            {endingMeeting
-              ? (meeting.creatorId === currentUser.id ? 'Ending...' : 'Leaving...')
-              : (meeting.creatorId === currentUser.id ? 'End Meeting' : 'Leave Meeting')}
-          </span>
-        </button>
+          <span className="mx-0.5 h-8 w-px bg-white/10" aria-hidden />
+
+          <button
+            onClick={handleEndMeeting}
+            disabled={endingMeeting}
+            className="flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-red-500 px-5 text-sm font-semibold text-white shadow-lg shadow-red-500/30 transition hover:bg-red-600 disabled:opacity-60 cursor-pointer sm:px-6"
+          >
+            <PhoneOff className="h-4 w-4" />
+            <span>
+              {endingMeeting
+                ? (meeting.creatorId === currentUser.id ? 'Ending...' : 'Leaving...')
+                : (meeting.creatorId === currentUser.id ? 'End Meeting' : 'Leave Meeting')}
+            </span>
+          </button>
         </div>
       </div>
     </div>

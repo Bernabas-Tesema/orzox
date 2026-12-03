@@ -20,12 +20,15 @@ import {
   History,
   ArrowLeft,
   KeyRound,
+  Headphones,
+  Clock3,
+  Video,
+  MapPin,
+  X,
 } from 'lucide-react';
-import { MedicalBackgroundPattern } from '../client/MedicalBackgroundPattern';
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import { ChangePasswordPage } from '../shared/components/ChangePasswordPage';
-import deskBackground from '../assets/images/triage_clinical_station_hero_1793945653740.jpg';
 
 interface InterpreterPortalProps {
   currentUser: User;
@@ -212,10 +215,13 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
 
   if (!profile) {
     return (
-      <InterpreterShell>
-        <h1 className="text-2xl font-extrabold tracking-tight text-white">Interpreter desk</h1>
-        <p className="text-sm text-white/70">No interpreter profile is linked to {currentUser.email}.</p>
-      </InterpreterShell>
+      <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2E7370]/10 text-[#2E7370]">
+          <Headphones className="h-5 w-5" />
+        </span>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Interpreter desk</h1>
+        <p className="mt-1 text-sm text-slate-500">No interpreter profile is linked to {currentUser.email}.</p>
+      </div>
     );
   }
 
@@ -314,325 +320,488 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
     return (
       <DetailPage title={detail === 'languages' ? 'Languages' : detail === 'record' ? 'Platform record' : 'Call history'} onBack={() => setDetail(null)}>
         {pendingAssignment && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300/40 bg-white/10 p-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-200">Incoming request</p>
-              <p className="font-mono text-xs text-white/70">{pendingAssignment.requestReference}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-700">Incoming request</p>
+              <p className="font-mono text-xs text-amber-900/70">{pendingAssignment.requestReference}</p>
             </div>
-            <p className="text-3xl font-bold tabular-nums text-amber-200">{timeLeft}</p>
-            <button type="button" onClick={() => setDetail(null)} className="h-9 rounded-xl bg-blue-600 px-3 text-xs font-bold">Open</button>
+            <p className="text-3xl font-bold tabular-nums text-amber-600">{timeLeft}</p>
+            <button type="button" onClick={() => setDetail(null)} className="h-10 rounded-xl bg-[#2E7370] hover:bg-[#245B58] px-4 text-sm font-semibold text-white cursor-pointer">Open</button>
           </div>
         )}
         {detail === 'languages' && (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             {profile.supportedLanguages.map((lang) => {
               const langObj = languages.find((item) => item.code === lang.languageCode);
               return (
-                <article key={lang.languageCode} className="rounded-2xl border border-white/15 bg-white/10 p-4">
-                  <p className="text-lg font-bold">{langObj?.name || lang.languageCode.toUpperCase()}</p>
-                  <p className="text-sm text-white/70">{langObj?.nativeName}</p>
-                  <p className="mt-3 text-xs font-bold uppercase tracking-wider text-white/80">{lang.proficiency} · {lang.pairDirection.replaceAll('_', ' ')}</p>
+                <article key={lang.languageCode} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  <div className="flex h-20 items-center justify-between bg-gradient-to-br from-[#eef7f6] to-[#d6ebe9] px-5">
+                    <span className="text-2xl font-bold text-[#245B58]" lang="und">{langObj?.nativeName || langObj?.name || lang.languageCode.toUpperCase()}</span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E7370] shadow-sm"><Languages className="h-4 w-4" /></span>
+                  </div>
+                  <div className="p-5">
+                    <p className="text-lg font-bold text-slate-900">{langObj?.name || lang.languageCode.toUpperCase()}</p>
+                    <p className="text-sm text-slate-500">{langObj?.nativeName}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium capitalize">
+                      <span className="rounded-full bg-[#2E7370]/10 px-2.5 py-0.5 text-[#245B58]">{lang.proficiency}</span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">{lang.pairDirection.replaceAll('_', ' ')}</span>
+                    </div>
+                  </div>
                 </article>
               );
             })}
-            {profile.supportedLanguages.length === 0 && <p className="text-sm text-white/70">No languages have been assigned yet.</p>}
+            {profile.supportedLanguages.length === 0 && <EmptyNote>No languages have been assigned yet.</EmptyNote>}
           </div>
         )}
         {detail === 'record' && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Verification</p>
-              <p className="mt-1 text-lg font-bold capitalize">{profile.verificationState}</p>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Rating</p>
-              <p className="mt-1 text-lg font-bold">{profile.rating.toFixed(1)} · {profile.totalSessionsCompleted} sessions</p>
-              <p className="mt-1 text-xs text-white/60">Built from requester ratings. Higher scores are recommended first.</p>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-4 sm:col-span-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Requester comments</p>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <HistoryRangeControl value={historyRange} onChange={setHistoryRange} tone="dark" />
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-slate-500">Verification</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><ShieldCheck className="h-4 w-4" /></span>
               </div>
-              <div className="mt-3 space-y-2">
+              <p className="mt-3 text-xl font-bold capitalize text-slate-900">{profile.verificationState}</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-slate-500">Rating</p>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-500"><Star className="h-4 w-4" /></span>
+              </div>
+              <p className="mt-3 text-xl font-bold text-slate-900">{profile.rating.toFixed(1)} · {profile.totalSessionsCompleted} sessions</p>
+              <p className="mt-1 text-xs text-slate-500">Built from requester ratings. Higher scores are recommended first.</p>
+            </article>
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-slate-900">Requester comments</p>
+                <HistoryRangeControl value={historyRange} onChange={setHistoryRange} />
+              </div>
+              <div className="mt-4 space-y-2.5">
                 {visibleReviews.map((note) => (
-                  <div key={`${note.requestReference}-${note.submittedAt}`} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                    <p className="text-xs font-bold text-amber-200">{note.rating}/5 · {note.requestReference}</p>
-                    <p className="mt-1 text-sm text-white/80">{note.comment || 'No written comment.'}</p>
+                  <div key={`${note.requestReference}-${note.submittedAt}`} className="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star key={n} className={`h-3.5 w-3.5 ${n <= note.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                        ))}
+                      </span>
+                      <p className="text-xs font-semibold text-slate-700">{note.rating}/5 · <span className="font-mono font-normal text-slate-400">{note.requestReference}</span></p>
+                    </div>
+                    <p className="mt-1.5 text-sm text-slate-700">{note.comment || 'No written comment.'}</p>
                   </div>
                 ))}
-                {visibleReviews.length === 0 && <p className="text-sm text-white/70">No requester comments in this period.</p>}
+                {visibleReviews.length === 0 && <EmptyNote>No requester comments in this period.</EmptyNote>}
               </div>
             </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-4 sm:col-span-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Authorized domains</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
+              <p className="text-sm font-semibold text-slate-900">Authorized domains</p>
+              <div className="mt-3 flex flex-wrap gap-2">
                 {profile.serviceCategories.map((cat) => (
-                  <span key={cat} className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold capitalize">{cat.replaceAll('_', ' ')}</span>
+                  <span key={cat} className="rounded-full bg-[#2E7370]/10 px-3 py-1 text-xs font-medium capitalize text-[#245B58]">{cat.replaceAll('_', ' ')}</span>
                 ))}
               </div>
             </article>
-            <article className="rounded-2xl border border-white/15 bg-white/10 p-4 sm:col-span-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Qualifications</p>
-              <div className="mt-3 space-y-3">
+            <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
+              <p className="text-sm font-semibold text-slate-900">Qualifications</p>
+              <div className="mt-3 divide-y divide-slate-100">
                 {profile.qualifications.map((item) => (
-                  <div key={item.id}>
-                    <p className="text-sm font-bold">{item.title}</p>
-                    <p className="text-xs text-white/70">{item.issuingBody} · {item.year} · {item.category.replaceAll('_', ' ')}{item.verified ? ' · verified' : ''}</p>
+                  <div key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                    <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${item.verified ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
+                      <BadgeCheck className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                      <p className="text-xs text-slate-500">{item.issuingBody} · {item.year} · {item.category.replaceAll('_', ' ')}{item.verified ? ' · verified' : ''}</p>
+                    </div>
                   </div>
                 ))}
-                {profile.qualifications.length === 0 && <p className="text-sm text-white/70">No qualifications have been added.</p>}
+                {profile.qualifications.length === 0 && <EmptyNote>No qualifications have been added.</EmptyNote>}
               </div>
             </article>
-            <p className="text-[11px] text-white/50 sm:col-span-2">This record is written by the platform. Your photo, phone, desk, and call mode stay in My profile.</p>
+            <p className="text-xs text-slate-400 sm:col-span-2">This record is written by the platform. Your photo, phone, desk, and call mode stay in My profile.</p>
           </div>
         )}
         {detail === 'history' && (
           <div className="space-y-3">
-            <HistoryRangeControl value={historyRange} onChange={setHistoryRange} tone="dark" />
+            <HistoryRangeControl value={historyRange} onChange={setHistoryRange} />
             {pastCalls.map((item) => {
               const request = requests.find((entry) => entry.reference === item.requestReference);
+              const missed = item.outcome === 'expired' || item.response === 'timeout';
+              const tone = missed
+                ? 'bg-red-50 text-red-700'
+                : item.outcome === 'rejected'
+                  ? 'bg-slate-100 text-slate-600'
+                  : 'bg-emerald-50 text-emerald-700';
               return (
-                <article key={item.id} className="rounded-2xl border border-white/15 bg-white/10 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="font-mono text-xs text-white/70">{item.requestReference}</p>
-                    <span className="rounded-full border border-white/20 px-2 py-0.5 text-[11px] font-bold uppercase">
-                      {item.outcome === 'expired' || item.response === 'timeout' ? 'Missed' : item.outcome}
-                    </span>
+                <article key={item.id} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+                    <PhoneCall className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {request ? `${languageName(request.sourceLanguage)} to ${languageName(request.targetLanguage)}` : 'Interpretation call'}
+                      </p>
+                      <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${tone}`}>
+                        {missed ? 'Missed' : item.outcome}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-slate-600">
+                      {missed
+                        ? 'Missed. The timer ended before you answered, so the desk moved to ORZO Support.'
+                        : item.outcome === 'rejected'
+                          ? `Declined${item.rejectionReason ? `: ${item.rejectionReason}` : '.'}`
+                          : 'Answered and connected.'}
+                    </p>
+                    <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+                      <span className="font-mono">{item.requestReference}</span>
+                      <span>·</span>
+                      <span>{request?.organizationName || 'ORZO'} · {new Date(item.assignedAt).toLocaleString()}</span>
+                    </p>
                   </div>
-                  <p className="mt-2 text-sm font-bold">
-                    {request ? `${languageName(request.sourceLanguage)} to ${languageName(request.targetLanguage)}` : 'Interpretation call'}
-                  </p>
-                  <p className="mt-1 text-xs text-white/70">
-                    {item.outcome === 'expired' || item.response === 'timeout'
-                      ? 'Missed. The timer ended before you answered, so the desk moved to ORZO Support.'
-                      : item.outcome === 'rejected'
-                        ? `Declined${item.rejectionReason ? `: ${item.rejectionReason}` : '.'}`
-                        : 'Answered and connected.'}
-                  </p>
-                  <p className="mt-1 text-xs text-white/70">
-                    {request?.organizationName || 'ORZO'} · {new Date(item.assignedAt).toLocaleString()}
-                  </p>
                 </article>
               );
             })}
-            {pastCalls.length === 0 && <p className="text-sm text-white/70">No calls in this period.</p>}
+            {pastCalls.length === 0 && <EmptyNote>No calls in this period.</EmptyNote>}
           </div>
         )}
       </DetailPage>
     );
   }
 
+  const ringTotal = pendingAssignment
+    ? Math.max(1, Math.round((new Date(pendingAssignment.expiresAt).getTime() - new Date(pendingAssignment.assignedAt).getTime()) / 1000))
+    : 1;
+  const navButtons: Array<{ label: string; icon: typeof Languages; onClick: () => void; primary?: boolean }> = [
+    { label: 'Languages', icon: Languages, onClick: () => setDetail('languages') },
+    { label: 'Record', icon: BadgeCheck, onClick: () => setDetail('record') },
+    { label: 'History', icon: History, onClick: () => setDetail('history') },
+    { label: 'My profile', icon: UserRound, onClick: () => setProfileOpen(true), primary: true },
+    { label: 'Password', icon: KeyRound, onClick: () => setChangingPassword(true) },
+  ];
+
   return (
     <>
-    <InterpreterShell>
-      <section className="space-y-5 overflow-auto">
-      <div>
-        <div className="flex items-center gap-3">
-          {photoUrl ? (
-            <img src={photoUrl} alt="" className="h-14 w-14 rounded-2xl object-cover ring-2 ring-white/30" />
-          ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-lg font-bold">
-              {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
-            </div>
-          )}
-          <div>
-          <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow-xs">
-            {profile.fullName}
-          </h1>
-          {profile.verificationState === 'verified' && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-white border border-white/20">
-              <ShieldCheck className="w-3.5 h-3.5 mr-1" />
-              Verified
-            </span>
-          )}
-        </div>
-        <p className="text-xs sm:text-sm text-white/70 mt-1 font-medium">
-          {profile.currentWorkstation || 'Central Operations'} • {profile.id}
-        </p>
-          </div>
-        </div>
-      </div>
-
-      <p className="text-xs font-bold uppercase tracking-wider text-white/70">
-        Platform status: <span className="text-white">{detectedStatus}</span>
-      </p>
-      <div className="rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur-md p-4 shadow-lg">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">Availability</p>
-            <p className={`mt-1 text-sm font-bold ${isOnline ? 'text-emerald-300' : 'text-slate-300'}`}>{detectedStatus}</p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={isOnline}
-            onClick={() => onToggleAvailability(isOnline ? 'offline' : 'available')}
-            className={`relative inline-flex h-8 w-24 items-center rounded-full px-1.5 transition-colors cursor-pointer ${
-              isOnline ? 'bg-emerald-500 justify-between' : 'bg-slate-700 justify-between'
-            }`}
-          >
-            {isOnline ? (
-              <>
-                <span className="pl-1.5 text-[11px] font-bold uppercase text-slate-950">ON</span>
-                <span className="h-6 w-6 rounded-full bg-white shadow-md" />
-              </>
-            ) : (
-              <>
-                <span className="h-6 w-6 rounded-full bg-slate-300 shadow-md" />
-                <span className="pr-1.5 text-[11px] font-bold uppercase text-slate-300">OFF</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setDetail('languages')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
-          <Languages className="h-3.5 w-3.5" />
-          Languages
-        </button>
-        <button type="button" onClick={() => setDetail('record')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
-          <BadgeCheck className="h-3.5 w-3.5" />
-          Record
-        </button>
-        <button type="button" onClick={() => setDetail('history')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
-          <History className="h-3.5 w-3.5" />
-          History
-        </button>
-        <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-blue-600 px-3.5 text-xs font-semibold text-white hover:bg-blue-500 cursor-pointer">
-          <UserRound className="h-3.5 w-3.5" />
-          My profile
-        </button>
-        <button type="button" onClick={() => setChangingPassword(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
-          <KeyRound className="h-3.5 w-3.5" />
-          Password
-        </button>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {profile.supportedLanguages.map((lang) => {
-          const langObj = languages.find((item) => item.code === lang.languageCode);
-          return (
-            <span key={lang.languageCode} className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold text-white">
-              {langObj?.name || lang.languageCode.toUpperCase()}
-            </span>
-          );
-        })}
-      </div>
-      <div className="rounded-2xl border border-white/15 bg-white/[0.06] backdrop-blur-md p-4">
-        <label className="block text-[11px] font-bold text-white/70 uppercase tracking-wider mb-2">Your rating</label>
-        <div className="flex items-center gap-1.5">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <Star key={n} className={`w-5 h-5 ${n <= Math.round(profile.rating) ? 'text-amber-300 fill-amber-300' : 'text-white/25'}`} />
-          ))}
-          <span className="ml-2 text-xl font-bold text-white">{profile.rating.toFixed(1)}</span>
-        </div>
-      </div>
-      </section>
-      <section className="space-y-5 overflow-auto">
-
-      {pendingAssignment && (() => {
-        const isMissed = timeLeft === 0;
-        return (
-        <div className={`rounded-2xl border backdrop-blur-md p-4 space-y-2.5 shadow-xl transition-colors ${
-          isMissed
-            ? 'border-red-500/60 bg-red-950/70'
-            : 'border-emerald-400/50 bg-emerald-950/70'
-        }`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className={`font-bold text-[11px] px-2 py-0.5 rounded-md uppercase tracking-wider ${
-                isMissed ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'
-              }`}>
-                {isMissed ? 'Missed Call' : 'Incoming Call'}
-              </span>
-              <span className="text-[11px] font-mono text-white/80">{pendingAssignment.requestReference}</span>
-              {pendingReq?.urgency === 'emergency' && (
-                <span className="bg-red-600 text-white font-bold text-[11px] px-2 py-0.5 rounded uppercase">Emergency</span>
+    <div className="space-y-5 sm:space-y-6">
+      {/* Profile header */}
+      <section className="relative overflow-hidden rounded-3xl bg-[#13302f] text-white shadow-xl shadow-[#13302f]/20">
+        <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#2E7370]/60 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -left-20 bottom-0 h-56 w-72 rounded-full bg-[#2E7370]/30 blur-3xl" />
+        <div className="relative flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+            <div className="relative shrink-0">
+              {photoUrl ? (
+                <img src={photoUrl} alt="" className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover ring-2 ring-white/20" />
+              ) : (
+                <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-white/10 text-xl font-bold ring-1 ring-white/15">
+                  {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+                </div>
               )}
+              <span className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-4 ring-[#13302f] ${isOnline ? 'bg-emerald-400' : 'bg-slate-400'}`} aria-hidden />
             </div>
-            <p className={`text-2xl font-bold tabular-nums ${isMissed ? 'text-red-300' : 'text-emerald-200'}`}>
-              {isMissed ? '0s' : `${timeLeft}s`}
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{profile.fullName}</h1>
+                {profile.verificationState === 'verified' && (
+                  <span className="inline-flex items-center rounded-full border border-[#a6eee4]/30 bg-[#a6eee4]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#a6eee4]">
+                    <ShieldCheck className="mr-1 h-3.5 w-3.5" />
+                    Verified
+                  </span>
+                )}
+              </div>
+              <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-sm text-white/65">
+                <MapPin className="h-3.5 w-3.5" />
+                {profile.currentWorkstation || 'Central Operations'} • <span className="font-mono text-xs">{profile.id}</span>
+              </p>
+              <p className="mt-2 text-xs font-medium uppercase tracking-wider text-white/50">
+                Platform status: <span className="text-white">{detectedStatus}</span>
+              </p>
+            </div>
           </div>
-          {pendingReq && (
-            <div className="text-xs text-white/85 space-y-0.5">
-              <p className="font-bold text-white">
-                {pendingReq.serviceCategory.replace('_', ' ')} •{' '}
-                {languages.find((l) => l.code === pendingReq.sourceLanguage)?.name || pendingReq.sourceLanguage}{' '}
-                to{' '}
-                {languages.find((l) => l.code === pendingReq.targetLanguage)?.name || pendingReq.targetLanguage}
-              </p>
-              <p className="text-[11px] text-white/70 truncate">
-                {pendingReq.organizationName}. {pendingReq.minRoutingContext}
+
+          <div className="flex items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4 backdrop-blur-sm lg:min-w-[280px]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">Availability</p>
+              <p className={`mt-1 flex items-center gap-2 text-sm font-semibold ${isOnline ? 'text-emerald-300' : 'text-slate-300'}`}>
+                <span className="relative flex h-2 w-2">
+                  {isOnline && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />}
+                  <span className={`relative inline-flex h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-slate-400'}`} />
+                </span>
+                {detectedStatus}
               </p>
             </div>
-          )}
-          {isMissed ? (
             <button
               type="button"
-              onClick={() => onRespondAssignment(pendingAssignment.id, 'rejected', 'Missed call timeout')}
-              className="w-full h-9 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
+              role="switch"
+              aria-checked={isOnline}
+              aria-label="Availability"
+              onClick={() => onToggleAvailability(isOnline ? 'offline' : 'available')}
+              className={`relative inline-flex h-9 w-[5.5rem] shrink-0 items-center rounded-full px-1 transition-colors cursor-pointer ${
+                isOnline ? 'bg-emerald-500' : 'bg-white/15'
+              }`}
             >
-              Missed Call — Clear
+              <span className={`absolute text-[11px] font-bold uppercase ${isOnline ? 'left-3 text-emerald-950' : 'right-3 text-white/70'}`}>{isOnline ? 'ON' : 'OFF'}</span>
+              <span className={`h-7 w-7 rounded-full bg-white shadow-md transition-transform duration-300 ${isOnline ? 'translate-x-[3.25rem]' : 'translate-x-0'}`} />
             </button>
-          ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setRejectingAssignmentId(pendingAssignment.id)}
-                disabled={isSubmitting}
-                className="h-9 rounded-xl border border-white/20 bg-white/10 text-white text-xs font-bold cursor-pointer hover:bg-white/20"
-              >
-                Decline
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAccept(pendingAssignment.id)}
-                disabled={isSubmitting}
-                className="h-9 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Accept
-              </button>
+          </div>
+        </div>
+
+        {/* Section navigation */}
+        <nav className="relative flex flex-wrap gap-1.5 border-t border-white/10 bg-black/10 px-3 py-2.5 sm:px-6" aria-label="Interpreter sections">
+          {navButtons.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={item.onClick}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 sm:px-4 text-[13px] font-semibold transition-colors cursor-pointer ${
+                item.primary ? 'bg-white text-[#1f4a48] hover:bg-[#eef7f6]' : 'text-white/75 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              <item.icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </section>
+
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {/* Call desk */}
+        <section className="space-y-4">
+          {pendingAssignment && (() => {
+            const isMissed = timeLeft === 0;
+            const fraction = Math.min(1, timeLeft / ringTotal);
+            const R = 34;
+            const C = 2 * Math.PI * R;
+            return (
+              <div className={`overflow-hidden rounded-3xl border bg-white shadow-lg transition-colors ${
+                isMissed ? 'border-red-200 shadow-red-500/10' : 'border-emerald-200 shadow-emerald-500/15'
+              }`}>
+                <div className={`h-1.5 ${isMissed ? 'bg-red-500' : 'bg-gradient-to-r from-emerald-400 to-[#2E7370]'}`} />
+                <div className="p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${
+                          isMissed ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'
+                        }`}>
+                          {!isMissed && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />}
+                          {isMissed ? 'Missed Call' : 'Incoming Call'}
+                        </span>
+                        <span className="font-mono text-xs text-slate-400">{pendingAssignment.requestReference}</span>
+                        {pendingReq?.urgency === 'emergency' && (
+                          <span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold uppercase text-white">Emergency</span>
+                        )}
+                      </div>
+                      {pendingReq && (
+                        <div>
+                          <p className="text-lg sm:text-xl font-bold text-slate-900">
+                            {languages.find((l) => l.code === pendingReq.sourceLanguage)?.name || pendingReq.sourceLanguage}{' '}
+                            <span className="text-slate-400">to</span>{' '}
+                            {languages.find((l) => l.code === pendingReq.targetLanguage)?.name || pendingReq.targetLanguage}
+                          </p>
+                          <p className="mt-1 text-sm capitalize text-slate-500">{pendingReq.serviceCategory.replace('_', ' ')}</p>
+                          <p className="mt-2 text-sm text-slate-600 line-clamp-2">
+                            {pendingReq.organizationName}. {pendingReq.minRoutingContext}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="relative h-20 w-20 shrink-0" aria-label={`${timeLeft} seconds left`}>
+                      <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">
+                        <circle cx="40" cy="40" r={R} fill="none" strokeWidth="6" className="stroke-slate-100" />
+                        <circle
+                          cx="40" cy="40" r={R} fill="none" strokeWidth="6" strokeLinecap="round"
+                          className={isMissed ? 'stroke-red-500' : 'stroke-emerald-500'}
+                          strokeDasharray={C}
+                          strokeDashoffset={C * (1 - fraction)}
+                          style={{ transition: 'stroke-dashoffset 0.25s linear' }}
+                        />
+                      </svg>
+                      <span className={`absolute inset-0 flex items-center justify-center text-xl font-bold tabular-nums ${isMissed ? 'text-red-600' : 'text-slate-900'}`}>
+                        {isMissed ? '0s' : `${timeLeft}s`}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-5">
+                    {isMissed ? (
+                      <button
+                        type="button"
+                        onClick={() => onRespondAssignment(pendingAssignment.id, 'rejected', 'Missed call timeout')}
+                        className="h-12 w-full rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold text-white cursor-pointer"
+                      >
+                        Missed Call — Clear
+                      </button>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setRejectingAssignmentId(pendingAssignment.id)}
+                          disabled={isSubmitting}
+                          className="h-12 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+                        >
+                          Decline
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleAccept(pendingAssignment.id)}
+                          disabled={isSubmitting}
+                          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 cursor-pointer disabled:opacity-60"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                          Accept
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {profile.activeSessionId && (
+            <button
+              type="button"
+              onClick={() => onJoinSession(profile.activeSessionId!)}
+              className="group flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#2E7370] hover:bg-[#245B58] px-5 py-4 text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/30 cursor-pointer"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
+                <PhoneCall className="h-4 w-4" />
+              </span>
+              Enter session {profile.activeSessionId}
+            </button>
+          )}
+
+          {showMissedCall && missedCall && (
+            <div className="flex gap-4 rounded-2xl border border-red-200 bg-white p-5 shadow-sm">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <PhoneCall className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-red-700">
+                      Missed call
+                    </span>
+                    <span className="font-mono text-xs text-slate-400">{missedCall.requestReference}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => dismissMissedCard(missedCall.id, missedCall.requestReference)}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Clear
+                  </button>
+                </div>
+                <p className="mt-2 text-sm font-semibold text-slate-900">You did not answer before the timer ended.</p>
+                {missedReq && (
+                  <p className="mt-1 text-sm text-slate-500">
+                    {missedReq.organizationName} · {languageName(missedReq.sourceLanguage)} → {languageName(missedReq.targetLanguage)}
+                  </p>
+                )}
+              </div>
             </div>
           )}
-        </div>
-        );
-      })()}
 
-      {profile.activeSessionId && (
-        <button
-          type="button"
-          onClick={() => onJoinSession(profile.activeSessionId!)}
-          className="w-full h-13 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-xl shadow-blue-600/25 flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <PhoneCall className="w-4 h-4" />
-          Enter session {profile.activeSessionId}
-        </button>
-      )}
+          {!pendingAssignment && !profile.activeSessionId && !showMissedCall && (
+            <div className="relative flex flex-col items-center overflow-hidden rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm sm:py-20">
+              <div aria-hidden className="pointer-events-none absolute inset-0 orzo-dots opacity-60" />
+              <div className="relative flex h-24 w-24 items-center justify-center">
+                {isOnline && (
+                  <>
+                    <span className="absolute inset-0 animate-ping rounded-full bg-[#2E7370]/15 [animation-duration:2.4s]" />
+                    <span className="absolute inset-3 rounded-full bg-[#2E7370]/10" />
+                  </>
+                )}
+                <span className={`relative flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg ${
+                  isOnline ? 'bg-[#2E7370] text-white shadow-[#2E7370]/30' : 'bg-slate-100 text-slate-400 shadow-slate-200'
+                }`}>
+                  <Headphones className="h-7 w-7" />
+                </span>
+              </div>
+              <p className="relative mt-6 text-lg font-bold text-slate-900">{isOnline ? 'Waiting for a request' : 'You are currently Offline'}</p>
+              <p className="relative mt-2 max-w-md text-sm leading-6 text-slate-500">
+                {isOnline
+                  ? 'When a client starts a request, every free matching interpreter rings at once. Answer first to take the call.'
+                  : 'Turn the Availability toggle ON to receive incoming interpretation requests.'}
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Side column */}
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">Your rating</p>
+            <div className="mt-2 flex items-end gap-3">
+              <span className="text-4xl font-bold tracking-tight tabular-nums text-slate-900">{profile.rating.toFixed(1)}</span>
+              <div className="mb-1.5 flex items-center gap-0.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} className={`h-5 w-5 ${n <= Math.round(profile.rating) ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`} />
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+              <div>
+                <p className="flex items-center gap-1.5 text-xs text-slate-500"><Clock3 className="h-3.5 w-3.5" /> Sessions</p>
+                <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">{profile.totalSessionsCompleted}</p>
+              </div>
+              <div>
+                <p className="flex items-center gap-1.5 text-xs text-slate-500">
+                  {profile.preferredMode === 'video' ? <Video className="h-3.5 w-3.5" /> : <Headphones className="h-3.5 w-3.5" />}
+                  Call mode
+                </p>
+                <p className="mt-1 text-lg font-bold capitalize text-slate-900">{profile.preferredMode === 'video' ? 'Video' : 'Audio'}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-slate-900">Languages</p>
+              <button type="button" onClick={() => setDetail('languages')} className="text-xs font-semibold text-[#2E7370] hover:text-[#245B58] cursor-pointer">View all</button>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {profile.supportedLanguages.map((lang) => {
+                const langObj = languages.find((item) => item.code === lang.languageCode);
+                return (
+                  <span key={lang.languageCode} className="rounded-full bg-[#2E7370]/10 px-3 py-1 text-xs font-semibold text-[#245B58]">
+                    {langObj?.name || lang.languageCode.toUpperCase()}
+                  </span>
+                );
+              })}
+              {profile.supportedLanguages.length === 0 && <p className="text-sm text-slate-500">No languages have been assigned yet.</p>}
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
 
       {rejectingAssignmentId && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/20 bg-slate-950/80 backdrop-blur-2xl p-6 text-white space-y-4 shadow-2xl">
-            <div className="flex items-center gap-2 text-amber-200">
-              <AlertTriangle className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 text-slate-900 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <AlertTriangle className="h-5 w-5" />
+              </span>
               <h3 className="text-base font-bold">Decline assignment</h3>
             </div>
-            <p className="text-xs text-white/70">The request will route to the next qualified interpreter.</p>
+            <p className="text-sm text-slate-500">The request will route to the next qualified interpreter.</p>
             <div className="relative">
               <select
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full h-12 px-4 pr-10 text-sm border border-white/20 rounded-xl bg-white/10 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-blue-400"
+                aria-label="Decline reason"
+                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-900 focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
               >
-                <option value="clinical_conflict" className="bg-slate-900">Clinical / ethical conflict</option>
-                <option value="technical_audio_failure" className="bg-slate-900">Hardware / bandwidth issue</option>
-                <option value="schedule_overlap" className="bg-slate-900">Duty schedule overlap</option>
-                <option value="dialect_mismatch" className="bg-slate-900">Regional dialect mismatch</option>
-                <option value="other" className="bg-slate-900">Other reason</option>
+                <option value="clinical_conflict">Clinical / ethical conflict</option>
+                <option value="technical_audio_failure">Hardware / bandwidth issue</option>
+                <option value="schedule_overlap">Duty schedule overlap</option>
+                <option value="dialect_mismatch">Regional dialect mismatch</option>
+                <option value="other">Other reason</option>
               </select>
-              <ChevronDown className="w-4 h-4 text-white/60 absolute right-3.5 top-4 pointer-events-none" />
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-4 h-4 w-4 text-slate-400" />
             </div>
             {rejectionReason === 'other' && (
               <textarea
@@ -640,21 +809,21 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                 value={customRejectionText}
                 onChange={(e) => setCustomRejectionText(e.target.value)}
                 placeholder="Specify reason..."
-                className="w-full text-sm p-3 border border-white/20 rounded-xl bg-white/10 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
               />
             )}
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setRejectingAssignmentId(null)}
-                className="h-12 rounded-xl border border-white/20 bg-white/5 text-xs font-bold cursor-pointer"
+                className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReject}
-                className="h-12 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
+                className="h-11 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold text-white cursor-pointer"
               >
                 Confirm decline
               </button>
@@ -662,74 +831,48 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           </div>
         </div>
       )}
-      {showMissedCall && missedCall && (
-        <div className="rounded-2xl border border-red-500/50 bg-red-950/60 p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="bg-red-600 text-white font-bold text-[11px] px-2 py-0.5 rounded-md uppercase tracking-wider">
-                Missed call
-              </span>
-              <span className="text-[11px] font-mono text-white/80">{missedCall.requestReference}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => dismissMissedCard(missedCall.id, missedCall.requestReference)}
-              className="text-[11px] font-bold text-white/70 hover:text-white px-2 py-0.5 rounded-lg bg-white/10 cursor-pointer"
-            >
-              Clear
-            </button>
-          </div>
-          <p className="text-xs font-bold text-white">You did not answer before the timer ended.</p>
-          {missedReq && (
-            <p className="text-[11px] text-white/75">
-              {missedReq.organizationName} · {languageName(missedReq.sourceLanguage)} → {languageName(missedReq.targetLanguage)}
-            </p>
-          )}
-        </div>
-      )}
-
-      {!pendingAssignment && !profile.activeSessionId && !showMissedCall && (
-        <div className="rounded-2xl border border-white/15 bg-white/5 p-5">
-          <p className="text-sm font-bold">{isOnline ? 'Waiting for a request' : 'You are currently Offline'}</p>
-          <p className="mt-1 text-xs text-white/70">
-            {isOnline
-              ? 'When a client starts a request, every free matching interpreter rings at once. Answer first to take the call.'
-              : 'Turn the Availability toggle ON to receive incoming interpretation requests.'}
-          </p>
-        </div>
-      )}
-      </section>
-    </InterpreterShell>
       {profileOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
-          <form onSubmit={saveProfile} className="w-full max-w-lg rounded-2xl border border-white/20 bg-slate-950/90 p-6 text-white shadow-2xl backdrop-blur-2xl">
-            <div className="flex items-center gap-4">
-              <label className="relative shrink-0 cursor-pointer">
-                {photoUrl ? (
-                  <img src={photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-2 ring-white/30" />
-                ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 text-xl font-bold">
-                    {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
-                  </div>
-                )}
-                <input type="file" accept="image/*" className="sr-only" onChange={(event) => choosePhoto(event.target.files?.[0])} />
-              </label>
-              <div className="min-w-0 flex-1 space-y-2">
-                <h2 className="text-lg font-extrabold">{profile.fullName}</h2>
-                <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone" className="h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-white/40" />
-                <input value={workstation} onChange={(event) => setWorkstation(event.target.value)} placeholder="Your desk or workstation" className="h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-white/40" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <form onSubmit={saveProfile} className="w-full max-w-lg overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl">
+            <div className="relative bg-[#13302f] px-6 pb-12 pt-6 text-white">
+              <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
+              <div className="relative flex items-center justify-between">
+                <h2 className="text-lg font-bold">My profile</h2>
+                <button type="button" onClick={() => setProfileOpen(false)} aria-label="Close" className="rounded-lg p-1.5 text-white/60 hover:bg-white/10 hover:text-white cursor-pointer">
+                  <X className="h-5 w-5" />
+                </button>
               </div>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setPreferredMode('audio')} className={`h-11 rounded-xl border text-xs font-bold cursor-pointer ${preferredMode === 'audio' ? 'border-blue-500 bg-blue-600' : 'border-white/15 bg-white/5'}`}>Audio</button>
-              <button type="button" onClick={() => setPreferredMode('video')} className={`h-11 rounded-xl border text-xs font-bold cursor-pointer ${preferredMode === 'video' ? 'border-blue-500 bg-blue-600' : 'border-white/15 bg-white/5'}`}>Video</button>
-            </div>
-            <textarea value={aboutNote} onChange={(event) => setAboutNote(event.target.value)} maxLength={280} rows={3} placeholder="A short note about how you work" className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40" />
-            <p className="mt-2 text-[11px] text-white/50">Languages, domains, verification, and rating stay with the platform.</p>
-            {profileMessage && <p className="mt-2 text-xs text-white/80">{profileMessage}</p>}
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setProfileOpen(false)} className="h-11 rounded-xl border border-white/20 bg-white/5 text-sm font-bold cursor-pointer hover:bg-white/10">Close</button>
-              <button disabled={savingProfile} className="h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-bold disabled:opacity-60 cursor-pointer">{savingProfile ? 'Saving...' : 'Save'}</button>
+            <div className="-mt-9 px-6 pb-6">
+              <div className="flex items-end gap-4">
+                <label className="group relative shrink-0 cursor-pointer" title="Change photo">
+                  {photoUrl ? (
+                    <img src={photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-4 ring-white shadow-md" />
+                  ) : (
+                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#2E7370] text-xl font-bold text-white ring-4 ring-white shadow-md">
+                      {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
+                    </div>
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/40 text-[11px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">Photo</span>
+                  <input type="file" accept="image/*" className="sr-only" onChange={(event) => choosePhoto(event.target.files?.[0])} />
+                </label>
+                <h2 className="mb-1 min-w-0 truncate text-lg font-bold">{profile.fullName}</h2>
+              </div>
+              <div className="mt-5 space-y-3">
+                <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone" aria-label="Phone" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15" />
+                <input value={workstation} onChange={(event) => setWorkstation(event.target.value)} placeholder="Your desk or workstation" aria-label="Your desk or workstation" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15" />
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+                <button type="button" aria-pressed={preferredMode === 'audio'} onClick={() => setPreferredMode('audio')} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${preferredMode === 'audio' ? 'bg-white text-[#2E7370] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}><Headphones className="h-4 w-4" />Audio</button>
+                <button type="button" aria-pressed={preferredMode === 'video'} onClick={() => setPreferredMode('video')} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${preferredMode === 'video' ? 'bg-white text-[#2E7370] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}><Video className="h-4 w-4" />Video</button>
+              </div>
+              <textarea value={aboutNote} onChange={(event) => setAboutNote(event.target.value)} maxLength={280} rows={3} placeholder="A short note about how you work" aria-label="A short note about how you work" className="mt-3 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15" />
+              <p className="mt-2 text-xs text-slate-400">Languages, domains, verification, and rating stay with the platform.</p>
+              {profileMessage && <p role="status" className="mt-3 rounded-lg bg-[#2E7370]/5 px-3 py-2 text-sm text-[#245B58]">{profileMessage}</p>}
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => setProfileOpen(false)} className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Close</button>
+                <button disabled={savingProfile} className="h-11 rounded-xl bg-[#2E7370] hover:bg-[#245B58] text-sm font-semibold text-white disabled:opacity-60 cursor-pointer">{savingProfile ? 'Saving...' : 'Save'}</button>
+              </div>
             </div>
           </form>
         </div>
@@ -740,42 +883,27 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
 
 function DetailPage({ title, onBack, children }: { title: string; onBack: () => void; children: React.ReactNode }) {
   return (
-    <div className="relative min-h-[calc(100vh-11rem)] w-full overflow-hidden rounded-2xl sm:rounded-3xl md:h-[calc(100vh-11rem)]">
-      <img src={deskBackground} alt="" className="absolute inset-0 h-full w-full object-cover" referrerPolicy="no-referrer" />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-900/65 to-slate-950/85 backdrop-blur-[3px]" />
-      <MedicalBackgroundPattern />
-      <div className="relative z-10 h-full overflow-auto p-4 text-white md:p-8">
-        <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold hover:bg-white/20 cursor-pointer">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Desk
-        </button>
-        <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
-        <div className="mt-5 max-w-3xl space-y-4">{children}</div>
-      </div>
+    <div className="space-y-5 sm:space-y-6">
+      <section className="relative overflow-hidden rounded-3xl bg-[#13302f] px-5 py-6 text-white shadow-xl shadow-[#13302f]/20 sm:px-8 sm:py-8">
+        <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-[#2E7370]/60 blur-3xl" />
+        <div className="relative">
+          <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Desk
+          </button>
+          <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
+        </div>
+      </section>
+      <div className="max-w-4xl space-y-4">{children}</div>
     </div>
   );
 }
 
-function InterpreterShell({ children }: { children: React.ReactNode }) {
-  const panels = React.Children.toArray(children).filter(React.isValidElement);
+function EmptyNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-900/10 shadow-xl md:h-[calc(100vh-11rem)] md:min-h-[560px]">
-      <img
-        src={deskBackground}
-        alt=""
-        className="absolute inset-0 w-full h-full object-cover"
-        referrerPolicy="no-referrer"
-      />
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-900/65 to-slate-950/85 backdrop-blur-[3px]" />
-      <MedicalBackgroundPattern />
-      <div className="relative z-10 grid h-full w-full grid-cols-1 gap-3 md:gap-0 p-3 sm:p-4 md:grid-cols-2 md:p-6">
-        <div className="min-h-0 overflow-hidden rounded-2xl border border-white/20 bg-slate-950/50 text-white shadow-2xl backdrop-blur-2xl md:rounded-r-none">
-          <div className="h-full overflow-auto p-5 sm:p-8">{panels[0]}</div>
-        </div>
-        <div className="min-h-0 overflow-hidden rounded-2xl border border-white/20 bg-slate-950/55 text-white shadow-2xl backdrop-blur-2xl md:rounded-l-none md:border-l-0">
-          <div className="h-full overflow-auto p-5 sm:p-8">{panels[1]}</div>
-        </div>
-      </div>
-    </div>
+    <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-8 text-center text-sm text-slate-500 sm:col-span-2">
+      {children}
+    </p>
   );
 }
