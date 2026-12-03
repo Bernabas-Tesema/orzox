@@ -23,7 +23,8 @@ import {
   MessageSquare,
   Link2,
   Headphones,
-  ArrowLeftRight
+  ArrowLeftRight,
+  PhoneOff
 } from 'lucide-react';
 import { workplaceContext, workplaceLanguageLabel, workplaceOf } from '../shared/workplace';
 
@@ -74,144 +75,209 @@ function WaitingState({
     `${Math.floor(s / 60).toString().padStart(2, '0')}:${(s % 60).toString().padStart(2, '0')}`;
   const countdown = Math.max(0, 60 - elapsed);
 
+  const details = (reference?: string, src = sourceLanguage, tgt = targetLanguage) => (
+    <dl className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-white/[0.03] text-left text-sm">
+      <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+        <dt className="text-white/45">Ref</dt>
+        <dd className="truncate font-mono text-xs text-white/85">{reference || '—'}</dd>
+      </div>
+      <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+        <dt className="text-white/45">Languages</dt>
+        <dd className="text-right font-semibold text-[#a6eee4]">{languageName(src)} → {languageName(tgt)}</dd>
+      </div>
+      <div className="flex items-center justify-between gap-4 px-4 py-2.5">
+        <dt className="text-white/45">Mode</dt>
+        <dd className="text-right text-white/85">{callMode === 'video' ? 'Video' : 'Audio'} · {organizationName}</dd>
+      </div>
+    </dl>
+  );
+
+  const backButton = (label: string) => (
+    <button
+      type="button"
+      onClick={onBack}
+      className="h-11 w-full rounded-full text-sm font-semibold text-white/60 transition hover:bg-white/[0.06] hover:text-white cursor-pointer"
+    >
+      {label}
+    </button>
+  );
+
+  // Large status icon with optional pulsing halo.
+  const statusIcon = (tone: 'teal' | 'emerald' | 'amber' | 'red', icon: React.ReactNode, pulse = false) => {
+    const tones = {
+      teal: { halo: 'bg-[#2E7370]/30', ring: 'bg-[#2E7370]/20', core: 'from-[#4f9b96] to-[#1f4a48] shadow-[#2E7370]/40' },
+      emerald: { halo: 'bg-emerald-400/20', ring: 'bg-emerald-400/15', core: 'from-emerald-400 to-emerald-600 shadow-emerald-500/40' },
+      amber: { halo: 'bg-amber-400/20', ring: 'bg-amber-400/10', core: 'from-amber-400 to-amber-600 shadow-amber-500/30' },
+      red: { halo: 'bg-red-400/20', ring: 'bg-red-400/10', core: 'from-red-400 to-red-600 shadow-red-500/30' },
+    }[tone];
+    return (
+      <div className="relative mx-auto flex h-36 w-36 items-center justify-center">
+        {pulse && (
+          <>
+            <span className={`absolute inset-0 animate-ping rounded-full ${tones.halo}`} style={{ animationDuration: '2s' }} />
+            <span className={`absolute inset-3 animate-ping rounded-full ${tones.halo}`} style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
+          </>
+        )}
+        <span className={`absolute inset-5 rounded-full ${tones.ring}`} />
+        <span className={`relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-2xl ${tones.core}`}>
+          {icon}
+        </span>
+      </div>
+    );
+  };
+
+  const shell = (children: React.ReactNode) => (
+    <div className="space-y-4 text-white">
+      <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.04] px-6 pb-6 pt-8 text-center shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid opacity-50" />
+        <div className="relative">{children}</div>
+      </div>
+    </div>
+  );
+
   if (declinedByOther) {
     return (
-      <div className="space-y-4 text-white">
-        <div className="rounded-2xl border border-red-500/40 bg-red-950/60 px-5 py-6 text-center space-y-3 backdrop-blur-md">
-          <div className="mx-auto w-16 h-16 rounded-full bg-red-500/20 border border-red-400/40 flex items-center justify-center">
-            <AlertCircle className="w-8 h-8 text-red-300" />
-          </div>
-          <h2 className="text-xl font-extrabold text-white">Call Declined</h2>
-          <p className="text-sm text-red-200">
-            The call was declined and the session has ended for both sides.
-          </p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm cursor-pointer transition-all flex items-center justify-center gap-2 mt-2"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Call Again
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="w-full h-11 rounded-xl border border-white/20 bg-white/5 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/10"
-        >
-          Back to form
-        </button>
-      </div>
+      <>
+        {shell(
+          <>
+            {statusIcon('red', <PhoneOff className="h-8 w-8" />)}
+            <h2 className="mt-4 text-2xl font-bold tracking-tight">Call Declined</h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-white/60">
+              The call was declined and the session has ended for both sides.
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2E7370] text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/30 transition hover:bg-[#3a8580] cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Call Again
+            </button>
+          </>,
+        )}
+        <div className="mt-2">{backButton('Back to form')}</div>
+      </>
     );
   }
 
   if (interpreterReady && ringingRequest?.activeSessionId) {
     return (
-      <div className="space-y-4 text-white">
-        <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/60 px-5 py-6 text-center space-y-3 backdrop-blur-md">
-          <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
-            <Check className="w-8 h-8 text-emerald-300" />
-          </div>
-          <h2 className="text-xl font-extrabold text-white">Interpreter ready</h2>
-          <p className="text-sm text-emerald-200">Your interpreter accepted the request and is waiting in the room.</p>
-          <button
-            type="button"
-            onClick={() => onJoinSession(ringingRequest.activeSessionId!)}
-            className="w-full h-13 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm cursor-pointer transition-all flex items-center justify-center gap-2 mt-2"
-          >
-            {callMode === 'video' ? <Video className="w-4 h-4" /> : <PhoneCall className="w-4 h-4" />}
-            Join {callMode === 'video' ? 'video' : 'audio'} call
-          </button>
-        </div>
-        <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-4 text-xs text-slate-400 space-y-1">
-          <p><span className="font-bold text-slate-200">Ref:</span> {ringingRequest.reference}</p>
-          <p><span className="font-bold text-slate-200">Languages:</span> {languageName(ringingRequest.sourceLanguage)} → {languageName(ringingRequest.targetLanguage)}</p>
-          <p><span className="font-bold text-slate-200">Mode:</span> {callMode === 'video' ? 'Video' : 'Audio'} · {organizationName}</p>
-        </div>
-      </div>
+      <>
+        {shell(
+          <>
+            {statusIcon('emerald', <Check className="h-9 w-9" />, true)}
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Connected
+            </span>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">Interpreter ready</h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-white/60">Your interpreter accepted the request and is waiting in the room.</p>
+            <button
+              type="button"
+              onClick={() => onJoinSession(ringingRequest.activeSessionId!)}
+              className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-emerald-500 text-[15px] font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:bg-emerald-400 cursor-pointer"
+            >
+              {callMode === 'video' ? <Video className="h-5 w-5" /> : <PhoneCall className="h-5 w-5" />}
+              Join {callMode === 'video' ? 'video' : 'audio'} call
+            </button>
+            <div className="mt-5">{details(ringingRequest.reference, ringingRequest.sourceLanguage, ringingRequest.targetLanguage)}</div>
+          </>,
+        )}
+      </>
     );
   }
 
   if (noAnswer) {
     return (
-      <div className="space-y-4 text-white">
-        <div className="rounded-2xl border border-amber-500/40 bg-amber-950/60 px-5 py-6 text-center space-y-3 backdrop-blur-md">
-          <div className="mx-auto w-16 h-16 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center">
-            <AlertCircle className="w-8 h-8 text-amber-300" />
-          </div>
-          <h2 className="text-xl font-extrabold text-white">No interpreter available yet</h2>
-          <p className="text-sm text-amber-200">
-            {attempt === 1
-              ? 'No interpreter answered on the first try. We will ring again — a second attempt often connects.'
-              : 'Still no answer. ORZO Support can help while you wait.'}
-          </p>
-          <p className="text-xs text-slate-400">Waited: <span className="font-mono font-bold text-white">{fmt(elapsed)}</span> · Attempt {attempt} of 2</p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm cursor-pointer transition-all flex items-center justify-center gap-2 mt-2"
-          >
-            <RefreshCw className="w-4 h-4" />
-            {attempt === 1 ? 'Try again (second attempt)' : 'Open ORZO Support'}
-          </button>
-        </div>
-        <button
-          type="button"
-          onClick={onBack}
-          className="w-full h-11 rounded-xl border border-white/20 bg-white/5 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/10"
-        >
-          Back to form
-        </button>
-      </div>
+      <>
+        {shell(
+          <>
+            {statusIcon('amber', <AlertCircle className="h-8 w-8" />)}
+            <h2 className="mt-4 text-2xl font-bold tracking-tight">No interpreter available yet</h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-white/60">
+              {attempt === 1
+                ? 'No interpreter answered on the first try. We will ring again — a second attempt often connects.'
+                : 'Still no answer. ORZO Support can help while you wait.'}
+            </p>
+            <p className="mt-3 text-xs text-white/40">Waited: <span className="font-mono font-semibold text-white">{fmt(elapsed)}</span> · Attempt {attempt} of 2</p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2E7370] text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/30 transition hover:bg-[#3a8580] cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {attempt === 1 ? 'Try again (second attempt)' : 'Open ORZO Support'}
+            </button>
+          </>,
+        )}
+        <div className="mt-2">{backButton('Back to form')}</div>
+      </>
     );
   }
 
+  const R = 70;
+  const C = 2 * Math.PI * R;
   return (
-    <div className="space-y-4 text-white">
-      <div className="rounded-2xl border border-blue-500/30 bg-slate-900/80 px-5 py-6 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-blue-600/25 border border-blue-400/40 px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-blue-200">
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75 animate-ping" style={{ animationDuration: '1.2s' }} />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-blue-400" />
+    <>
+      {shell(
+        <>
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#2E7370]/30 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#a6eee4] ring-1 ring-[#a6eee4]/20">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#a6eee4] opacity-75" style={{ animationDuration: '1.2s' }} />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#a6eee4]" />
             </span>
-            <PhoneCall className="w-3.5 h-3.5 text-blue-300 animate-pulse" />
             {attempt === 2 ? 'Ringing (Attempt 2)' : 'Ringing…'}
           </span>
-          <span className="ml-auto font-mono text-lg font-bold tabular-nums text-amber-300" title="Countdown timer">
-            {fmt(countdown)}
-          </span>
-        </div>
-        <h2 className="mt-4 text-xl font-extrabold text-white leading-snug">
-          Locating an available interpreter
-        </h2>
-        <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
-          Please stay on this screen. Interpreters are being notified now.
-        </p>
-        {/* Animated ring bars */}
-        <div className="mt-5 flex items-end justify-center gap-1.5 h-10">
-          {[0.3,0.6,1.0,0.7,0.4,0.9,0.5,0.8,0.3].map((h, i) => (
-            <span
-              key={i}
-              className="w-2 rounded-full bg-blue-400/80 animate-bounce"
-              style={{ height: `${Math.round(h * 36)}px`, animationDelay: `${i * 0.08}s`, animationDuration: '0.9s' }}
-            />
-          ))}
-        </div>
+
+          <div className="relative mx-auto mt-5 h-40 w-40">
+            <svg viewBox="0 0 160 160" className="absolute inset-0 h-40 w-40 -rotate-90" aria-hidden>
+              <circle cx="80" cy="80" r={R} fill="none" strokeWidth="4" className="stroke-white/[0.08]" />
+              <circle
+                cx="80" cy="80" r={R} fill="none" strokeWidth="4" strokeLinecap="round"
+                stroke="#a6eee4"
+                strokeDasharray={C}
+                strokeDashoffset={C * (1 - countdown / 60)}
+                style={{ transition: 'stroke-dashoffset 1s linear' }}
+              />
+            </svg>
+            <div className="absolute inset-2 flex items-center justify-center">
+              <span className="absolute inset-4 animate-ping rounded-full bg-[#2E7370]/30" style={{ animationDuration: '1.8s' }} />
+              <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#4f9b96] to-[#1f4a48] shadow-2xl shadow-[#2E7370]/40">
+                <PhoneCall className="h-8 w-8 animate-pulse" />
+              </span>
+            </div>
+          </div>
+          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white" title="Countdown timer">{fmt(countdown)}</p>
+
+          <h2 className="mt-3 text-2xl font-bold leading-snug tracking-tight">
+            Locating an available interpreter
+          </h2>
+          <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-white/60">
+            Please stay on this screen. Interpreters are being notified now.
+          </p>
+          <div className="mt-5 flex h-8 items-end justify-center gap-1.5" aria-hidden>
+            {[0.3, 0.6, 1.0, 0.7, 0.4, 0.9, 0.5, 0.8, 0.3].map((h, i) => (
+              <span
+                key={i}
+                className="w-1.5 animate-bounce rounded-full bg-[#a6eee4]/70"
+                style={{ height: `${Math.round(h * 28)}px`, animationDelay: `${i * 0.08}s`, animationDuration: '0.9s' }}
+              />
+            ))}
+          </div>
+          <div className="mt-6">{details(ringingRequest?.reference)}</div>
+        </>,
+      )}
+      <div className="mt-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-red-500 text-sm font-semibold text-white shadow-lg shadow-red-500/30 transition hover:bg-red-600 cursor-pointer"
+        >
+          <PhoneOff className="h-4 w-4" />
+          Cancel and back to form
+        </button>
       </div>
-      <div className="rounded-2xl border border-white/10 bg-slate-900/50 p-4 text-xs text-slate-400 space-y-1">
-        <p><span className="font-bold text-slate-200">Ref:</span> {ringingRequest?.reference || '—'}</p>
-        <p><span className="font-bold text-slate-200">Languages:</span> {languageName(sourceLanguage)} → {languageName(targetLanguage)}</p>
-        <p><span className="font-bold text-slate-200">Mode:</span> {callMode === 'video' ? 'Video' : 'Audio'} · {organizationName}</p>
-      </div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="w-full h-11 rounded-xl border border-white/20 bg-white/5 text-slate-300 text-xs font-bold cursor-pointer hover:bg-white/10"
-      >
-        Cancel and back to form
-      </button>
-    </div>
+    </>
   );
 }
 
@@ -413,7 +479,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
   }, [phoneRinging]);
 
   return (
-    <div className={`relative w-full flex flex-col items-center justify-center overflow-hidden ${showCalling ? 'min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),transparent_40%),linear-gradient(135deg,#020617,#0f172a_60%,#020617)]' : 'min-h-[calc(100vh-140px)] pb-16 bg-slate-50'}`}>
+    <div className={`relative w-full flex flex-col items-center justify-center overflow-hidden ${showCalling ? 'min-h-[calc(100vh-140px)] bg-[radial-gradient(circle_at_top,_rgba(46,115,112,0.45),transparent_55%),linear-gradient(160deg,#0a1615,#0f2524_60%,#0a1615)]' : 'min-h-[calc(100vh-140px)] pb-16 bg-slate-50'}`}>
       {/* Animated ambient orbs & subtle bottom skyline glow */}
       {!showCalling && (
         <>

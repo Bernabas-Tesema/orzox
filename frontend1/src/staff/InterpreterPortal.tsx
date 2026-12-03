@@ -570,65 +570,84 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           {pendingAssignment && (() => {
             const isMissed = timeLeft === 0;
             const fraction = Math.min(1, timeLeft / ringTotal);
-            const R = 34;
+            const R = 44;
             const C = 2 * Math.PI * R;
+            const srcName = pendingReq ? (languages.find((l) => l.code === pendingReq.sourceLanguage)?.name || pendingReq.sourceLanguage) : '';
+            const tgtName = pendingReq ? (languages.find((l) => l.code === pendingReq.targetLanguage)?.name || pendingReq.targetLanguage) : '';
             return (
-              <div className={`overflow-hidden rounded-3xl border bg-white shadow-lg transition-colors ${
-                isMissed ? 'border-red-200 shadow-red-500/10' : 'border-emerald-200 shadow-emerald-500/15'
+              <div className={`relative overflow-hidden rounded-3xl text-white shadow-2xl ${
+                isMissed ? 'bg-[#2a1214] shadow-red-900/30' : 'bg-[#13302f] shadow-[#13302f]/40'
               }`}>
-                <div className={`h-1.5 ${isMissed ? 'bg-red-500' : 'bg-gradient-to-r from-emerald-400 to-[#2E7370]'}`} />
-                <div className="p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${
-                          isMissed ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'
-                        }`}>
-                          {!isMissed && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />}
-                          {isMissed ? 'Missed Call' : 'Incoming Call'}
+                <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
+                <div aria-hidden className={`pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-3xl ${isMissed ? 'bg-red-500/30' : 'bg-emerald-400/25'}`} />
+                <div className="relative p-5 sm:p-7">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider ${
+                      isMissed ? 'bg-red-500/20 text-red-200' : 'bg-emerald-400/15 text-emerald-200'
+                    }`}>
+                      {!isMissed && (
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
                         </span>
-                        <span className="font-mono text-xs text-slate-400">{pendingAssignment.requestReference}</span>
-                        {pendingReq?.urgency === 'emergency' && (
-                          <span className="rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold uppercase text-white">Emergency</span>
-                        )}
-                      </div>
-                      {pendingReq && (
-                        <div>
-                          <p className="text-lg sm:text-xl font-bold text-slate-900">
-                            {languages.find((l) => l.code === pendingReq.sourceLanguage)?.name || pendingReq.sourceLanguage}{' '}
-                            <span className="text-slate-400">to</span>{' '}
-                            {languages.find((l) => l.code === pendingReq.targetLanguage)?.name || pendingReq.targetLanguage}
-                          </p>
-                          <p className="mt-1 text-sm capitalize text-slate-500">{pendingReq.serviceCategory.replace('_', ' ')}</p>
-                          <p className="mt-2 text-sm text-slate-600 line-clamp-2">
-                            {pendingReq.organizationName}. {pendingReq.minRoutingContext}
-                          </p>
-                        </div>
                       )}
-                    </div>
-                    <div className="relative h-20 w-20 shrink-0" aria-label={`${timeLeft} seconds left`}>
-                      <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">
-                        <circle cx="40" cy="40" r={R} fill="none" strokeWidth="6" className="stroke-slate-100" />
+                      {isMissed ? 'Missed Call' : 'Incoming Call'}
+                    </span>
+                    <span className="font-mono text-xs text-white/50">{pendingAssignment.requestReference}</span>
+                    {pendingReq?.urgency === 'emergency' && (
+                      <span className="rounded-full bg-red-500 px-2.5 py-1 text-[11px] font-bold uppercase text-white">Emergency</span>
+                    )}
+                  </div>
+
+                  <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+                    {/* Ringing phone with countdown */}
+                    <div className="relative h-28 w-28 shrink-0" aria-label={`${timeLeft} seconds left`}>
+                      <svg viewBox="0 0 100 100" className="absolute inset-0 h-28 w-28 -rotate-90" aria-hidden>
+                        <circle cx="50" cy="50" r={R} fill="none" strokeWidth="4" className="stroke-white/10" />
                         <circle
-                          cx="40" cy="40" r={R} fill="none" strokeWidth="6" strokeLinecap="round"
-                          className={isMissed ? 'stroke-red-500' : 'stroke-emerald-500'}
+                          cx="50" cy="50" r={R} fill="none" strokeWidth="4" strokeLinecap="round"
+                          stroke={isMissed ? '#f87171' : '#6ee7b7'}
                           strokeDasharray={C}
                           strokeDashoffset={C * (1 - fraction)}
                           style={{ transition: 'stroke-dashoffset 0.25s linear' }}
                         />
                       </svg>
-                      <span className={`absolute inset-0 flex items-center justify-center text-xl font-bold tabular-nums ${isMissed ? 'text-red-600' : 'text-slate-900'}`}>
+                      <div className="absolute inset-3 flex items-center justify-center">
+                        {!isMissed && <span className="absolute inset-2 animate-ping rounded-full bg-emerald-400/25" style={{ animationDuration: '1.4s' }} />}
+                        <span className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br shadow-xl ${
+                          isMissed ? 'from-red-400 to-red-600' : 'from-emerald-400 to-[#2E7370]'
+                        }`}>
+                          <PhoneCall className={`h-7 w-7 ${isMissed ? '' : 'animate-pulse'}`} />
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="min-w-0 flex-1 text-center sm:text-left">
+                      {pendingReq ? (
+                        <>
+                          <p className="text-2xl font-bold tracking-tight">
+                            {srcName} <span className="text-white/40">to</span> {tgtName}
+                          </p>
+                          <p className="mt-1 text-sm capitalize text-[#a6eee4]">{pendingReq.serviceCategory.replace('_', ' ')}</p>
+                          <p className="mt-2 text-sm leading-6 text-white/60 line-clamp-2">
+                            {pendingReq.organizationName}. {pendingReq.minRoutingContext}
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-2xl font-bold tracking-tight">{isMissed ? 'Missed Call' : 'Incoming Call'}</p>
+                      )}
+                      <p className={`mt-3 font-mono text-3xl font-semibold tabular-nums ${isMissed ? 'text-red-300' : 'text-white'}`}>
                         {isMissed ? '0s' : `${timeLeft}s`}
-                      </span>
+                      </p>
                     </div>
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-6">
                     {isMissed ? (
                       <button
                         type="button"
                         onClick={() => onRespondAssignment(pendingAssignment.id, 'rejected', 'Missed call timeout')}
-                        className="h-12 w-full rounded-xl bg-red-600 hover:bg-red-500 text-sm font-semibold text-white cursor-pointer"
+                        className="h-12 w-full rounded-full bg-red-500 text-sm font-semibold text-white shadow-lg shadow-red-500/30 hover:bg-red-600 cursor-pointer"
                       >
                         Missed Call — Clear
                       </button>
@@ -638,15 +657,16 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                           type="button"
                           onClick={() => setRejectingAssignmentId(pendingAssignment.id)}
                           disabled={isSubmitting}
-                          className="h-12 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+                          className="flex h-13 items-center justify-center gap-2 rounded-full bg-red-500 text-sm font-semibold text-white shadow-lg shadow-red-500/25 hover:bg-red-600 cursor-pointer disabled:opacity-60"
                         >
+                          <PhoneCall className="h-4 w-4 rotate-[135deg]" />
                           Decline
                         </button>
                         <button
                           type="button"
                           onClick={() => handleAccept(pendingAssignment.id)}
                           disabled={isSubmitting}
-                          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 cursor-pointer disabled:opacity-60"
+                          className="flex h-13 items-center justify-center gap-2 rounded-full bg-emerald-500 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-400 cursor-pointer disabled:opacity-60"
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           Accept
@@ -658,7 +678,6 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               </div>
             );
           })()}
-
           {profile.activeSessionId && (
             <button
               type="button"
