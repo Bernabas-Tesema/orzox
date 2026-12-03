@@ -23,7 +23,7 @@ export function StaffWorkspace({
 
   if (user.role === 'interpreter') {
     return (
-      <main className="flex-1 w-full flex flex-col">
+      <main className="flex-1 w-full max-w-[1380px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col">
         <InterpreterPortal
           currentUser={user}
           profile={portal.interpreterProfile}
@@ -42,13 +42,15 @@ export function StaffWorkspace({
   return (
     <>
       {showReports && (
-        <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8 pt-5">
-          <div className="flex items-center justify-between gap-4">
-            <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+        <div className="mx-auto w-full max-w-[1380px] px-4 sm:px-6 lg:px-8 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div role="tablist" aria-label="Workspace view" className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
               <button
                 onClick={() => setView('main')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 cursor-pointer ${
-                  view === 'main' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
+                role="tab"
+                aria-selected={view === 'main'}
+                className={`px-3.5 sm:px-4 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  view === 'main' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                 }`}
               >
                 <LayoutDashboard className="w-4 h-4" />
@@ -56,8 +58,10 @@ export function StaffWorkspace({
               </button>
               <button
                 onClick={() => setView('reports')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-1.5 cursor-pointer ${
-                  view === 'reports' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
+                role="tab"
+                aria-selected={view === 'reports'}
+                className={`px-3.5 sm:px-4 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  view === 'reports' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                 }`}
               >
                 <BarChart3 className="w-4 h-4" />

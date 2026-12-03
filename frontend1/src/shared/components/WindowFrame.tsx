@@ -15,7 +15,7 @@ export function WindowFrame({
     <section
       className={
         maximized && !minimized
-          ? 'fixed inset-3 z-30 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-gray-100 shadow-2xl'
+          ? 'fixed inset-3 z-30 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-2xl'
           : ''
       }
     >

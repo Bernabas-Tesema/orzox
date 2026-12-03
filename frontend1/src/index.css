@@ -1,5 +1,66 @@
 @import "tailwindcss";
 
+/* Brand palette: primary #2E7370 (teal) and secondary #8E989E (steel grey).
+   Legacy blue/indigo/sky utilities map onto the primary scale and purple/violet
+   onto the secondary scale so every screen shares one colour system. */
+@theme {
+  --color-blue-50: #eef7f6;
+  --color-blue-100: #d6ebe9;
+  --color-blue-200: #afd6d2;
+  --color-blue-300: #7fbbb6;
+  --color-blue-400: #4f9b96;
+  --color-blue-500: #3a8580;
+  --color-blue-600: #2e7370;
+  --color-blue-700: #245b58;
+  --color-blue-800: #1f4a48;
+  --color-blue-900: #1b3e3c;
+  --color-blue-950: #0f2928;
+  --color-indigo-50: #eef7f6;
+  --color-indigo-100: #d6ebe9;
+  --color-indigo-200: #afd6d2;
+  --color-indigo-300: #7fbbb6;
+  --color-indigo-400: #4f9b96;
+  --color-indigo-500: #3a8580;
+  --color-indigo-600: #2e7370;
+  --color-indigo-700: #245b58;
+  --color-indigo-800: #1f4a48;
+  --color-indigo-900: #1b3e3c;
+  --color-indigo-950: #0f2928;
+  --color-sky-50: #eef7f6;
+  --color-sky-100: #d6ebe9;
+  --color-sky-200: #afd6d2;
+  --color-sky-300: #7fbbb6;
+  --color-sky-400: #4f9b96;
+  --color-sky-500: #3a8580;
+  --color-sky-600: #2e7370;
+  --color-sky-700: #245b58;
+  --color-sky-800: #1f4a48;
+  --color-sky-900: #1b3e3c;
+  --color-sky-950: #0f2928;
+  --color-purple-50: #f4f6f7;
+  --color-purple-100: #e6eaec;
+  --color-purple-200: #cfd5d8;
+  --color-purple-300: #b0b8bd;
+  --color-purple-400: #8e989e;
+  --color-purple-500: #6f7a80;
+  --color-purple-600: #5f6b72;
+  --color-purple-700: #4b555b;
+  --color-purple-800: #3a4247;
+  --color-purple-900: #2a3034;
+  --color-purple-950: #1a1e21;
+  --color-violet-50: #f4f6f7;
+  --color-violet-100: #e6eaec;
+  --color-violet-200: #cfd5d8;
+  --color-violet-300: #b0b8bd;
+  --color-violet-400: #8e989e;
+  --color-violet-500: #6f7a80;
+  --color-violet-600: #5f6b72;
+  --color-violet-700: #4b555b;
+  --color-violet-800: #3a4247;
+  --color-violet-900: #2a3034;
+  --color-violet-950: #1a1e21;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -10,6 +71,37 @@
     background: #f8fafc;
     color: #111827;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(46, 115, 112, 0.2);
+    color: inherit;
+  }
+
+  h1, h2, h3, h4 {
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #94a3b8;
+  }
+
+  input[type='checkbox'], input[type='radio'], input[type='range'] {
+    accent-color: #2e7370;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  img {
+    max-width: 100%;
   }
 
   button, a, input, textarea, select {
@@ -18,7 +110,7 @@
   }
 
   button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 3px solid rgba(109, 74, 255, 0.18);
+    outline: 2px solid rgba(46, 115, 112, 0.55);
     outline-offset: 2px;
   }
 }
@@ -96,3 +188,27 @@
   animation: telemetryGlow 8s ease-in-out infinite;
 }
 
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle grid texture for dark brand surfaces */
+.orzo-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.orzo-dots {
+  background-image: radial-gradient(rgba(46, 115, 112, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}

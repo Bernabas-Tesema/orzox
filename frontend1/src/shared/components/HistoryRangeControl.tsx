@@ -13,8 +13,8 @@ export function HistoryRangeControl({
     <div
       className={
         tone === 'dark'
-          ? 'inline-flex rounded-2xl border border-white/15 bg-white/10 p-1'
-          : 'inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm'
+          ? 'inline-flex rounded-xl border border-white/15 bg-white/10 p-1'
+          : 'inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1'
       }
       role="group"
       aria-label="History period"
@@ -26,11 +26,12 @@ export function HistoryRangeControl({
             key={option.id}
             type="button"
             onClick={() => onChange(option.id)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold cursor-pointer ${
+            aria-pressed={selected}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
               selected
                 ? tone === 'dark'
                   ? 'bg-white text-slate-900'
-                  : 'bg-slate-900 text-white'
+                  : 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
                 : tone === 'dark'
                   ? 'text-white/80 hover:bg-white/10'
                   : 'text-slate-500 hover:text-slate-900'

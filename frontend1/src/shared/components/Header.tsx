@@ -62,7 +62,7 @@ export const Header: React.FC<HeaderProps> = ({
       case 'interpreter':
         return {
           label: 'Interpreter',
-          color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          color: 'bg-blue-50 text-blue-700 border-blue-200',
           icon: <Headphones className="w-3.5 h-3.5 mr-1" />,
         };
       case 'supervisor':
@@ -74,13 +74,13 @@ export const Header: React.FC<HeaderProps> = ({
       case 'platform_admin':
         return {
           label: 'Admin',
-          color: 'bg-purple-100 text-purple-800 border-purple-200',
+          color: 'bg-blue-50 text-blue-700 border-blue-200',
           icon: <ShieldCheck className="w-3.5 h-3.5 mr-1" />,
         };
       default:
         return {
           label: role,
-          color: 'bg-gray-100 text-gray-800 border-gray-200',
+          color: 'bg-slate-100 text-slate-800 border-slate-200',
           icon: <UserCheck className="w-3.5 h-3.5 mr-1" />,
         };
     }
@@ -90,8 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-      <div className="h-0.5 w-full bg-gradient-to-r from-[#6D4AFF] via-violet-400 to-[#F59E0B]" />
-
+      
       {/* Pending First-Session Completion Report Banner */}
       {currentUser.role === 'interpreter' && pendingCompletionSessionIds.length > 0 && onOpenPendingCompletion && (
         <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs md:text-sm font-semibold flex items-center justify-between shadow-inner">
@@ -142,7 +141,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Logo & Platform Name */}
           <div className="flex items-center space-x-3">
             <img src="/orzo-logo.png" alt="ORZO" className="w-10 h-10 rounded-full" />
-            <span className="font-extrabold text-slate-900 text-lg tracking-tight">
+            <span className="font-bold text-[#2E7370] text-lg tracking-tight">
               ORZO
             </span>
           </div>
@@ -152,7 +151,8 @@ export const Header: React.FC<HeaderProps> = ({
             <select
               value={currentLocale}
               onChange={(e) => onChangeLocale(e.target.value)}
-              className="text-xs bg-gray-50 border border-gray-300 text-gray-700 rounded-lg px-2 py-1.5 font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer hidden md:block"
+              aria-label="Interface language"
+              className="h-9 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg px-2.5 font-medium hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer hidden md:block"
             >
               <option value="en">English (EN)</option>
               <option value="am">አማርኛ (Amharic)</option>
@@ -164,33 +164,36 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Notifications Button */}
             <button
               onClick={onOpenNotifications}
-              className="relative p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors cursor-pointer"
+              className="relative p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
               title="Notifications"
+              aria-label="Notifications"
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white ring-2 ring-white">
+                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white ring-2 ring-white">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {/* Current Active User Profile Badge */}
-            <div className="flex items-center space-x-2 pl-2 border-l border-gray-200">
+            <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200">
               {currentUser.avatarUrl ? (
                 <img src={currentUser.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
               ) : (
-              <div className="w-8 h-8 rounded-full bg-blue-700 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-xs">
-                {currentUser.fullName ? currentUser.fullName.slice(0, 2).toUpperCase() : 'OR'}
+              <div className="w-9 h-9 rounded-full bg-blue-600 text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                {currentUser.fullName
+                  ? currentUser.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+                  : 'OR'}
               </div>
               )}
               <div className="hidden lg:block text-left">
-                <div className="text-xs font-bold text-gray-900 leading-tight">
+                <div className="text-xs font-bold text-slate-900 leading-tight">
                   {currentUser.fullName}
                 </div>
                 <div className="flex items-center mt-0.5">
                   <span
-                    className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold border ${badge.color}`}
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold border ${badge.color}`}
                   >
                     {badge.icon}
                     {badge.label}
@@ -203,8 +206,9 @@ export const Header: React.FC<HeaderProps> = ({
             {onLogout && (
               <button
                 onClick={onLogout}
-                className="p-2 rounded-lg text-gray-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
                 title="Sign out / Switch Role"
+                aria-label="Sign out"
               >
                 <LogOut className="w-4 h-4" />
               </button>

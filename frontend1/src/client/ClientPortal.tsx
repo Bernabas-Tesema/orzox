@@ -173,7 +173,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
       case 'completed':
         return {
           label: 'Completed',
-          className: 'bg-gray-100 text-gray-700 border-gray-300',
+          className: 'bg-slate-100 text-slate-700 border-slate-300',
         };
       case 'cancelled':
         return {
@@ -183,7 +183,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
       default:
         return {
           label: status.replace('_', ' '),
-          className: 'bg-gray-100 text-gray-700 border-gray-200',
+          className: 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
   };
@@ -225,19 +225,23 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
   );
 
   const workspaceTabs = (
-    <div className="inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+    <div role="tablist" aria-label="Workspace" className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
       <button
         onClick={() => setWorkspace('triage')}
-        className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-          workspace === 'triage' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
+        role="tab"
+        aria-selected={workspace === 'triage'}
+        className={`px-4 py-2 rounded-lg text-[13px] font-semibold cursor-pointer whitespace-nowrap ${
+          workspace === 'triage' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
         }`}
       >
         Triage desk
       </button>
       <button
         onClick={() => setWorkspace('report')}
-        className={`px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-          workspace === 'report' ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'
+        role="tab"
+        aria-selected={workspace === 'report'}
+        className={`px-4 py-2 rounded-lg text-[13px] font-semibold cursor-pointer whitespace-nowrap ${
+          workspace === 'report' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
         }`}
       >
         Organization report
@@ -248,7 +252,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
   if (workspace === 'triage') {
     return (
       <div className="flex-1 flex flex-col">
-        <div className="px-4 pt-4 flex justify-center">{workspaceTabs}</div>
+        <div className="px-4 py-3 flex justify-center bg-white border-b border-slate-200">{workspaceTabs}</div>
         <TriageTerminal
           currentUser={currentUser}
           requests={requests}
@@ -276,19 +280,20 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
     <div className="w-full flex-1 flex">
       <div className="min-h-[calc(100vh-66px)] w-full bg-white flex flex-col md:flex-row">
         {/* Left Sidebar Menu Bar */}
-        <aside className="w-full md:w-64 shrink-0 bg-[#17213a] text-slate-100 flex flex-col">
-          <div className="p-5 border-b border-white/10">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300">Organization</p>
-            <h2 className="mt-1 text-sm font-black tracking-tight text-white truncate">
+        <aside className="relative w-full md:w-64 shrink-0 overflow-hidden bg-[#13302f] text-white flex flex-col">
+          <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-[#2E7370]/40 blur-3xl" />
+          <div className="relative p-5 border-b border-white/10">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#a6eee4]/80">Organization</p>
+            <h2 className="mt-1 text-sm font-extrabold tracking-tight text-white truncate">
               {currentUser.organizationName || 'Organization report'}
             </h2>
           </div>
 
-          <nav className="flex md:flex-col gap-1 p-3 overflow-x-auto md:overflow-visible">
+          <nav className="relative flex md:flex-col gap-1 p-3 overflow-x-auto [scrollbar-width:none] md:overflow-visible">
             <button
               type="button"
               onClick={() => setWorkspace('triage')}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer shrink-0"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-white/70 hover:bg-white/10 hover:text-white cursor-pointer shrink-0"
             >
               <ArrowRight className="h-4 w-4 rotate-180" />
               <span>Triage desk</span>
@@ -304,10 +309,10 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setReportTab(item.id)}
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold cursor-pointer shrink-0 transition-colors ${
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold cursor-pointer shrink-0 transition-colors ${
                     active
-                      ? 'bg-blue-600 text-white shadow-md'
-                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                      ? 'bg-white/[0.12] text-white ring-1 ring-white/15 shadow-sm'
+                      : 'text-white/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -319,11 +324,11 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
         </aside>
 
         {/* Right Content Area */}
-        <div className="min-w-0 flex-1 bg-slate-50/70 p-4 sm:p-6 space-y-5">
+        <div className="min-w-0 flex-1 bg-slate-50 p-4 sm:p-8 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-600">Organization Report</p>
-              <h1 className="text-xl font-black text-slate-900">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600">Organization Report</p>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                 {reportNavItems.find((i) => i.id === reportTab)?.label}
               </h1>
             </div>
@@ -339,13 +344,13 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
           {reportTab !== 'history' ? (
             <OrgReport range={historyRange} section={reportTab} />
           ) : (
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3 bg-gray-50/70">
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
                 <div>
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-slate-900">
                     {isOrgAdmin ? 'Organization Request History' : 'Terminal Active Requests'}
                   </h2>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-slate-500">
                     {visibleRequests.length} request{visibleRequests.length === 1 ? '' : 's'} in this period
                   </p>
                 </div>
@@ -375,7 +380,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
 
               {visibleRequests.length === 0 ? (
                 <div className="text-center py-12 px-4">
-                  <h3 className="text-xs font-semibold text-gray-800">
+                  <h3 className="text-xs font-semibold text-slate-800">
                     {requests.length === 0 ? 'No requests submitted yet' : 'No requests in this period'}
                   </h3>
                   <button
@@ -402,7 +407,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                           <div className="flex items-start justify-between gap-3">
                             <div>
                               <p className="font-mono text-[11px] font-semibold text-slate-400">{req.reference}</p>
-                              <p className="text-lg font-black text-slate-900">{sourceName} → {targetName}</p>
+                              <p className="text-lg font-bold text-slate-900">{sourceName} → {targetName}</p>
                             </div>
                             <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${badge.className}`}>
                               {badge.label}
@@ -496,14 +501,14 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
       {/* New Request Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-gray-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-200">
-              <h3 className="text-base font-bold text-gray-900">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 className="text-base font-bold text-slate-900">
                 New Interpretation Request
               </h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-md cursor-pointer"
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-md cursor-pointer"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -519,7 +524,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
               {/* Urgency */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   Urgency Tier
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -529,7 +534,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     className={`py-2 px-2 text-xs font-bold rounded-lg border text-center cursor-pointer ${
                       urgency === 'emergency'
                         ? 'bg-red-50 border-red-500 text-red-800 ring-2 ring-red-400'
-                        : 'border-gray-200 text-gray-700'
+                        : 'border-slate-200 text-slate-700'
                     }`}
                   >
                     Emergency
@@ -540,7 +545,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     className={`py-2 px-2 text-xs font-bold rounded-lg border text-center cursor-pointer ${
                       urgency === 'high'
                         ? 'bg-amber-50 border-amber-500 text-amber-800 ring-2 ring-amber-400'
-                        : 'border-gray-200 text-gray-700'
+                        : 'border-slate-200 text-slate-700'
                     }`}
                   >
                     High Priority
@@ -551,7 +556,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     className={`py-2 px-2 text-xs font-bold rounded-lg border text-center cursor-pointer ${
                       urgency === 'standard'
                         ? 'bg-blue-50 border-blue-500 text-blue-800 ring-2 ring-blue-400'
-                        : 'border-gray-200 text-gray-700'
+                        : 'border-slate-200 text-slate-700'
                     }`}
                   >
                     Standard
@@ -561,7 +566,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                       Patient Language
                     </label>
                     <select
@@ -574,7 +579,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                           if (fallback) setTargetLanguage(fallback.code);
                         }
                       }}
-                      className="w-full text-xs border border-gray-300 rounded-lg p-2 bg-white"
+                      className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"
                     >
                       {activeLanguages
                         .filter((lang) => lang.code !== targetLanguage)
@@ -587,13 +592,13 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                       Staff Language
                     </label>
                     <select
                       value={targetLanguage}
                       onChange={(e) => setTargetLanguage(e.target.value)}
-                      className="w-full text-xs border border-gray-300 rounded-lg p-2 bg-white"
+                      className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"
                     >
                       {activeLanguages
                         .filter((lang) => lang.code !== sourceLanguage)
@@ -608,7 +613,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
 
               {/* Modality */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   Call Mode
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -616,7 +621,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     type="button"
                     onClick={() => setModality('audio')}
                     className={`py-2 px-1 text-xs font-semibold rounded-lg border flex items-center justify-center cursor-pointer ${
-                      modality === 'audio' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-gray-200 text-gray-600'
+                      modality === 'audio' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600'
                     }`}
                   >
                     <Volume2 className="w-3.5 h-3.5 mr-1" /> Audio
@@ -625,7 +630,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     type="button"
                     onClick={() => setModality('video')}
                     className={`py-2 px-1 text-xs font-semibold rounded-lg border flex items-center justify-center cursor-pointer ${
-                      modality === 'video' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-gray-200 text-gray-600'
+                      modality === 'video' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600'
                     }`}
                   >
                     <Video className="w-3.5 h-3.5 mr-1" /> Video
@@ -634,7 +639,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     type="button"
                     onClick={() => setModality('phone_assisted')}
                     className={`py-2 px-1 text-xs font-semibold rounded-lg border flex items-center justify-center cursor-pointer ${
-                      modality === 'phone_assisted' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-gray-200 text-gray-600'
+                      modality === 'phone_assisted' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600'
                     }`}
                   >
                     <PhoneCall className="w-3.5 h-3.5 mr-1" /> Speaker
@@ -644,7 +649,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
 
               {/* Routing Context */}
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
                   Context (Minimal PII)
                 </label>
                 <input
@@ -652,16 +657,16 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                   value={minRoutingContext}
                   onChange={(e) => setMinRoutingContext(e.target.value)}
                   placeholder="e.g. Acute pediatric respiratory intake"
-                  className="w-full text-xs p-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
+                  className="w-full text-xs p-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
                 />
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-3 flex items-center justify-end space-x-2 border-t border-gray-200">
+              <div className="pt-3 flex items-center justify-end space-x-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-3 py-1.5 text-xs text-gray-600 hover:text-gray-800 cursor-pointer"
+                  className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -682,20 +687,20 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
       {/* Cancel Modal */}
       {cancelModalRef && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl p-5 max-w-sm w-full shadow-xl border border-gray-200">
-            <h4 className="text-sm font-bold text-gray-900">Cancel Request {cancelModalRef}</h4>
-            <p className="text-xs text-gray-500 mt-1">Provide a cancellation reason:</p>
+          <div className="bg-white rounded-xl p-5 max-w-sm w-full shadow-xl border border-slate-200">
+            <h4 className="text-sm font-bold text-slate-900">Cancel Request {cancelModalRef}</h4>
+            <p className="text-xs text-slate-500 mt-1">Provide a cancellation reason:</p>
             <input
               type="text"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="e.g. On-site bilingual staff resolved"
-              className="mt-3 w-full text-xs p-2 border border-gray-300 rounded-lg"
+              className="mt-3 w-full text-xs p-2 border border-slate-300 rounded-lg"
             />
             <div className="mt-4 flex items-center justify-end space-x-2">
               <button
                 onClick={() => setCancelModalRef(null)}
-                className="px-3 py-1.5 text-xs text-gray-600 cursor-pointer"
+                className="px-3 py-1.5 text-xs text-slate-600 cursor-pointer"
               >
                 Go Back
               </button>

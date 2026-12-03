@@ -353,15 +353,15 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
     <div className={`fixed z-[80] overflow-hidden bg-black/40 flex ${maximized ? 'inset-0 items-center justify-center p-4' : 'inset-0 justify-end'}`}>
       <div className={`bg-white shadow-2xl flex flex-col ${maximized ? 'h-full w-full max-w-5xl rounded-2xl' : 'h-full w-full max-w-md'}`}>
         {/* Header: Blue Theme */}
-        <div className="bg-gradient-to-r from-blue-900 via-blue-800 to-slate-900 text-white p-4 flex items-center justify-between border-b border-blue-950">
+        <div className="bg-[#1f4a48] text-white p-4 flex items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-md">
               <Bot className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center space-x-2">
                 <h3 className="text-sm font-extrabold tracking-tight">ORZO Support</h3>
-                <span className="text-[10px] bg-blue-700/80 text-blue-100 px-2 py-0.5 rounded-full border border-blue-500/50 font-semibold">
+                <span className="text-[11px] bg-blue-700/80 text-blue-100 px-2 py-0.5 rounded-full border border-blue-500/50 font-semibold">
                   Platform Assistant
                 </span>
               </div>
@@ -388,13 +388,13 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
         </div>
 
         {/* Mode Switcher Tabs */}
-        <div className="flex border-b border-gray-200 bg-gray-50 px-3 pt-2">
+        <div className="flex border-b border-slate-200 bg-slate-50 px-3 pt-2">
           <button
             onClick={() => setActiveTab('chat')}
             className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all flex items-center space-x-1.5 cursor-pointer ${
               activeTab === 'chat'
                 ? 'border-blue-600 text-blue-900'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
@@ -406,7 +406,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
             className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all flex items-center space-x-1.5 cursor-pointer ${
               activeTab === 'audio_id'
                 ? 'border-blue-600 text-blue-900'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             <Mic className="w-4 h-4 text-red-600" />
@@ -436,13 +436,13 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                       m.sender === 'user'
                         ? 'bg-blue-600 text-white rounded-tr-xs'
-                        : 'bg-gray-100 text-gray-800 rounded-tl-xs border border-gray-200'
+                        : 'bg-slate-100 text-slate-800 rounded-tl-xs border border-slate-200'
                     }`}
                   >
                     <p className="whitespace-pre-line">{m.text}</p>
 
                     {m.audioResult?.identifiedLanguageCode && (
-                      <div className="mt-3 pt-2.5 border-t border-gray-200 flex flex-col space-y-2">
+                      <div className="mt-3 pt-2.5 border-t border-slate-200 flex flex-col space-y-2">
                         <button
                           onClick={() => handlePreFillRequest(m.audioResult.identifiedLanguageCode)}
                           className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center space-x-1.5 shadow-xs cursor-pointer"
@@ -454,8 +454,8 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                     )}
 
                     <div
-                      className={`text-[9px] mt-1 text-right ${
-                        m.sender === 'user' ? 'text-blue-100' : 'text-gray-400'
+                      className={`text-[10px] mt-1 text-right ${
+                        m.sender === 'user' ? 'text-blue-100' : 'text-slate-400'
                       }`}
                     >
                       {m.timestamp}
@@ -471,15 +471,15 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
               ))}
 
               {isLoading && (
-                <div className="flex items-center space-x-2 text-xs text-gray-500 pl-9">
+                <div className="flex items-center space-x-2 text-xs text-slate-500 pl-9">
                   <Sparkles className="w-4 h-4 text-blue-500 animate-spin" />
                   <span>ORZO Support is answering in {replyLanguage.label}...</span>
                 </div>
               )}
             </div>
 
-            <div className="px-4 py-2 border-t border-gray-100 bg-white flex items-center justify-between gap-3">
-              <label htmlFor="orzo-reply-language" className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 shrink-0">
+            <div className="px-4 py-2 border-t border-slate-100 bg-white flex items-center justify-between gap-3">
+              <label htmlFor="orzo-reply-language" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 shrink-0">
                 <Languages className="w-3.5 h-3.5 text-blue-700" />
                 Reply in
               </label>
@@ -487,7 +487,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                 id="orzo-reply-language"
                 value={replyLocale}
                 onChange={(event) => setReplyLocale(event.target.value)}
-                className="min-w-0 text-xs font-semibold border border-gray-300 rounded-lg px-2 py-1.5 bg-white text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-600 cursor-pointer"
+                className="min-w-0 text-xs font-semibold border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-600 cursor-pointer"
               >
                 {REPLY_LANGUAGES.map((language) => (
                   <option key={language.code} value={language.code}>{language.label}</option>
@@ -496,35 +496,35 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
             </div>
 
             {/* Quick Prompt Suggestions */}
-            <div className="px-4 py-2 bg-gray-50 border-t border-gray-100 flex items-center space-x-2 overflow-x-auto text-[11px] text-gray-600">
-              <span className="font-semibold text-gray-400 shrink-0">Quick Ask:</span>
+            <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center space-x-2 overflow-x-auto text-[11px] text-slate-600">
+              <span className="font-semibold text-slate-400 shrink-0">Quick Ask:</span>
               <button
                 onClick={() => handleSendMessage('Who is Estif?')}
-                className="bg-white border border-gray-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
+                className="bg-white border border-slate-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
               >
                 Who is Estif?
               </button>
               <button
                 onClick={() => handleSendMessage('What is ORZO Translation?')}
-                className="bg-white border border-gray-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
+                className="bg-white border border-slate-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
               >
                 What is ORZO Translation?
               </button>
               <button
                 onClick={() => handleSendMessage('Which Ethiopian languages are currently supported?')}
-                className="bg-white border border-gray-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
+                className="bg-white border border-slate-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
               >
                 Supported Languages
               </button>
               <button
                 onClick={() => handleSendMessage('How does interpreter matching use ratings?')}
-                className="bg-white border border-gray-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
+                className="bg-white border border-slate-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
               >
                 Matching
               </button>
               <button
                 onClick={() => handleSendMessage('How do I use speakerphone mode?')}
-                className="bg-white border border-gray-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
+                className="bg-white border border-slate-300 rounded-full px-2.5 py-1 hover:border-blue-600 shrink-0 cursor-pointer"
               >
                 Speakerphone Mode
               </button>
@@ -536,13 +536,13 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                 e.preventDefault();
                 handleSendMessage();
               }}
-              className="p-3 bg-white border-t border-gray-200 flex items-center space-x-2"
+              className="p-3 bg-white border-t border-slate-200 flex items-center space-x-2"
             >
               <button
                 type="button"
                 onClick={questionRecording ? stopQuestionRecording : startQuestionRecording}
                 disabled={isLoading}
-                className={`p-2.5 rounded-xl cursor-pointer disabled:opacity-50 ${questionRecording ? 'bg-red-600 text-white' : 'border border-gray-300 text-slate-700 hover:border-blue-600'}`}
+                className={`p-2.5 rounded-xl cursor-pointer disabled:opacity-50 ${questionRecording ? 'bg-red-600 text-white' : 'border border-slate-300 text-slate-700 hover:border-blue-600'}`}
                 title={questionRecording ? 'Stop and send the question' : 'Record a question'}
               >
                 {questionRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -555,7 +555,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   placeholder="Type or record a question..."
-                  className="flex-1 text-xs border border-gray-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                  className="flex-1 text-xs border border-slate-300 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-blue-600"
                 />
               )}
               <button
@@ -637,7 +637,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                   <button
                     onClick={() => handleAnalyzeAudio()}
                     disabled={analyzingAudio}
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-md transition-transform hover:scale-105 flex items-center space-x-1.5 cursor-pointer"
+                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition-transform hover:scale-105 flex items-center space-x-1.5 cursor-pointer"
                   >
                     <Sparkles className="w-4 h-4" />
                     <span>{analyzingAudio ? 'Analyzing...' : 'Identify Language'}</span>
@@ -648,9 +648,9 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
 
             {/* Field Audio Samples */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center justify-between">
+              <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
                 <span>Or Select Sample Recording:</span>
-                <span className="text-[10px] text-gray-400">Preset Dialects</span>
+                <span className="text-[11px] text-slate-400">Preset Dialects</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -664,13 +664,13 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                     key={sample.id}
                     onClick={() => handleAnalyzeAudio(sample.id, sample.name)}
                     disabled={analyzingAudio}
-                    className="p-3 text-left bg-gray-50 hover:bg-blue-50 border border-gray-200 hover:border-blue-300 rounded-xl transition-all cursor-pointer group"
+                    className="p-3 text-left bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl transition-all cursor-pointer group"
                   >
-                    <div className="flex items-center justify-between text-xs font-bold text-gray-900 group-hover:text-blue-900">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-900 group-hover:text-blue-900">
                       <span>{sample.name}</span>
                       <Play className="w-3.5 h-3.5 text-blue-600" />
                     </div>
-                    <div className="text-[10px] text-gray-500 mt-0.5">{sample.sub}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{sample.sub}</div>
                   </button>
                 ))}
               </div>
@@ -681,7 +681,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
               <div className="bg-blue-50 border-2 border-blue-500 rounded-2xl p-5 shadow-sm space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs bg-blue-600 text-white font-black px-2.5 py-0.5 rounded-md">
+                    <span className="text-xs bg-blue-600 text-white font-bold px-2.5 py-0.5 rounded-md">
                       IDENTIFIED
                     </span>
                     <h4 className="text-base font-extrabold text-blue-950">
@@ -693,7 +693,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                   </span>
                 </div>
 
-                <div className="text-xs text-gray-700 space-y-1">
+                <div className="text-xs text-slate-700 space-y-1">
                   <div>
                     <strong>Dialect:</strong> {audioResult.dialectVariant}
                   </div>

@@ -53,7 +53,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       {workplace === 'healthcare' && <MedicalBackgroundPattern />}
       <form onSubmit={handleSubmit} className="relative z-10 w-full max-w-lg rounded-3xl border border-white/20 bg-slate-950/55 p-6 text-white shadow-2xl backdrop-blur-2xl">
         <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Call finished</p>
-        <h2 className="mt-1 text-2xl font-black">Rate {interpreterName || 'the interpreter'}</h2>
+        <h2 className="mt-1 text-2xl font-extrabold">Rate {interpreterName || 'the interpreter'}</h2>
         <p className="mt-1 text-sm text-white/70">Your stars and comment go to the supervisor and update this interpreter’s rating for the next request.</p>
         <div className="mt-5 flex justify-center gap-2">
           {[1, 2, 3, 4, 5].map((star) => (
@@ -76,7 +76,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             {isSubmitting ? 'Saving...' : 'Send rating'}
           </button>
         </div>
-        <p className="mt-3 text-center font-mono text-[10px] text-white/40">{sessionId}</p>
+        <p className="mt-3 text-center font-mono text-[11px] text-white/40">{sessionId}</p>
       </form>
     </div>
   );

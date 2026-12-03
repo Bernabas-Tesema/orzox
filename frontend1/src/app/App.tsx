@@ -80,25 +80,27 @@ export default function App() {
 
   if (loading && !currentUser && sessionStorage.getItem('orzo-web-session') === '1') {
     return (
-      <div className="min-h-screen bg-[#0E2A3A] flex flex-col items-center justify-center text-white p-4">
-        <img src="/orzo-logo.png" alt="ORZO" className="w-24 h-24 rounded-full mb-4" />
+      <div className="min-h-screen bg-[#1f4a48] flex flex-col items-center justify-center text-white p-4">
+        <img src="/orzo-logo.png" alt="ORZO" className="w-20 h-20 rounded-full mb-5 ring-1 ring-white/20" />
         <h2 className="text-lg font-bold">ORZO Translation & Interpretation</h2>
-        <p className="text-xs text-slate-300 mt-1">Connecting to secure dispatch platform...</p>
-        <RefreshCw className="w-5 h-5 text-teal-300 animate-spin mt-4" />
+        <p className="text-sm text-white/70 mt-1">Connecting to secure dispatch platform...</p>
+        <RefreshCw className="w-5 h-5 text-white/70 animate-spin mt-5" aria-hidden="true" />
       </div>
     );
   }
 
   if (error && !currentUser) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white p-6 rounded-2xl shadow-xl max-w-md w-full border border-red-200 text-center">
-          <AlertCircle className="w-10 h-10 text-red-600 mx-auto mb-2" />
-          <h3 className="text-base font-bold text-gray-900">Connection Error</h3>
-          <p className="text-xs text-gray-600 mt-2">{error}</p>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div role="alert" className="bg-white p-8 rounded-2xl shadow-sm max-w-md w-full border border-slate-200 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
+            <AlertCircle className="w-6 h-6 text-red-600" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-900">Connection Error</h3>
+          <p className="text-sm text-slate-600 mt-2 leading-6">{error}</p>
           <button
             onClick={() => portal.refreshData()}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 cursor-pointer"
+            className="mt-6 h-10 px-5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 cursor-pointer"
           >
             Retry Connection
           </button>
@@ -148,8 +150,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-900">
       {settings?.systemBannerNotice && (
-        <div className="bg-slate-900 text-slate-300 text-[11px] font-medium py-1.5 px-4 text-center border-b border-slate-800 flex items-center justify-center space-x-2">
-          <Info className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+        <div className="bg-[#1f4a48] text-white/85 text-xs font-medium py-2 px-4 text-center flex items-center justify-center gap-2">
+          <Info className="w-3.5 h-3.5 text-white/70 shrink-0" />
           <span>{settings.systemBannerNotice}</span>
         </div>
       )}
@@ -187,12 +189,12 @@ export default function App() {
 
       {isStaff(currentUser) && <StaffWorkspace portal={portal} onOpenCreateMeeting={currentUser.role === 'platform_admin' ? () => setShowCreateMeeting(true) : undefined} />}
 
-      <footer className="bg-white border-t border-gray-200 mt-auto py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+      <footer className="bg-white border-t border-slate-200 mt-auto pt-5 pb-20 sm:pb-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-center md:text-left text-xs text-slate-500 gap-2">
           <div>
             <strong>ORZO Translation & Interpretation</strong> • Ethiopian Language Interpretation Platform
           </div>
-          <div className="flex items-center space-x-3 text-[11px]">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]">
             <span>Amharic • Afaan Oromoo • Tigrinya • Somali • Sidama • Wolaytta</span>
             <span>•</span>
             <span className="text-blue-700 font-semibold">Institutional Dispatch</span>
@@ -256,15 +258,18 @@ export default function App() {
         onClearAllNotifications={portal.handleClearAllNotifications}
       />
 
+      {!portal.activeSessionRoomId && !portal.activeMeetingId && (
       <button
         type="button"
         onClick={() => portal.openSupport(true)}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-blue-700 py-2.5 pl-3 pr-4 text-white shadow-lg hover:bg-blue-800 cursor-pointer"
+        className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex h-12 w-12 sm:h-auto sm:w-auto items-center justify-center gap-2 rounded-full bg-blue-600 sm:py-2.5 sm:pl-3.5 sm:pr-4 text-white shadow-lg shadow-slate-900/15 hover:bg-blue-700 cursor-pointer"
         title="ORZO Support"
+        aria-label="ORZO Support"
       >
-        <Bot className="h-4 w-4" />
-        <span className="text-xs font-bold">ORZO Support</span>
+        <Bot className="h-5 w-5 sm:h-4 sm:w-4" />
+        <span className="hidden sm:inline text-xs font-semibold">ORZO Support</span>
       </button>
+      )}
 
       <OrzoSupportModal
         isOpen={portal.isOrzoSupportOpen}
@@ -300,7 +305,7 @@ export default function App() {
               <AlertCircle className="w-7 h-7 text-red-400" />
             </div>
             <div>
-              <h3 className="text-lg font-black text-white">Call Declined</h3>
+              <h3 className="text-lg font-bold text-white">Call Declined</h3>
               <p className="mt-1 text-xs text-slate-300 leading-relaxed">
                 {portal.callDeclinedInfo.message}
               </p>

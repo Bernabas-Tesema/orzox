@@ -52,21 +52,21 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
-        <div className="flex items-center space-x-2 pb-3 border-b border-gray-200">
+      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+        <div className="flex items-center space-x-2 pb-3 border-b border-slate-200">
           <FileCheck className="w-5 h-5 text-emerald-700" />
-          <h3 className="text-base font-bold text-gray-900">
+          <h3 className="text-base font-bold text-slate-900">
             Session Completion Report (SRS FR-051)
           </h3>
         </div>
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-slate-500 mt-1">
           Record outcome, billable duration, and technical or linguistic observations for Room {sessionId}.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Outcome */}
           <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Session Outcome
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -76,7 +76,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
                 className={`py-2 px-2 text-xs font-bold rounded-lg border text-center cursor-pointer ${
                   outcome === 'completed'
                     ? 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-1 ring-emerald-500'
-                    : 'border-gray-200 text-gray-600'
+                    : 'border-slate-200 text-slate-600'
                 }`}
               >
                 Completed
@@ -87,7 +87,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
                 className={`py-2 px-2 text-xs font-bold rounded-lg border text-center cursor-pointer ${
                   outcome === 'interrupted'
                     ? 'bg-amber-50 border-amber-500 text-amber-800 ring-1 ring-amber-500'
-                    : 'border-gray-200 text-gray-600'
+                    : 'border-slate-200 text-slate-600'
                 }`}
               >
                 Interrupted
@@ -98,7 +98,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
                 className={`py-2 px-2 text-xs font-bold rounded-lg border text-center cursor-pointer ${
                   outcome === 'not_completed'
                     ? 'bg-red-50 border-red-500 text-red-800 ring-1 ring-red-500'
-                    : 'border-gray-200 text-gray-600'
+                    : 'border-slate-200 text-slate-600'
                 }`}
               >
                 Not Completed
@@ -108,32 +108,32 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
 
           {/* Duration */}
           <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Duration (Minutes)
             </label>
             <div className="flex items-center space-x-2">
-              <Clock className="w-4 h-4 text-gray-400" />
+              <Clock className="w-4 h-4 text-slate-400" />
               <input
                 type="number"
                 min={1}
                 max={300}
                 value={durationMinutes}
                 onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                className="w-32 text-xs p-2 border border-gray-300 rounded-lg"
+                className="w-32 text-xs p-2 border border-slate-300 rounded-lg"
               />
-              <span className="text-xs text-gray-500">Billable service minutes</span>
+              <span className="text-xs text-slate-500">Billable service minutes</span>
             </div>
           </div>
 
           {/* Issue Code */}
           <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Technical or Dialect Issues
             </label>
             <select
               value={issueCode}
               onChange={(e) => setIssueCode(e.target.value as IssueCode)}
-              className="w-full text-xs p-2 border border-gray-300 rounded-lg bg-white cursor-pointer"
+              className="w-full text-xs p-2 border border-slate-300 rounded-lg bg-white cursor-pointer"
             >
               <option value="none">None - Normal successful interpretation</option>
               <option value="audio_distortion">Audio Distortion / Acoustic interference</option>
@@ -147,7 +147,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
 
           {/* Notes */}
           <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Interpreter Clinical/Legal Observations
             </label>
             <textarea
@@ -155,15 +155,15 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="e.g. Accurate medical interpretation of prescription dosages completed; patient confirmed understanding."
-              className="w-full text-xs p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="w-full text-xs p-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-600"
             />
           </div>
 
-          <div className="pt-3 border-t border-gray-200 flex items-center justify-end space-x-2">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-end space-x-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 text-xs text-gray-600 hover:text-gray-800 cursor-pointer"
+              className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 cursor-pointer"
             >
               Cancel
             </button>

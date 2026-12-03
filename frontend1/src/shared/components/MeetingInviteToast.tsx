@@ -34,7 +34,7 @@ export function MeetingInviteToast({ meeting, hostName, onJoin, onDismiss }: Mee
       >
         {/* Header strip */}
         <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-white">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-white">
             <Users className="w-3.5 h-3.5" />
             Meeting invitation
           </span>
@@ -57,7 +57,7 @@ export function MeetingInviteToast({ meeting, hostName, onJoin, onDismiss }: Mee
           <div className="flex-1 min-w-0">
             <p
               id="meeting-invite-title"
-              className="text-sm font-black leading-tight truncate"
+              className="text-sm font-bold leading-tight truncate"
             >
               {meeting.title}
             </p>

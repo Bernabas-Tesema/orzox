@@ -71,22 +71,22 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#e7f1fb] flex items-center justify-center p-4 sm:p-8">
+    <div className="min-h-screen bg-[#eef4f3] flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-5xl overflow-hidden rounded-[32px] bg-white shadow-[0_30px_80px_rgba(18,60,104,0.18)] grid lg:grid-cols-[0.92fr_1.08fr]">
-        <section className="relative min-h-[280px] overflow-hidden bg-gradient-to-br from-[#102f52] via-[#155b86] to-[#168b91] px-8 py-10 text-white sm:px-10">
-          <div className="absolute -left-16 bottom-[-70px] h-56 w-56 rounded-full bg-[#35b6ae]/30" />
+        <section className="relative min-h-[280px] overflow-hidden bg-gradient-to-br from-[#1f4a48] via-[#245B58] to-[#2E7370] px-8 py-10 text-white sm:px-10">
+          <div className="absolute -left-16 bottom-[-70px] h-56 w-56 rounded-full bg-[#3a8580]/30" />
           <div className="absolute right-[-70px] top-[-50px] h-48 w-48 rounded-full border-[28px] border-white/10" />
           <div className="relative z-10 flex h-full flex-col">
             <div className="flex items-center gap-3">
               <img src="/orzo-logo.png" alt="ORZO" className="h-14 w-14 rounded-2xl ring-2 ring-white/40 shadow-lg" />
               <div>
-                <p className="text-lg font-black tracking-[0.22em]">ORZO</p>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-white/70">Secure account setup</p>
+                <p className="text-lg font-bold tracking-[0.22em]">ORZO</p>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-white/70">Secure account setup</p>
               </div>
             </div>
             <div className="mt-10 max-w-sm">
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#a6eee4]">የመጀመሪያ የይለፍ ቃል</p>
-              <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Choose the password only you know.</h1>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Choose the password only you know.</h1>
               <p className="mt-4 text-sm leading-relaxed text-white/80">
                 {user.fullName}, the password from your desk is temporary. Replace it before the {user.role.replaceAll('_', ' ')} workspace opens.
               </p>
@@ -105,11 +105,11 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
         <section className="relative px-7 py-9 sm:px-12 sm:py-12">
           <div className="absolute bottom-[-46px] right-[-40px] h-32 w-32 rounded-full bg-[#dff4f2]" />
           <form onSubmit={submit} className="relative z-10 mx-auto w-full max-w-md">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#168b91]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2E7370]">
               <KeyRound className="h-4 w-4" />
               {required ? 'Required before you continue' : 'Update your password'}
             </div>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-[#123c68]">Set your password</h2>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#245B58]">Set your password</h2>
             <p className="mt-2 text-sm text-slate-500">Signed in as {user.email}</p>
 
             <PasswordField
@@ -130,7 +130,7 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
             />
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
               <div
-                className={`h-full rounded-full transition-all ${strength >= 3 ? 'bg-[#168b91]' : strength >= 2 ? 'bg-[#e2b15a]' : 'bg-[#d36b6b]'}`}
+                className={`h-full rounded-full transition-all ${strength >= 3 ? 'bg-[#2E7370]' : strength >= 2 ? 'bg-[#e2b15a]' : 'bg-[#d36b6b]'}`}
                 style={{ width: `${Math.max(8, strength * 25)}%` }}
               />
             </div>
@@ -154,7 +154,7 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
             <button
               type="submit"
               disabled={busy || saved}
-              className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#123c68] text-sm font-bold text-white shadow-lg shadow-[#123c68]/20 hover:bg-[#0d2f51] disabled:opacity-60"
+              className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#245B58] text-sm font-bold text-white shadow-lg shadow-[#245B58]/20 hover:bg-[#1f4a48] disabled:opacity-60"
             >
               {saved ? 'Saved in your account' : busy ? 'Saving...' : 'Save my password'}
               {!busy && !saved && <ArrowRight className="h-4 w-4" />}
@@ -162,11 +162,11 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
             {notice && <p className="mt-3 text-center text-sm text-red-600">{notice}</p>}
             <div className="mt-4 text-center">
               {required ? (
-                <button type="button" onClick={onCancel} className="text-sm font-semibold text-slate-500 hover:text-[#123c68]">
+                <button type="button" onClick={onCancel} className="text-sm font-semibold text-slate-500 hover:text-[#245B58]">
                   Sign out instead
                 </button>
               ) : (
-                <button type="button" onClick={onCancel} className="text-sm font-semibold text-[#168b91] hover:text-[#123c68]">
+                <button type="button" onClick={onCancel} className="text-sm font-semibold text-[#2E7370] hover:text-[#245B58]">
                   Back to the desk
                 </button>
               )}
@@ -196,8 +196,8 @@ function PasswordField({
   return (
     <label className="mt-4 block">
       <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-400">{label}</span>
-      <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5 focus-within:border-[#168b91] focus-within:ring-4 focus-within:ring-[#168b91]/10">
-        <LockKeyhole className="h-4 w-4 text-[#168b91]" />
+      <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5 focus-within:border-[#2E7370] focus-within:ring-4 focus-within:ring-[#2E7370]/10">
+        <LockKeyhole className="h-4 w-4 text-[#2E7370]" />
         <input
           type={shown ? 'text' : 'password'}
           required
@@ -206,7 +206,7 @@ function PasswordField({
           onChange={(event) => onChange(event.target.value)}
           className="w-full bg-transparent text-sm text-slate-800 outline-none"
         />
-        <button type="button" onClick={onToggle} className="text-[#168b91]" aria-label={shown ? 'Hide password' : 'Show password'}>
+        <button type="button" onClick={onToggle} className="text-[#2E7370]" aria-label={shown ? 'Hide password' : 'Show password'}>
           {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </span>

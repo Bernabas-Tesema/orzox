@@ -678,10 +678,10 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       )}
 
       {/* Top Header Bar */}
-      <div className="relative bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between z-10 shadow-xs">
-        <div className="flex items-center space-x-3">
+      <div className="relative bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 z-10">
+        <div className="flex min-w-0 items-center gap-3">
           <div
-            className={`h-2.5 w-2.5 rounded-full ${
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
               connectionState === 'connected'
                 ? 'bg-emerald-500'
                 : connectionState === 'connecting'
@@ -689,19 +689,19 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                 : 'bg-slate-400'
             }`}
           />
-          <div>
-            <div className="flex items-center space-x-2">
-              <span className="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight">
+          <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="truncate font-bold text-sm sm:text-base text-slate-900 tracking-tight">
                 Live Interpretation Session
               </span>
-              <span className="text-xs bg-slate-100 text-slate-700 font-mono px-2.5 py-0.5 rounded-lg border border-slate-200 font-bold">
+              <span className="hidden sm:inline shrink-0 whitespace-nowrap text-xs bg-slate-100 text-slate-700 font-mono px-2.5 py-0.5 rounded-lg border border-slate-200 font-bold">
                 {session.id}
               </span>
               <span className="hidden sm:inline text-xs bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-lg border border-slate-200">
                 Ref: {session.requestReference}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="truncate text-xs text-slate-500 mt-0.5">
               {session.organizationName} • {session.serviceCategory.replace('_', ' ').toUpperCase()} •{' '}
               <strong className="text-blue-700">
                 {session.sourceLanguage.toUpperCase()} ⇄ {session.targetLanguage.toUpperCase()}
@@ -711,7 +711,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         </div>
 
         {/* Center / Right stats: Pending Report, Duration & LiveKit Status */}
-        <div className="flex items-center space-x-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           {currentUser.role === 'interpreter' && pendingCompletionSessionIds.length > 0 && onOpenPendingCompletion && (
             <button
               type="button"
@@ -794,7 +794,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   </span>
                 </div>
               )}
-              <div className="absolute top-3 left-3 bg-blue-600/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-white z-10">
+              <div className="absolute top-3 left-3 bg-blue-600/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-white z-10">
                 {currentUser.role === 'interpreter' ? 'Interpreter (You)' : 'Caller (You)'}
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
@@ -824,7 +824,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   </span>
                 </div>
               )}
-              <div className="absolute top-3 left-3 bg-emerald-600/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-white z-10">
+              <div className="absolute top-3 left-3 bg-emerald-600/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-white z-10">
                 {currentUser.role === 'interpreter' ? 'Caller' : 'Interpreter'}
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
@@ -846,11 +846,11 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
 
           {/* Control Bar */}
           <div className="flex-shrink-0 flex justify-center">
-            <div className="bg-white border border-slate-200 rounded-2xl px-5 py-2.5 flex items-center justify-center gap-3 shadow-sm">
-              <button onClick={handleToggleMute} className={`p-3 rounded-xl cursor-pointer transition-all ${isMuted ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`} title={isMuted ? 'Unmute' : 'Mute'}>
+            <div className="bg-white border border-slate-200 rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-center gap-2 sm:gap-3 shadow-sm">
+              <button onClick={handleToggleMute} className={`p-3 rounded-xl cursor-pointer transition-all ${isMuted ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`} title={isMuted ? 'Unmute' : 'Mute'} aria-label={isMuted ? 'Unmute' : 'Mute'}>
                 {isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
               </button>
-              <button onClick={handleToggleVideo} className={`p-3 rounded-xl cursor-pointer transition-all ${isVideoOff ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}`} title={isVideoOff ? 'Turn on camera' : 'Turn off camera'}>
+              <button onClick={handleToggleVideo} className={`p-3 rounded-xl cursor-pointer transition-all ${isVideoOff ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}`} title={isVideoOff ? 'Turn on camera' : 'Turn off camera'} aria-label={isVideoOff ? 'Turn on camera' : 'Turn off camera'}>
                 {isVideoOff ? <VideoOff className="w-5 h-5" /> : <VideoIcon className="w-5 h-5" />}
               </button>
               <button onClick={() => setIsLowBandwidth(!isLowBandwidth)} className={`px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 ${isLowBandwidth ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}>
@@ -864,18 +864,18 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   setRightTab('chat');
                   setUnreadChat(0);
                 }}
-                className={`relative px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 ${showRightPanel && rightTab === 'chat' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+                className={`relative px-3 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 ${showRightPanel && rightTab === 'chat' ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
                 title="Toggle Session Chat"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span className="hidden sm:inline">Chat</span>
                 {unreadChat > 0 && (!showRightPanel || rightTab !== 'chat') && (
-                  <span className="ml-0.5 rounded-full bg-red-600 text-white text-[10px] font-black px-1.5 py-0.2">
+                  <span className="ml-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold px-1.5 py-0.5">
                     {unreadChat}
                   </span>
                 )}
               </button>
-              <button onClick={handleEndCall} disabled={endingCall} className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm cursor-pointer flex items-center gap-1.5 disabled:opacity-60">
+              <button onClick={handleEndCall} disabled={endingCall} className="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 sm:px-5 py-2.5 rounded-xl shadow-sm whitespace-nowrap cursor-pointer flex items-center gap-1.5 disabled:opacity-60">
                 <PhoneOff className="w-4 h-4" />
                 <span>{endingCall ? 'Ending...' : 'End Call'}</span>
               </button>
@@ -898,7 +898,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <PhoneCall className={`w-4 h-4 ${hasWaiting ? 'text-emerald-600 animate-pulse' : 'text-slate-400'}`} />
-                  <span className="text-xs font-black text-slate-900 uppercase tracking-wide">
+                  <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
                     {hasWaiting ? `Incoming Call (${visibleWaiting.length})` : 'Waiting Calls (0)'}
                   </span>
                 </div>
@@ -906,7 +906,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   <button
                     type="button"
                     onClick={() => addClearedWaitingRefs(visibleWaiting.map((c) => c.reference))}
-                    className="text-[10px] font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded-lg cursor-pointer"
+                    className="text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded-lg cursor-pointer"
                   >
                     Clear All
                   </button>
@@ -930,7 +930,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[11px] text-slate-800 font-bold">{call.reference}</span>
                       <div className="flex items-center gap-1.5">
-                        <span className={`text-[11px] font-mono font-black px-2 py-0.5 rounded-md ${isMissed ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
+                        <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md ${isMissed ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'}`}>
                           {secondsLeft}s
                         </span>
                         <button
@@ -948,13 +948,13 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                       {call.organizationName ? <span className="font-normal text-slate-600"> · {call.organizationName}</span> : <span className="font-normal text-slate-600"> wants to connect</span>}
                     </p>
                     <div className="flex items-center gap-1.5 text-[11px]">
-                      <span className="font-black text-blue-700">{call.sourceLanguage?.toUpperCase()}</span>
+                      <span className="font-bold text-blue-700">{call.sourceLanguage?.toUpperCase()}</span>
                       <span className="text-slate-400">→</span>
-                      <span className="font-black text-slate-900">{call.targetLanguage?.toUpperCase()}</span>
+                      <span className="font-bold text-slate-900">{call.targetLanguage?.toUpperCase()}</span>
                       <span className="text-slate-400">·</span>
                       <span className="text-slate-600 capitalize truncate">{call.serviceCategory?.replace(/_/g, ' ')}</span>
                       {call.urgency === 'emergency' && (
-                        <span className="ml-auto text-[9px] bg-red-600 text-white px-1.5 py-0.5 rounded font-black uppercase">Emergency</span>
+                        <span className="ml-auto text-[10px] bg-red-600 text-white px-1.5 py-0.5 rounded font-bold uppercase">Emergency</span>
                       )}
                     </div>
                     {isMissed ? (
@@ -984,22 +984,22 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
           {/* Bottom Card: Session Chat & Participants (arrows to make taller/shorter + width controls) */}
           <div className={`${chatHeight === 'short' ? 'h-60 mt-auto flex-shrink-0' : 'flex-1 min-h-0'} rounded-2xl border border-slate-200 bg-white flex flex-col overflow-hidden shadow-xs transition-all duration-200`}>
             <div className="p-2 border-b border-slate-100 flex items-center gap-1 bg-slate-50/70">
-              <div className="flex-1 grid grid-cols-2 gap-1">
+              <div className="flex-1 min-w-0 grid grid-cols-2 gap-1">
                 <button
                   type="button"
                   onClick={() => setRightTab('chat')}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    rightTab === 'chat' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200/60'
+                  className={`py-2 px-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    rightTab === 'chat' ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-200/60'
                   }`}
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Session Chat</span>
+                  <span className="truncate">Session Chat</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRightTab('participants')}
-                  className={`py-2 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                    rightTab === 'participants' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-200/60'
+                  className={`py-2 px-2 rounded-lg text-xs font-semibold whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                    rightTab === 'participants' ? 'bg-white text-blue-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-slate-200/60'
                   }`}
                 >
                   <Users className="w-3.5 h-3.5" />
@@ -1012,6 +1012,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                 disabled={chatHeight === 'tall'}
                 className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
                 title="Make chat taller"
+                aria-label="Make chat taller"
               >
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
@@ -1021,6 +1022,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                 disabled={chatHeight === 'short'}
                 className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
                 title="Make chat shorter"
+                aria-label="Make chat shorter"
               >
                 <ChevronDown className="w-3.5 h-3.5" />
               </button>
@@ -1030,6 +1032,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                 disabled={chatWidth === 'narrow'}
                 className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer hidden md:inline-flex"
                 title="Make chat narrower"
+                aria-label="Make chat narrower"
               >
                 <Minimize2 className="w-3.5 h-3.5" />
               </button>
@@ -1039,6 +1042,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                 disabled={chatWidth === 'wide'}
                 className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-40 cursor-pointer hidden md:inline-flex"
                 title="Make chat wider"
+                aria-label="Make chat wider"
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -1056,7 +1060,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                     const isMe = msg.senderId === currentUser.id;
                     return (
                       <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                        <span className="text-[10px] font-semibold text-slate-400 mb-1 px-1">
+                        <span className="text-[11px] font-semibold text-slate-400 mb-1 px-1">
                           {isMe ? 'You' : msg.senderName} · {msg.timestamp}
                         </span>
                         <div
@@ -1098,14 +1102,14 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                     <p className="text-xs font-bold text-slate-900">{currentUser.fullName} (You)</p>
                     <p className="text-[11px] text-slate-500 capitalize">{currentUser.role}</p>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Connected</span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Connected</span>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold text-slate-900">{remoteParticipantName || session.interpreterName || 'Participant'}</p>
                     <p className="text-[11px] text-slate-500">{session.organizationName}</p>
                   </div>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${remoteParticipantName ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                  <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${remoteParticipantName ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
                     {remoteParticipantName ? 'Connected' : 'Waiting'}
                   </span>
                 </div>
@@ -1171,7 +1175,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-800 text-[10px] text-slate-400">
+            <div className="pt-3 border-t border-slate-800 text-[11px] text-slate-400">
               Verified clinical & legal terminology.
             </div>
           </div>

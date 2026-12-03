@@ -25,6 +25,7 @@ import { MedicalBackgroundPattern } from '../client/MedicalBackgroundPattern';
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import { ChangePasswordPage } from '../shared/components/ChangePasswordPage';
+import deskBackground from '../assets/images/triage_clinical_station_hero_1793945653740.jpg';
 
 interface InterpreterPortalProps {
   currentUser: User;
@@ -212,7 +213,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
   if (!profile) {
     return (
       <InterpreterShell>
-        <h1 className="text-2xl font-black tracking-tight text-white">Interpreter desk</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-white">Interpreter desk</h1>
         <p className="text-sm text-white/70">No interpreter profile is linked to {currentUser.email}.</p>
       </InterpreterShell>
     );
@@ -318,7 +319,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               <p className="text-xs font-bold uppercase tracking-wider text-amber-200">Incoming request</p>
               <p className="font-mono text-xs text-white/70">{pendingAssignment.requestReference}</p>
             </div>
-            <p className="text-3xl font-black tabular-nums text-amber-200">{timeLeft}</p>
+            <p className="text-3xl font-bold tabular-nums text-amber-200">{timeLeft}</p>
             <button type="button" onClick={() => setDetail(null)} className="h-9 rounded-xl bg-blue-600 px-3 text-xs font-bold">Open</button>
           </div>
         )}
@@ -328,7 +329,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               const langObj = languages.find((item) => item.code === lang.languageCode);
               return (
                 <article key={lang.languageCode} className="rounded-2xl border border-white/15 bg-white/10 p-4">
-                  <p className="text-lg font-black">{langObj?.name || lang.languageCode.toUpperCase()}</p>
+                  <p className="text-lg font-bold">{langObj?.name || lang.languageCode.toUpperCase()}</p>
                   <p className="text-sm text-white/70">{langObj?.nativeName}</p>
                   <p className="mt-3 text-xs font-bold uppercase tracking-wider text-white/80">{lang.proficiency} · {lang.pairDirection.replaceAll('_', ' ')}</p>
                 </article>
@@ -341,11 +342,11 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           <div className="grid gap-4 sm:grid-cols-2">
             <article className="rounded-2xl border border-white/15 bg-white/10 p-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Verification</p>
-              <p className="mt-1 text-lg font-black capitalize">{profile.verificationState}</p>
+              <p className="mt-1 text-lg font-bold capitalize">{profile.verificationState}</p>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-white/60">Rating</p>
-              <p className="mt-1 text-lg font-black">{profile.rating.toFixed(1)} · {profile.totalSessionsCompleted} sessions</p>
+              <p className="mt-1 text-lg font-bold">{profile.rating.toFixed(1)} · {profile.totalSessionsCompleted} sessions</p>
               <p className="mt-1 text-xs text-white/60">Built from requester ratings. Higher scores are recommended first.</p>
             </article>
             <article className="rounded-2xl border border-white/15 bg-white/10 p-4 sm:col-span-2">
@@ -395,7 +396,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                 <article key={item.id} className="rounded-2xl border border-white/15 bg-white/10 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <p className="font-mono text-xs text-white/70">{item.requestReference}</p>
-                    <span className="rounded-full border border-white/20 px-2 py-0.5 text-[10px] font-bold uppercase">
+                    <span className="rounded-full border border-white/20 px-2 py-0.5 text-[11px] font-bold uppercase">
                       {item.outcome === 'expired' || item.response === 'timeout' ? 'Missed' : item.outcome}
                     </span>
                   </div>
@@ -431,17 +432,17 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           {photoUrl ? (
             <img src={photoUrl} alt="" className="h-14 w-14 rounded-2xl object-cover ring-2 ring-white/30" />
           ) : (
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-lg font-black">
-              {profile.fullName.slice(0, 2).toUpperCase()}
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-lg font-bold">
+              {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
             </div>
           )}
           <div>
-          <div className="flex items-center gap-2">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white drop-shadow-xs">
+          <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white drop-shadow-xs">
             {profile.fullName}
           </h1>
           {profile.verificationState === 'verified' && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white border border-white/20">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-white border border-white/20">
               <ShieldCheck className="w-3.5 h-3.5 mr-1" />
               Verified
             </span>
@@ -460,8 +461,8 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
       <div className="rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur-md p-4 shadow-lg">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/50">Availability</p>
-            <p className={`mt-1 text-sm font-black ${isOnline ? 'text-emerald-300' : 'text-slate-300'}`}>{detectedStatus}</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">Availability</p>
+            <p className={`mt-1 text-sm font-bold ${isOnline ? 'text-emerald-300' : 'text-slate-300'}`}>{detectedStatus}</p>
           </div>
           <button
             type="button"
@@ -474,36 +475,36 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           >
             {isOnline ? (
               <>
-                <span className="pl-1.5 text-[10px] font-black uppercase text-slate-950">ON</span>
+                <span className="pl-1.5 text-[11px] font-bold uppercase text-slate-950">ON</span>
                 <span className="h-6 w-6 rounded-full bg-white shadow-md" />
               </>
             ) : (
               <>
                 <span className="h-6 w-6 rounded-full bg-slate-300 shadow-md" />
-                <span className="pr-1.5 text-[10px] font-black uppercase text-slate-300">OFF</span>
+                <span className="pr-1.5 text-[11px] font-bold uppercase text-slate-300">OFF</span>
               </>
             )}
           </button>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => setDetail('languages')} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-bold text-white hover:bg-white/20">
+        <button type="button" onClick={() => setDetail('languages')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
           <Languages className="h-3.5 w-3.5" />
           Languages
         </button>
-        <button type="button" onClick={() => setDetail('record')} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-bold text-white hover:bg-white/20">
+        <button type="button" onClick={() => setDetail('record')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
           <BadgeCheck className="h-3.5 w-3.5" />
           Record
         </button>
-        <button type="button" onClick={() => setDetail('history')} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-bold text-white hover:bg-white/20">
+        <button type="button" onClick={() => setDetail('history')} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
           <History className="h-3.5 w-3.5" />
           History
         </button>
-        <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-blue-600 px-3 text-[11px] font-bold text-white hover:bg-blue-500">
+        <button type="button" onClick={() => setProfileOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-blue-600 px-3.5 text-xs font-semibold text-white hover:bg-blue-500 cursor-pointer">
           <UserRound className="h-3.5 w-3.5" />
           My profile
         </button>
-        <button type="button" onClick={() => setChangingPassword(true)} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-bold text-white hover:bg-white/20">
+        <button type="button" onClick={() => setChangingPassword(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
           <KeyRound className="h-3.5 w-3.5" />
           Password
         </button>
@@ -524,7 +525,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           {[1, 2, 3, 4, 5].map((n) => (
             <Star key={n} className={`w-5 h-5 ${n <= Math.round(profile.rating) ? 'text-amber-300 fill-amber-300' : 'text-white/25'}`} />
           ))}
-          <span className="ml-2 text-xl font-black text-white">{profile.rating.toFixed(1)}</span>
+          <span className="ml-2 text-xl font-bold text-white">{profile.rating.toFixed(1)}</span>
         </div>
       </div>
       </section>
@@ -540,17 +541,17 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
         }`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className={`font-black text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider ${
+              <span className={`font-bold text-[11px] px-2 py-0.5 rounded-md uppercase tracking-wider ${
                 isMissed ? 'bg-red-600 text-white' : 'bg-emerald-500 text-slate-950'
               }`}>
                 {isMissed ? 'Missed Call' : 'Incoming Call'}
               </span>
               <span className="text-[11px] font-mono text-white/80">{pendingAssignment.requestReference}</span>
               {pendingReq?.urgency === 'emergency' && (
-                <span className="bg-red-600 text-white font-black text-[10px] px-2 py-0.5 rounded uppercase">Emergency</span>
+                <span className="bg-red-600 text-white font-bold text-[11px] px-2 py-0.5 rounded uppercase">Emergency</span>
               )}
             </div>
-            <p className={`text-2xl font-black tabular-nums ${isMissed ? 'text-red-300' : 'text-emerald-200'}`}>
+            <p className={`text-2xl font-bold tabular-nums ${isMissed ? 'text-red-300' : 'text-emerald-200'}`}>
               {isMissed ? '0s' : `${timeLeft}s`}
             </p>
           </div>
@@ -613,7 +614,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
 
       {rejectingAssignmentId && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-3xl border border-white/20 bg-slate-950/80 backdrop-blur-2xl p-6 text-white space-y-4 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-white/20 bg-slate-950/80 backdrop-blur-2xl p-6 text-white space-y-4 shadow-2xl">
             <div className="flex items-center gap-2 text-amber-200">
               <AlertTriangle className="w-5 h-5" />
               <h3 className="text-base font-bold">Decline assignment</h3>
@@ -665,7 +666,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
         <div className="rounded-2xl border border-red-500/50 bg-red-950/60 p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="bg-red-600 text-white font-black text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider">
+              <span className="bg-red-600 text-white font-bold text-[11px] px-2 py-0.5 rounded-md uppercase tracking-wider">
                 Missed call
               </span>
               <span className="text-[11px] font-mono text-white/80">{missedCall.requestReference}</span>
@@ -701,34 +702,34 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
     </InterpreterShell>
       {profileOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
-          <form onSubmit={saveProfile} className="w-full max-w-lg rounded-3xl border border-white/20 bg-slate-950/90 p-6 text-white shadow-2xl backdrop-blur-2xl">
+          <form onSubmit={saveProfile} className="w-full max-w-lg rounded-2xl border border-white/20 bg-slate-950/90 p-6 text-white shadow-2xl backdrop-blur-2xl">
             <div className="flex items-center gap-4">
               <label className="relative shrink-0 cursor-pointer">
                 {photoUrl ? (
                   <img src={photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-2 ring-white/30" />
                 ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 text-xl font-black">
-                    {profile.fullName.slice(0, 2).toUpperCase()}
+                  <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 text-xl font-bold">
+                    {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
                   </div>
                 )}
                 <input type="file" accept="image/*" className="sr-only" onChange={(event) => choosePhoto(event.target.files?.[0])} />
               </label>
               <div className="min-w-0 flex-1 space-y-2">
-                <h2 className="text-lg font-black">{profile.fullName}</h2>
+                <h2 className="text-lg font-extrabold">{profile.fullName}</h2>
                 <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone" className="h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-white/40" />
                 <input value={workstation} onChange={(event) => setWorkstation(event.target.value)} placeholder="Your desk or workstation" className="h-11 w-full rounded-xl border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-white/40" />
               </div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setPreferredMode('audio')} className={`h-11 rounded-xl border text-xs font-bold ${preferredMode === 'audio' ? 'border-blue-500 bg-blue-600' : 'border-white/15 bg-white/5'}`}>Audio</button>
-              <button type="button" onClick={() => setPreferredMode('video')} className={`h-11 rounded-xl border text-xs font-bold ${preferredMode === 'video' ? 'border-blue-500 bg-blue-600' : 'border-white/15 bg-white/5'}`}>Video</button>
+              <button type="button" onClick={() => setPreferredMode('audio')} className={`h-11 rounded-xl border text-xs font-bold cursor-pointer ${preferredMode === 'audio' ? 'border-blue-500 bg-blue-600' : 'border-white/15 bg-white/5'}`}>Audio</button>
+              <button type="button" onClick={() => setPreferredMode('video')} className={`h-11 rounded-xl border text-xs font-bold cursor-pointer ${preferredMode === 'video' ? 'border-blue-500 bg-blue-600' : 'border-white/15 bg-white/5'}`}>Video</button>
             </div>
             <textarea value={aboutNote} onChange={(event) => setAboutNote(event.target.value)} maxLength={280} rows={3} placeholder="A short note about how you work" className="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/40" />
             <p className="mt-2 text-[11px] text-white/50">Languages, domains, verification, and rating stay with the platform.</p>
             {profileMessage && <p className="mt-2 text-xs text-white/80">{profileMessage}</p>}
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setProfileOpen(false)} className="h-11 rounded-xl border border-white/20 bg-white/5 text-sm font-bold">Close</button>
-              <button disabled={savingProfile} className="h-11 rounded-xl bg-blue-600 text-sm font-bold disabled:opacity-60">{savingProfile ? 'Saving...' : 'Save'}</button>
+              <button type="button" onClick={() => setProfileOpen(false)} className="h-11 rounded-xl border border-white/20 bg-white/5 text-sm font-bold cursor-pointer hover:bg-white/10">Close</button>
+              <button disabled={savingProfile} className="h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-bold disabled:opacity-60 cursor-pointer">{savingProfile ? 'Saving...' : 'Save'}</button>
             </div>
           </form>
         </div>
@@ -739,16 +740,16 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
 
 function DetailPage({ title, onBack, children }: { title: string; onBack: () => void; children: React.ReactNode }) {
   return (
-    <div className="relative h-[calc(100vh-140px)] w-full overflow-hidden">
-      <img src="/src/assets/images/triage_clinical_station_hero_1793945653740.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" referrerPolicy="no-referrer" />
+    <div className="relative min-h-[calc(100vh-11rem)] w-full overflow-hidden rounded-2xl sm:rounded-3xl md:h-[calc(100vh-11rem)]">
+      <img src={deskBackground} alt="" className="absolute inset-0 h-full w-full object-cover" referrerPolicy="no-referrer" />
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-900/65 to-slate-950/85 backdrop-blur-[3px]" />
       <MedicalBackgroundPattern />
       <div className="relative z-10 h-full overflow-auto p-4 text-white md:p-8">
-        <button type="button" onClick={onBack} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 text-[11px] font-bold hover:bg-white/20">
+        <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold hover:bg-white/20 cursor-pointer">
           <ArrowLeft className="h-3.5 w-3.5" />
           Desk
         </button>
-        <h1 className="mt-4 text-3xl font-black">{title}</h1>
+        <h1 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight">{title}</h1>
         <div className="mt-5 max-w-3xl space-y-4">{children}</div>
       </div>
     </div>
@@ -758,21 +759,21 @@ function DetailPage({ title, onBack, children }: { title: string; onBack: () => 
 function InterpreterShell({ children }: { children: React.ReactNode }) {
   const panels = React.Children.toArray(children).filter(React.isValidElement);
   return (
-    <div className="relative h-[calc(100vh-140px)] w-full overflow-hidden rounded-[2rem] border border-slate-800/40 shadow-[0_20px_70px_rgba(15,23,42,0.28)]">
+    <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-900/10 shadow-xl md:h-[calc(100vh-11rem)] md:min-h-[560px]">
       <img
-        src="/src/assets/images/triage_clinical_station_hero_1793945653740.jpg"
+        src={deskBackground}
         alt=""
         className="absolute inset-0 w-full h-full object-cover"
         referrerPolicy="no-referrer"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-900/65 to-slate-950/85 backdrop-blur-[3px]" />
       <MedicalBackgroundPattern />
-      <div className="relative z-10 grid h-full w-full grid-cols-1 gap-0 p-4 md:grid-cols-2 md:p-6">
-        <div className="min-h-0 overflow-hidden rounded-3xl border border-white/20 bg-slate-950/50 text-white shadow-2xl backdrop-blur-2xl md:rounded-r-none">
-          <div className="h-full overflow-auto p-6 sm:p-8">{panels[0]}</div>
+      <div className="relative z-10 grid h-full w-full grid-cols-1 gap-3 md:gap-0 p-3 sm:p-4 md:grid-cols-2 md:p-6">
+        <div className="min-h-0 overflow-hidden rounded-2xl border border-white/20 bg-slate-950/50 text-white shadow-2xl backdrop-blur-2xl md:rounded-r-none">
+          <div className="h-full overflow-auto p-5 sm:p-8">{panels[0]}</div>
         </div>
-        <div className="min-h-0 overflow-hidden rounded-3xl border border-white/20 bg-slate-950/55 text-white shadow-2xl backdrop-blur-2xl md:rounded-l-none md:border-l-0">
-          <div className="h-full overflow-auto p-6 sm:p-8">{panels[1]}</div>
+        <div className="min-h-0 overflow-hidden rounded-2xl border border-white/20 bg-slate-950/55 text-white shadow-2xl backdrop-blur-2xl md:rounded-l-none md:border-l-0">
+          <div className="h-full overflow-auto p-5 sm:p-8">{panels[1]}</div>
         </div>
       </div>
     </div>

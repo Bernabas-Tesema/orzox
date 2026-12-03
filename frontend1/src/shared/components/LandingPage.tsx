@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import {
   ArrowRight,
   Building2,
@@ -137,8 +137,202 @@ const questions = [
   },
 ];
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+const fadeUp = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.15 },
+  transition: { duration: 0.7, ease: EASE },
+};
+
+/** Cards rise, un-tilt and scale in as they scroll into view, then lift on hover. */
+const cardReveal = (index: number) => ({
+  initial: { opacity: 0, y: 40, scale: 0.96, rotateX: 8 },
+  whileInView: { opacity: 1, y: 0, scale: 1, rotateX: 0 },
+  viewport: { once: true, amount: 0.2 },
+  transition: { duration: 0.7, ease: EASE, delay: (index % 4) * 0.09 },
+  whileHover: { y: -8, transition: { type: 'spring' as const, stiffness: 320, damping: 22 } },
+  whileTap: { scale: 0.98 },
+  style: { transformPerspective: 900 },
+});
+
+const pageTransition = {
+  initial: { opacity: 0, y: 24, filter: 'blur(6px)' },
+  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  exit: { opacity: 0, y: -12, filter: 'blur(4px)', transition: { duration: 0.2, ease: EASE } },
+  transition: { duration: 0.45, ease: EASE },
+};
+
+const SectionHeading: React.FC<{
+  eyebrow: React.ReactNode;
+  title: string;
+  description?: string;
+  align?: 'center' | 'left';
+}> = ({ eyebrow, title, description, align = 'center' }) => (
+  <motion.div {...fadeUp} className={align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-2xl'}>
+    <p
+      className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2E7370] ${
+        align === 'center' ? 'justify-center' : ''
+      }`}
+    >
+      <span className="h-px w-6 bg-[#2E7370]/40" aria-hidden="true" />
+      {eyebrow}
+      <span className="h-px w-6 bg-[#2E7370]/40" aria-hidden="true" />
+    </p>
+    <h2 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">{title}</h2>
+    {description && <p className="mt-4 text-base leading-7 text-[#5F6B72]">{description}</p>}
+  </motion.div>
+);
+
+const PageHero: React.FC<{
+  eyebrow: string;
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+}> = ({ eyebrow, title, description, children }) => (
+  <section className="relative overflow-hidden bg-[#13302f] text-white">
+    <div className="absolute inset-0 orzo-grid opacity-60" aria-hidden="true" />
+    <div className="absolute -top-32 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-[#2E7370]/50 blur-3xl" aria-hidden="true" />
+    <div className="relative mx-auto max-w-[1280px] px-5 pt-16 pb-20 sm:pt-20 sm:pb-24 text-center lg:px-8">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/80">
+          <EthiopianFlag className="w-4 h-3" />
+          {eyebrow}
+        </span>
+        <h1 className="mx-auto mt-5 max-w-3xl text-4xl sm:text-5xl font-extrabold tracking-tight">{title}</h1>
+        <p className="mx-auto mt-5 max-w-2xl text-base sm:text-lg leading-8 text-white/75">{description}</p>
+        {children}
+      </motion.div>
+    </div>
+  </section>
+);
+
+const STEP_INTERVAL = 2800;
+
+const StepTimeline: React.FC = () => {
+  const ref = useRef<HTMLOListElement>(null);
+  const inView = useInView(ref, { amount: 0.35 });
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!inView || paused || reduceMotion) return;
+    const id = window.setInterval(() => setActive((current) => (current + 1) % steps.length), STEP_INTERVAL);
+    return () => window.clearInterval(id);
+  }, [inView, paused, reduceMotion]);
+
+  const progress = steps.length > 1 ? active / (steps.length - 1) : 0;
+
+  return (
+    <ol
+      ref={ref}
+      onMouseLeave={() => setPaused(false)}
+      className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8 max-w-5xl mx-auto"
+    >
+      {/* Desktop connector: fills from step 1 to step 3 */}
+      <div className="absolute left-[16.66%] right-[16.66%] top-7 hidden h-[3px] -translate-y-1/2 rounded-full bg-[#2E7370]/10 md:block" aria-hidden="true">
+        <motion.div
+          className="h-full rounded-full bg-gradient-to-r from-[#2E7370] to-[#4f9b96]"
+          initial={false}
+          animate={{ width: `${progress * 100}%` }}
+          transition={{ duration: 0.9, ease: EASE }}
+        />
+        <motion.span
+          className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2E7370] ring-4 ring-[#2E7370]/20"
+          initial={false}
+          animate={{ left: `${progress * 100}%` }}
+          transition={{ duration: 0.9, ease: EASE }}
+        />
+      </div>
+
+      {/* Mobile connector: vertical line through the step tiles */}
+      <div className="absolute left-1/2 top-14 bottom-24 w-[3px] -translate-x-1/2 rounded-full bg-[#2E7370]/10 md:hidden" aria-hidden="true">
+        <motion.div
+          className="w-full rounded-full bg-gradient-to-b from-[#2E7370] to-[#4f9b96]"
+          initial={false}
+          animate={{ height: `${progress * 100}%` }}
+          transition={{ duration: 0.9, ease: EASE }}
+        />
+      </div>
+
+      {steps.map((step, index) => {
+        const isActive = index === active;
+        const isDone = index < active;
+        return (
+          <motion.li
+            key={step.title}
+            {...fadeUp}
+            transition={{ ...fadeUp.transition, delay: index * 0.12 }}
+            onMouseEnter={() => {
+              setPaused(true);
+              setActive(index);
+            }}
+            className="relative flex flex-col items-center text-center"
+          >
+            <span className="relative z-10 flex h-14 w-14 items-center justify-center">
+              {isActive && !reduceMotion && (
+                <motion.span
+                  key={`pulse-${active}`}
+                  className="absolute inset-0 rounded-2xl bg-[#2E7370]/30"
+                  initial={{ scale: 1, opacity: 0.6 }}
+                  animate={{ scale: 1.6, opacity: 0 }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
+                  aria-hidden="true"
+                />
+              )}
+              <motion.span
+                initial={false}
+                animate={{
+                  scale: isActive ? 1.12 : 1,
+                  backgroundColor: isActive || isDone ? '#2E7370' : '#ffffff',
+                  color: isActive || isDone ? '#ffffff' : '#2E7370',
+                }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                className="relative flex h-14 w-14 items-center justify-center rounded-2xl text-lg font-bold shadow-[0_8px_24px_rgba(46,115,112,0.18)] ring-1 ring-[#2E7370]/15"
+              >
+                0{index + 1}
+              </motion.span>
+            </span>
+            <div className="relative z-10 mt-6 rounded-2xl bg-white px-2 pb-1">
+              <motion.h3
+                initial={false}
+                animate={{ color: isActive ? '#245B58' : '#0f172a' }}
+                className="text-lg font-bold"
+              >
+                {step.title}
+              </motion.h3>
+              <motion.p
+                initial={false}
+                animate={{ opacity: isActive ? 1 : 0.7 }}
+                className="mt-2 max-w-xs text-sm leading-6 text-[#5F6B72]"
+              >
+                {step.text}
+              </motion.p>
+              <div className="mx-auto mt-4 h-1 w-24 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                {isActive && (
+                  <motion.div
+                    key={`timer-${active}-${paused}`}
+                    className="h-full rounded-full bg-[#2E7370]"
+                    initial={{ width: paused || reduceMotion ? '100%' : '0%' }}
+                    animate={{ width: '100%' }}
+                    transition={{ duration: paused || reduceMotion ? 0 : STEP_INTERVAL / 1000, ease: 'linear' }}
+                  />
+                )}
+              </div>
+            </div>
+          </motion.li>
+        );
+      })}
+    </ol>
+  );
+};
+
 export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   const [activeTab, setActiveTab] = useState<LandingTab>('home');
+  const { scrollYProgress } = useScroll();
+  const scrollBar = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
   const [openQuestion, setOpenQuestion] = useState<number | null>(0);
   const [showAllLanguages, setShowAllLanguages] = useState(false);
 
@@ -161,6 +355,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   ];
 
   const handleSelectTab = (tab: LandingTab) => {
+    if (tab === activeTab) return;
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -174,44 +369,59 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
     setContactMessage('');
   };
 
+  const fieldClass =
+    'w-full h-12 px-4 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:border-[#2E7370] focus:ring-4 focus:ring-[#2E7370]/15';
+
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#F8FAFC] text-slate-900">
-      {/* Main White Header */}
-      <header className="sticky top-0 z-40 border-b border-[#8E989E]/25 bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-18 max-w-[1380px] items-center justify-between px-5 lg:px-8">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-white text-slate-900">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+        <motion.div
+          className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#2E7370] via-[#4f9b96] to-[#a6eee4]"
+          style={{ scaleX: scrollBar }}
+          aria-hidden="true"
+        />
+        <div className="mx-auto flex h-16 sm:h-[4.5rem] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-5 lg:px-8">
           <button
             type="button"
             onClick={() => handleSelectTab('home')}
-            className="flex items-center gap-3 text-left cursor-pointer"
+            className="flex min-w-0 items-center gap-2.5 sm:gap-3 text-left cursor-pointer"
           >
             <img
               src="/orzo-logo.jpg"
               alt="ORZO Translation & Interpretation"
-              className="h-11 w-11 rounded-full object-cover shadow-md ring-2 ring-[#8E989E]/40"
+              className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
             />
             <div>
-              <span className="block text-lg font-black tracking-tight text-[#2E7370]">
-                ORZO Ethiopia
+              <span className="block truncate text-base sm:text-lg font-bold tracking-tight text-slate-900">
+                ORZO <span className="text-[#2E7370]">Ethiopia</span>
               </span>
-              <span className="block text-[9px] font-bold uppercase tracking-[0.18em] text-[#8E989E]">
+              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5F6B72]">
                 Translation &amp; Interpretation
               </span>
             </div>
           </button>
 
-          <nav className="hidden items-center gap-1.5 text-sm font-bold lg:flex">
+          <nav className="hidden items-center gap-1 rounded-full border border-slate-200 bg-slate-50/80 p-1 text-sm font-semibold lg:flex">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
-                className={`px-3.5 py-2 rounded-lg transition-colors cursor-pointer ${
-                  activeTab === item.id
-                    ? 'text-white bg-[#2E7370]'
-                    : 'text-[#8E989E] hover:text-[#2E7370] hover:bg-[#2E7370]/10'
+                aria-current={activeTab === item.id ? 'page' : undefined}
+                className={`relative px-4 py-2 rounded-full transition-colors cursor-pointer ${
+                  activeTab === item.id ? 'text-[#2E7370]' : 'text-[#5F6B72] hover:text-slate-900'
                 }`}
               >
-                {item.label}
+                {activeTab === item.id && (
+                  <motion.span
+                    layoutId="landing-nav-pill"
+                    className="absolute inset-0 rounded-full bg-white shadow-sm ring-1 ring-slate-200"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative">{item.label}</span>
               </button>
             ))}
           </nav>
@@ -219,208 +429,273 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
           <button
             type="button"
             onClick={onLogin}
-            className="flex items-center gap-2 rounded-lg bg-[#2E7370] hover:bg-[#245B58] px-5 py-2.5 text-sm font-bold text-white shadow-md transition cursor-pointer"
+            className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#2E7370] hover:bg-[#245B58] px-4 sm:px-5 h-10 sm:h-11 text-[13px] sm:text-sm font-semibold text-white shadow-sm shadow-[#2E7370]/30 transition cursor-pointer"
           >
-            Request Interpreter <ArrowRight className="h-4 w-4" />
+            Request Interpreter
+            <ArrowRight className="hidden sm:block h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
 
         {/* Mobile menu strip */}
-        <div className="flex lg:hidden items-center gap-1.5 overflow-x-auto border-t border-[#8E989E]/20 px-4 py-2 bg-white">
+        <div className="flex lg:hidden items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-slate-100 px-4 py-2">
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleSelectTab(item.id)}
-              className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
-                activeTab === item.id
-                  ? 'bg-[#2E7370] text-white'
-                  : 'bg-slate-100 text-[#8E989E]'
+              aria-current={activeTab === item.id ? 'page' : undefined}
+              className={`relative shrink-0 px-3.5 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                activeTab === item.id ? 'text-white' : 'text-[#5F6B72] hover:bg-slate-100'
               }`}
             >
-              {item.label}
+              {activeTab === item.id && (
+                <motion.span
+                  layoutId="landing-nav-pill-mobile"
+                  className="absolute inset-0 rounded-full bg-[#2E7370]"
+                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative">{item.label}</span>
             </button>
           ))}
         </div>
       </header>
 
       <main className="flex-1">
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={activeTab} {...pageTransition}>
         {/* HOME PAGE */}
         {activeTab === 'home' && (
           <>
-            {/* First-Screen Full Hero Image + Menu Visible Above + Both Buttons Visible at Bottom */}
-            <section className="relative w-full h-[calc(100vh-4.75rem)] min-h-[480px] max-h-[760px] overflow-hidden bg-[#1e4b49] flex flex-col justify-between">
-              <img
-                src="/ethiopia-hero.jpg"
-                alt="Ethiopian interpreter on ORZO platform"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
-                }}
-                className="absolute inset-0 h-full w-full object-cover object-top opacity-80"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1a4341]/80 via-[#2E7370]/45 to-[#1a4341]/85" />
+            {/* Hero */}
+            <section className="relative overflow-hidden bg-[#13302f] text-white">
+              <div className="absolute inset-0 orzo-grid" aria-hidden="true" />
+              <div className="absolute -left-40 top-1/3 h-[28rem] w-[28rem] rounded-full bg-[#2E7370]/45 blur-3xl" aria-hidden="true" />
+              <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#a6eee4]/10 blur-3xl" aria-hidden="true" />
 
-              <div className="relative z-10 mx-auto w-full max-w-[1380px] flex-1 flex flex-col justify-between px-6 sm:px-12 py-6 sm:py-9 text-center text-white">
+              <div className="relative mx-auto grid max-w-[1280px] items-center gap-12 px-5 py-14 sm:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:py-24">
                 <motion.div
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45 }}
-                  className="mx-auto max-w-3xl"
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-center lg:text-left"
                 >
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 border border-white/30 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-white backdrop-blur-sm">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/85 backdrop-blur-sm">
                     <EthiopianFlag className="w-4 h-3" />
-                    <span>Welcome to ORZO Ethiopia</span>
-                  </div>
+                    Welcome to ORZO Ethiopia
+                  </span>
 
-                  <h1 className="mt-4 text-2xl sm:text-3xl lg:text-[2.45rem] font-black leading-[1.18] tracking-tight text-white drop-shadow-sm">
+                  <h1 className="mt-6 text-[2.1rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.08] tracking-tight">
                     Every Ethiopian voice
-                    <span className="block text-white/90">understood clearly</span>
+                    <span className="block bg-gradient-to-r from-[#a6eee4] to-[#7fd3c8] bg-clip-text text-transparent">
+                      understood clearly
+                    </span>
                   </h1>
 
-                  <p className="mt-3 mx-auto max-w-2xl text-xs sm:text-sm leading-6 text-white/90 drop-shadow-xs">
+                  <p className="mx-auto lg:mx-0 mt-6 max-w-xl text-base sm:text-lg leading-8 text-white/75">
                     Real-time Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, and Wolaytta interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
                   </p>
+
+                  <div className="mt-9 mx-auto lg:mx-0 flex w-full max-w-sm sm:max-w-none flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
+                    <button
+                      type="button"
+                      onClick={onLogin}
+                      className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-[#1f4a48] shadow-lg shadow-black/20 transition hover:bg-[#eef7f6] cursor-pointer"
+                    >
+                      Request Interpreter
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectTab('contact')}
+                      className="inline-flex h-12 items-center justify-center rounded-full border border-white/25 bg-white/5 px-7 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10 cursor-pointer"
+                    >
+                      Contact Now
+                    </button>
+                  </div>
+
+                  <ul className="mt-10 flex flex-wrap justify-center lg:justify-start gap-2" aria-label="Supported languages">
+                    {ethiopianLanguages.slice(0, 6).map((language, index) => (
+                      <motion.li
+                        key={language.name}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.4, delay: 0.5 + index * 0.07, ease: EASE }}
+                        className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/70"
+                      >
+                        {language.native}
+                      </motion.li>
+                    ))}
+                  </ul>
                 </motion.div>
 
-                <div className="pt-6 flex flex-wrap items-center justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={onLogin}
-                    className="h-12 rounded-xl bg-[#2E7370] hover:bg-[#245B58] border border-white/25 px-7 text-xs sm:text-sm font-bold text-white shadow-xl transition cursor-pointer"
-                  >
-                    Request Interpreter
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('contact')}
-                    className="h-12 rounded-xl border border-white/70 bg-[#8E989E]/35 hover:bg-[#8E989E]/55 px-7 text-xs sm:text-sm font-bold text-white backdrop-blur-sm transition cursor-pointer"
-                  >
-                    Contact Now
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            {/* Section 2: Centered Category Icon Row */}
-            <section className="mx-auto max-w-[1380px] px-5 py-12 lg:px-8">
-              <div className="text-center mb-8">
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-[#8E989E]">
-                  <EthiopianFlag className="w-4 h-3" /> Ethiopian Service Sectors
-                </p>
-                <h2 className="mt-1.5 text-2xl sm:text-3xl font-black text-[#2E7370]">
-                  Explore Ethiopian Services
-                </h2>
-              </div>
-
-              <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-                {services.slice(0, 5).map((service) => (
-                  <button
-                    key={service.title}
-                    type="button"
-                    onClick={() => handleSelectTab('services')}
-                    className="group rounded-2xl border border-[#8E989E]/25 bg-white p-5 text-center shadow-sm hover:border-[#2E7370]/50 hover:shadow-lg transition-all cursor-pointer"
-                  >
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#2E7370] text-white shadow-md group-hover:bg-[#245B58] transition-colors">
-                      <service.icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="mt-3.5 text-sm font-black text-slate-900">{service.title}</h3>
-                    <p className="mt-1 text-[11px] text-[#8E989E] line-clamp-2">{service.text}</p>
-                  </button>
-                ))}
-              </div>
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('services')}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2E7370] hover:text-[#245B58] cursor-pointer"
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative mx-auto w-full max-w-md lg:max-w-none"
                 >
-                  View all {services.length} Ethiopian services <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                  <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-[#a6eee4]/25 to-transparent blur-2xl" aria-hidden="true" />
+                  <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-[#1f4a48] shadow-2xl shadow-black/40">
+                    <img
+                      src="/ethiopia-hero.jpg"
+                      alt="Ethiopian interpreter on ORZO platform"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
+                      }}
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </div>
+
+                  <motion.div
+                    animate={{ y: [0, -8, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute -bottom-5 left-4 sm:-left-6 flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-white px-4 py-3 text-slate-900 shadow-xl"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2E7370]/10 text-[#2E7370]">
+                      <Headphones className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold leading-tight">ORZO Ethiopia</p>
+                      <p className="text-xs text-[#5F6B72]">Translation &amp; Interpretation</p>
+                    </div>
+                  </motion.div>
+
+                  <motion.div
+                    animate={{ y: [0, 8, 0] }}
+                    transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+                    className="absolute -top-4 right-4 sm:-right-4 hidden sm:flex items-center gap-2 rounded-full border border-slate-200/70 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-lg">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                    </span>
+                    Audio &amp; Video
+                  </motion.div>
+                </motion.div>
               </div>
             </section>
 
-            {/* Section 3: Supported Languages in Ethiopia */}
-            <section className="bg-[#8E989E]/10 py-14 border-t border-[#8E989E]/20">
-              <div className="mx-auto max-w-[1380px] px-5 lg:px-8">
-                <div className="text-center mb-8">
-                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#8E989E]">
-                    Ethiopian Language Coverage
-                  </p>
-                  <h2 className="mt-1.5 text-2xl sm:text-3xl font-black text-[#2E7370]">
-                    Supported Languages in Ethiopia
-                  </h2>
-                </div>
+            {/* Services */}
+            <section className="bg-white py-20 sm:py-24">
+              <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
+                <SectionHeading
+                  eyebrow={<><EthiopianFlag className="w-4 h-3" /> Ethiopian Service Sectors</>}
+                  title="Explore Ethiopian Services"
+                />
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {visibleLanguages.map((language) => (
-                    <article key={language.name} className="rounded-2xl border border-[#8E989E]/25 bg-white p-5 shadow-sm flex flex-col justify-between hover:border-[#2E7370]/40 hover:shadow-md transition-all">
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-md bg-[#2E7370] px-2.5 py-1 text-[10px] font-bold text-white">
-                            {language.region}
-                          </span>
-                          <EthiopianFlag className="w-4 h-3" />
+                <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {services.slice(0, 5).map((service, index) => (
+                    <motion.button
+                      key={service.title}
+                      type="button"
+                      {...cardReveal(index)}
+                      onClick={() => handleSelectTab('services')}
+                      className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left transition-[border-color,box-shadow,background-color] hover:border-[#2E7370]/30 hover:shadow-[0_20px_40px_-20px_rgba(46,115,112,0.35)] cursor-pointer"
+                    >
+                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2E7370]/10 text-[#2E7370] transition-all duration-300 group-hover:bg-[#2E7370] group-hover:text-white group-hover:rotate-[-6deg] group-hover:scale-110">
+                        <service.icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="mt-5 text-lg font-bold text-slate-900">{service.title}</h3>
+                      <p className="mt-2 text-sm leading-6 text-[#5F6B72]">{service.text}</p>
+                      <ArrowRight className="absolute right-6 top-7 h-4 w-4 text-slate-300 transition-all group-hover:translate-x-0.5 group-hover:text-[#2E7370]" />
+                    </motion.button>
+                  ))}
+
+                  <motion.button
+                    type="button"
+                    {...cardReveal(5)}
+                    onClick={() => handleSelectTab('services')}
+                    className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#2E7370] p-6 text-left text-white transition-[border-color,box-shadow,background-color] hover:bg-[#245B58] cursor-pointer"
+                  >
+                    <div className="absolute inset-0 orzo-grid opacity-40" aria-hidden="true" />
+                    <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
+                      <Globe className="h-5 w-5" />
+                    </span>
+                    <span className="relative mt-10 flex items-center justify-between gap-3 text-lg font-bold">
+                      View all {services.length} Ethiopian services
+                      <ArrowRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </motion.button>
+                </div>
+              </div>
+            </section>
+
+            {/* Languages */}
+            <section className="relative bg-slate-50 py-20 sm:py-24 border-y border-slate-200/70">
+              <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
+                <SectionHeading eyebrow="Ethiopian Language Coverage" title="Supported Languages in Ethiopia" />
+
+                <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {visibleLanguages.map((language, index) => (
+                    <motion.article
+                      key={language.name}
+                      {...cardReveal(index)}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-[border-color,box-shadow,background-color] hover:shadow-[0_20px_40px_-20px_rgba(15,23,42,0.25)]"
+                    >
+                      <div className="relative flex h-28 items-center justify-center overflow-hidden bg-gradient-to-br from-[#eef7f6] to-[#d6ebe9]">
+                        <span className="text-3xl font-bold text-[#245B58]" lang="und">{language.native}</span>
+                        <EthiopianFlag className="absolute right-4 top-4 w-5 h-3.5" />
+                      </div>
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-lg font-bold text-slate-900">{language.name}</h3>
                         </div>
-                        <h3 className="mt-4 text-lg font-black text-slate-900">{language.name}</h3>
-                        <p className="text-xs font-bold text-[#2E7370]">{language.native}</p>
-                        <p className="mt-2 text-xs text-[#8E989E] leading-5">{language.speakers}</p>
+                        <span className="mt-2 inline-flex w-fit rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-[#5F6B72]">
+                          {language.region}
+                        </span>
+                        <p className="mt-3 flex-1 text-sm leading-6 text-[#5F6B72]">{language.speakers}</p>
+                        <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2E7370]">
+                            <Headphones className="h-3.5 w-3.5" />
+                            Audio &amp; Video
+                          </span>
+                          <button
+                            type="button"
+                            onClick={onLogin}
+                            className="inline-flex items-center gap-1 rounded-full bg-[#2E7370] hover:bg-[#245B58] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                          >
+                            Request
+                            <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
-                      <div className="mt-4 pt-3 border-t border-[#8E989E]/15 flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#2E7370]">Audio &amp; Video</span>
-                        <button
-                          type="button"
-                          onClick={onLogin}
-                          className="rounded-lg bg-[#2E7370] hover:bg-[#245B58] px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
-                        >
-                          Request
-                        </button>
-                      </div>
-                    </article>
+                    </motion.article>
                   ))}
                 </div>
 
-                <div className="mt-7 text-center">
+                <div className="mt-10 text-center">
                   <button
                     type="button"
                     onClick={() => setShowAllLanguages((value) => !value)}
-                    className="text-sm font-bold text-[#2E7370] hover:text-[#245B58] cursor-pointer"
+                    aria-expanded={showAllLanguages}
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 hover:border-[#2E7370] hover:text-[#2E7370] cursor-pointer"
                   >
                     {showAllLanguages ? 'Show fewer languages' : 'View all Ethiopian languages'}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${showAllLanguages ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
               </div>
             </section>
 
-            {/* Section 4 (Final Home Section): How It Works */}
-            <section className="bg-white py-16 border-t border-[#8E989E]/20">
-              <div className="mx-auto max-w-[1380px] px-5 lg:px-8">
-                <div className="text-center max-w-2xl mx-auto">
-                  <span className="inline-block rounded-full border border-[#8E989E]/30 bg-[#8E989E]/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#8E989E]">
-                    How It Works
-                  </span>
-                  <h2 className="mt-3 text-2xl sm:text-3xl font-black text-[#2E7370]">
-                    Three Steps to Connect
-                  </h2>
-                  <p className="mt-2.5 text-xs sm:text-sm text-[#8E989E] leading-6">
-                    Designed for speed, clinical/legal privacy, and reliable audio even on Ethiopian mobile networks.
-                  </p>
-                </div>
-
-                <div className="mt-12 grid gap-8 md:grid-cols-3 items-center max-w-5xl mx-auto">
-                  {steps.map((step, index) => (
-                    <div
-                      key={step.title}
-                      className={`relative mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-full border-8 border-[#8E989E]/15 bg-white p-7 text-center shadow-[0_18px_45px_rgba(46,115,112,0.1)] ${
-                        index === 1 ? 'md:translate-y-4' : ''
-                      }`}
-                    >
-                      <span className="absolute right-4 top-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#2E7370] text-sm font-black text-white shadow-lg ring-4 ring-white">
-                        0{index + 1}
-                      </span>
-                      <h3 className="text-base font-black text-[#2E7370]">{step.title}</h3>
-                      <p className="mt-2 text-xs leading-5 text-[#8E989E]">{step.text}</p>
-                    </div>
-                  ))}
+            {/* How It Works */}
+            <section className="bg-white py-20 sm:py-24">
+              <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
+                <SectionHeading
+                  eyebrow="How It Works"
+                  title="Three Steps to Connect"
+                  description="Designed for speed, clinical/legal privacy, and reliable audio even on Ethiopian mobile networks."
+                />
+                <StepTimeline />
+                <div className="mt-14 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={onLogin}
+                    className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#2E7370] hover:bg-[#245B58] px-7 text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/25 cursor-pointer"
+                  >
+                    Request Interpreter
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </button>
                 </div>
               </div>
             </section>
@@ -429,241 +704,181 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
 
         {/* SERVICES PAGE */}
         {activeTab === 'services' && (
-          <section className="mx-auto max-w-[1380px] px-5 py-10 lg:px-8 space-y-8">
-            <div className="rounded-3xl bg-[#2E7370] p-8 sm:p-10 text-white shadow-xl">
-              <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-white/85">
-                <EthiopianFlag className="w-5 h-3.5" />
-                <span>ORZO Ethiopia Services</span>
-              </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight">
-                Interpretation built for every Ethiopian institution
-              </h1>
-              <p className="mt-2.5 max-w-2xl text-sm text-white/85">
-                From emergency hospital triage in Addis Ababa to regional courts, kebele desks, banks, and rural telemedicine posts across Ethiopia.
-              </p>
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {services.map((service) => (
-                <article key={service.title} className="group flex flex-col rounded-2xl border border-[#8E989E]/25 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-[#2E7370]/50 hover:shadow-xl">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2E7370] text-white group-hover:bg-[#245B58] transition-colors">
-                    <service.icon className="h-5 w-5" />
-                  </div>
-                  <h2 className="mt-4 text-lg font-black text-slate-900">{service.title}</h2>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{service.text}</p>
-                  <p className="mt-3 text-xs leading-5 text-[#8E989E] flex-1">{service.details}</p>
-                  <button
-                    type="button"
-                    onClick={onLogin}
-                    className="mt-5 w-full h-10 rounded-xl bg-[#2E7370] hover:bg-[#245B58] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          <>
+            <PageHero
+              eyebrow="ORZO Ethiopia Services"
+              title="Interpretation built for every Ethiopian institution"
+              description="From emergency hospital triage in Addis Ababa to regional courts, kebele desks, banks, and rural telemedicine posts across Ethiopia."
+            />
+            <section className="relative mx-auto -mt-10 max-w-[1280px] px-5 pb-20 lg:px-8">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {services.map((service, index) => (
+                  <motion.article
+                    key={service.title}
+                    {...cardReveal(index)}
+                    className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-[border-color,box-shadow,background-color] hover:border-[#2E7370]/30 hover:shadow-[0_20px_40px_-20px_rgba(46,115,112,0.35)]"
                   >
-                    Request for {service.title.split(' ')[0]} <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </article>
-              ))}
-            </div>
-          </section>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2E7370]/10 text-[#2E7370] transition-all duration-300 group-hover:bg-[#2E7370] group-hover:text-white group-hover:rotate-[-6deg] group-hover:scale-110">
+                      <service.icon className="h-5 w-5" />
+                    </span>
+                    <h2 className="mt-5 text-lg font-bold text-slate-900">{service.title}</h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{service.text}</p>
+                    <p className="mt-3 flex-1 border-t border-slate-100 pt-3 text-xs leading-5 text-[#5F6B72]">{service.details}</p>
+                    <button
+                      type="button"
+                      onClick={onLogin}
+                      className="mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-[#2E7370]/25 text-xs font-semibold text-[#2E7370] transition-colors hover:bg-[#2E7370] hover:text-white cursor-pointer"
+                    >
+                      Request for {service.title.split(' ')[0]} <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.article>
+                ))}
+              </div>
+            </section>
+          </>
         )}
 
         {/* ETHIOPIAN LANGUAGES PAGE */}
         {activeTab === 'languages' && (
-          <section className="mx-auto max-w-[1380px] px-5 py-10 lg:px-8 space-y-8">
-            <div className="rounded-3xl bg-[#2E7370] p-8 sm:p-10 text-white shadow-xl">
-              <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-white/85">
-                <EthiopianFlag className="w-5 h-3.5" />
-                <span>Ethiopian Language Coverage</span>
+          <>
+            <PageHero
+              eyebrow="Ethiopian Language Coverage"
+              title="Languages & Dialects Across Ethiopia"
+              description="Every request routes strictly to certified interpreters fluent in the exact Ethiopian language pair and institutional domain."
+            />
+            <section className="relative mx-auto -mt-10 max-w-[1280px] px-5 pb-20 lg:px-8 space-y-8">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {ethiopianLanguages.map((language, index) => (
+                  <motion.div
+                    key={language.name}
+                    {...cardReveal(index)}
+                    className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-[border-color,box-shadow,background-color] hover:shadow-[0_20px_40px_-20px_rgba(15,23,42,0.25)]"
+                  >
+                    <div className="flex h-24 items-center justify-between bg-gradient-to-br from-[#eef7f6] to-[#d6ebe9] px-5">
+                      <span className="text-2xl font-bold text-[#245B58]" lang="und">{language.native}</span>
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E7370] shadow-sm">
+                        <Globe className="w-4 h-4" />
+                      </span>
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <h2 className="text-lg font-bold text-slate-900">{language.name}</h2>
+                      <span className="mt-2 inline-flex w-fit rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-[#5F6B72]">
+                        {language.region}
+                      </span>
+                      <p className="mt-3 text-sm leading-6 text-[#5F6B72]">{language.speakers}</p>
+                    </div>
+                  </motion.div>
+                ))}
               </div>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight">
-                Languages &amp; Dialects Across Ethiopia
-              </h1>
-              <p className="mt-2.5 max-w-2xl text-sm text-white/85">
-                Every request routes strictly to certified interpreters fluent in the exact Ethiopian language pair and institutional domain.
-              </p>
-            </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {ethiopianLanguages.map((language) => (
-                <div key={language.name} className="rounded-2xl border border-[#8E989E]/25 bg-white p-6 shadow-sm hover:border-[#2E7370]/50 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#2E7370] text-white">
-                      <Globe className="w-5 h-5" />
-                    </span>
-                    <span className="rounded-full bg-[#8E989E]/15 px-2.5 py-1 text-[11px] font-bold text-[#8E989E]">{language.region}</span>
-                  </div>
-                  <h2 className="mt-4 text-xl font-black text-slate-900">{language.name}</h2>
-                  <p className="text-sm font-bold text-[#2E7370]">{language.native}</p>
-                  <p className="mt-2 text-xs leading-5 text-[#8E989E]">{language.speakers}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="rounded-2xl border border-[#8E989E]/30 bg-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-lg font-black text-[#2E7370]">Need an uncommon Ethiopian dialect?</h3>
-                <p className="mt-1 text-sm text-[#8E989E]">
-                  Choose <strong>Uncertain / Other Dialect</strong> in the request form and our Addis Ababa coordinators will assist immediately.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onLogin}
-                className="shrink-0 h-11 px-6 rounded-xl bg-[#2E7370] hover:bg-[#245B58] text-white text-sm font-bold cursor-pointer"
+              <motion.div
+                {...fadeUp}
+                className="relative overflow-hidden rounded-3xl bg-[#13302f] p-8 sm:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
               >
-                Open Request Form
-              </button>
-            </div>
-          </section>
+                <div className="absolute inset-0 orzo-grid opacity-60" aria-hidden="true" />
+                <div className="relative">
+                  <h3 className="text-xl sm:text-2xl font-bold">Need an uncommon Ethiopian dialect?</h3>
+                  <p className="mt-2 max-w-2xl text-sm sm:text-base leading-7 text-white/75">
+                    Choose <strong className="text-white">Uncertain / Other Dialect</strong> in the request form and our Addis Ababa coordinators will assist immediately.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="relative shrink-0 inline-flex h-12 items-center gap-2 px-6 rounded-full bg-white hover:bg-[#eef7f6] text-[#1f4a48] text-sm font-semibold cursor-pointer"
+                >
+                  Open Request Form
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </motion.div>
+            </section>
+          </>
         )}
 
         {/* HOW IT WORKS PAGE */}
         {activeTab === 'how' && (
           <div>
-            {/* Primary Teal Hero Banner */}
-            <section className="relative bg-[#1e4b49] text-white overflow-hidden">
-              <img
-                src="/ethiopia-hero.jpg"
-                alt="How ORZO Ethiopia Works"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
-                }}
-                className="absolute inset-0 h-full w-full object-cover object-center opacity-30"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1a4341]/85 via-[#2E7370]/75 to-[#1a4341]/90" />
-              <div className="relative z-10 mx-auto max-w-[1380px] px-5 pt-14 pb-22 text-center lg:px-8">
-                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.22em] text-white/85">
-                  <EthiopianFlag className="w-4 h-3" />
-                  <span>ORZO Ethiopia Dispatch</span>
-                </div>
-                <h1 className="mt-2 text-3xl sm:text-4xl font-black tracking-tight text-white">
-                  How It Works
-                </h1>
-                <p className="mt-2.5 max-w-xl mx-auto text-sm text-white/85">
-                  Fast, human-led interpretation designed for Ethiopian hospitals, courts, and public desks.
-                </p>
-              </div>
-            </section>
+            <PageHero
+              eyebrow="ORZO Ethiopia Dispatch"
+              title="How It Works"
+              description="Fast, human-led interpretation designed for Ethiopian hospitals, courts, and public desks."
+            />
 
-            {/* Floating Primary Dispatch CTA Bar */}
-            <div className="relative z-20 mx-auto max-w-5xl px-5 -mt-11">
-              <div className="rounded-2xl bg-[#2E7370] text-white px-6 py-5 sm:px-8 shadow-2xl border border-white/15 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 shrink-0">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/40 bg-white/10">
+            {/* Dispatch CTA bar */}
+            <div className="relative z-20 mx-auto max-w-5xl px-5 -mt-10">
+              <div className="rounded-2xl border border-slate-200 bg-white px-6 py-5 sm:px-8 shadow-xl shadow-slate-900/5 flex flex-col md:flex-row items-center justify-between gap-5">
+                <div className="flex items-center gap-4 shrink-0">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2E7370] text-white">
                     <PhoneCall className="w-5 h-5" />
                   </span>
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-white/85">24/7 Ethiopian Dispatch</p>
-                    <p className="text-lg font-black tracking-tight">+251 11 000 0000</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F6B72]">24/7 Ethiopian Dispatch</p>
+                    <p className="text-lg font-bold tracking-tight text-slate-900">+251 11 000 0000</p>
                   </div>
                 </div>
-                <p className="text-xs text-white/90 text-center md:text-left max-w-md leading-5">
+                <p className="text-sm text-[#5F6B72] text-center md:text-left max-w-md leading-6">
                   Connect Ethiopian hospitals, courts, and public desks with certified local interpreters in seconds.
                 </p>
                 <button
                   type="button"
                   onClick={onLogin}
-                  className="shrink-0 rounded-full bg-white hover:bg-slate-100 px-5 py-2.5 text-[11px] font-black uppercase tracking-wider text-[#2E7370] shadow-md cursor-pointer transition"
+                  className="shrink-0 inline-flex h-11 items-center rounded-full bg-[#2E7370] hover:bg-[#245B58] px-6 text-sm font-semibold text-white cursor-pointer transition"
                 >
                   Request Interpreter
                 </button>
               </div>
             </div>
 
-            {/* White "Process We Follow" Section with 3 Circular Step Cards */}
-            <section className="bg-white py-16">
-              <div className="mx-auto max-w-[1380px] px-5 lg:px-8">
-                <div className="text-center max-w-2xl mx-auto">
-                  <span className="inline-block rounded-full border border-[#8E989E]/30 bg-[#8E989E]/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#8E989E]">
-                    Our Process
-                  </span>
-                  <h2 className="mt-3 text-3xl sm:text-4xl font-black text-[#2E7370]">
-                    Process We Follow
-                  </h2>
-                  <p className="mt-3 text-xs sm:text-sm text-[#8E989E] leading-6">
-                    Designed for speed, clinical/legal privacy, and reliable audio even on Ethiopian mobile networks.
-                  </p>
-                </div>
-
-                <div className="relative mt-14 grid gap-8 md:grid-cols-3 items-center max-w-5xl mx-auto">
-                  {steps.map((step, index) => (
-                    <div
-                      key={step.title}
-                      className={`relative mx-auto flex h-64 w-64 flex-col items-center justify-center rounded-full border-8 border-[#8E989E]/15 bg-white p-7 text-center shadow-[0_18px_45px_rgba(46,115,112,0.1)] ${
-                        index === 1 ? 'md:translate-y-6' : ''
-                      }`}
-                    >
-                      <span className="absolute right-4 top-2 flex h-12 w-12 items-center justify-center rounded-full bg-[#2E7370] text-sm font-black text-white shadow-lg ring-4 ring-white">
-                        0{index + 1}
-                      </span>
-                      <h3 className="text-base font-black text-[#2E7370]">{step.title}</h3>
-                      <p className="mt-2 text-xs leading-5 text-[#8E989E]">{step.text}</p>
-                    </div>
-                  ))}
-                </div>
+            <section className="bg-white py-20">
+              <div className="mx-auto max-w-[1280px] px-5 lg:px-8">
+                <SectionHeading
+                  eyebrow="Our Process"
+                  title="Process We Follow"
+                  description="Designed for speed, clinical/legal privacy, and reliable audio even on Ethiopian mobile networks."
+                />
+                <StepTimeline />
               </div>
             </section>
 
             {/* Frequently Asked Questions */}
-            <section className="mx-auto max-w-4xl px-5 py-14 lg:px-8">
-              <div className="text-center mb-8">
-                <span className="inline-block rounded-full border border-[#8E989E]/30 bg-[#8E989E]/10 px-4 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-[#8E989E]">
-                  FAQ
-                </span>
-                <h2 className="mt-3 text-2xl sm:text-3xl font-black text-[#2E7370]">
-                  Frequently Asked Questions
-                </h2>
-                <p className="mt-2 text-xs sm:text-sm text-[#8E989E]">
-                  Everything Ethiopian hospitals, courts, and interpreters need to know about ORZO.
-                </p>
-              </div>
-              <div className="space-y-3.5">
-                {questions.map((item, index) => {
-                  const isOpen = openQuestion === index;
-                  return (
-                    <div
-                      key={item.q}
-                      className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
-                        isOpen
-                          ? 'border-[#2E7370]/40 bg-white shadow-lg shadow-[#2E7370]/10'
-                          : 'border-[#8E989E]/25 bg-white hover:border-[#2E7370]/30 shadow-xs'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenQuestion(isOpen ? null : index)}
-                        className="flex w-full items-center justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5 text-left cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3.5">
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black transition-colors ${
-                              isOpen
-                                ? 'bg-[#2E7370] text-white'
-                                : 'bg-[#8E989E]/15 text-[#2E7370]'
-                            }`}
-                          >
-                            0{index + 1}
-                          </span>
-                          <span className="text-sm sm:text-base font-extrabold text-[#2E7370]">
+            <section className="bg-slate-50 border-t border-slate-200/70 py-20">
+              <div className="mx-auto max-w-3xl px-5 lg:px-8">
+                <SectionHeading
+                  eyebrow="FAQ"
+                  title="Frequently Asked Questions"
+                  description="Everything Ethiopian hospitals, courts, and interpreters need to know about ORZO."
+                />
+                <div className="mt-12 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm">
+                  {questions.map((item, index) => {
+                    const isOpen = openQuestion === index;
+                    return (
+                      <div key={item.q}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenQuestion(isOpen ? null : index)}
+                          aria-expanded={isOpen}
+                          className="flex w-full items-center justify-between gap-4 px-5 py-5 sm:px-6 text-left cursor-pointer"
+                        >
+                          <span className={`text-base font-semibold ${isOpen ? 'text-[#2E7370]' : 'text-slate-900'}`}>
                             {item.q}
                           </span>
-                        </div>
-                        <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                            isOpen ? 'bg-[#2E7370]/10 text-[#2E7370]' : 'text-[#8E989E]'
-                          }`}
-                        >
-                          <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-                        </span>
-                      </button>
-                      {isOpen && (
-                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 pl-[4.25rem] sm:pl-[4.75rem]">
-                          <p className="text-xs sm:text-sm leading-6 text-slate-600 border-t border-[#8E989E]/15 pt-3">
-                            {item.a}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                              isOpen ? 'border-[#2E7370] bg-[#2E7370] text-white' : 'border-slate-200 text-[#5F6B72]'
+                            }`}
+                          >
+                            <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                          </span>
+                        </button>
+                        {isOpen && (
+                          <div className="px-5 pb-6 sm:px-6 -mt-1">
+                            <p className="text-sm sm:text-[15px] leading-7 text-slate-600">{item.a}</p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </section>
           </div>
@@ -672,214 +887,214 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
         {/* CONTACT PAGE */}
         {activeTab === 'contact' && (
           <div>
-            {/* Hero Banner */}
-            <section className="relative bg-[#1e4b49] text-white overflow-hidden">
-              <img
-                src="/ethiopia-hero.jpg"
-                alt="Addis Ababa Ethiopia"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/welcome-illustration.png';
-                }}
-                className="absolute inset-0 h-full w-full object-cover object-center opacity-30"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1a4341]/85 via-[#2E7370]/75 to-[#1a4341]/90" />
-              <div className="relative z-10 mx-auto max-w-3xl px-5 py-14 sm:py-18 text-center">
-                <h1 className="text-3xl sm:text-4xl font-black tracking-wide text-white uppercase">
-                  Contact Us
-                </h1>
-                <div className="mt-3 flex items-center justify-center gap-1.5">
-                  {[0, 1, 2, 3, 4, 5].map((dot) => (
-                    <span key={dot} className="h-1 w-1 rounded-full bg-white/75" />
+            <PageHero
+              eyebrow="ORZO Ethiopia"
+              title="Contact Us"
+              description="Need an Ethiopian interpreter or institution onboarding? You are more than welcome to leave your contact info and we will be in touch shortly."
+            />
+
+            <section className="relative mx-auto -mt-10 max-w-[1280px] px-5 pb-20 lg:px-8">
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)]">
+                {/* Contact details */}
+                <div className="space-y-4">
+                  {[
+                    { icon: MapPin, title: 'Visit Us', text: 'Addis Ababa coordination hub serving hospitals, courts, and public desks across Ethiopia.', value: 'Bole Sub-City, Addis Ababa, Ethiopia' },
+                    { icon: PhoneCall, title: 'Call Us', text: '24/7 live emergency dispatch and institutional support (East Africa Time · UTC+3).', value: '+251 11 000 0000' },
+                    { icon: Mail, title: 'Contact Us', text: 'Reach our Ethiopian operations team for onboarding, dialect coverage, or interpreter inquiries.', value: 'support@orzo.et' },
+                  ].map((item, index) => (
+                    <motion.div
+                      key={item.title}
+                      {...cardReveal(index)}
+                      className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2E7370]/10 text-[#2E7370]">
+                        <item.icon className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h2 className="text-base font-bold text-slate-900">{item.title}</h2>
+                        <p className="mt-1 text-sm leading-6 text-[#5F6B72]">{item.text}</p>
+                        <p className="mt-2 text-sm font-semibold text-[#2E7370]">{item.value}</p>
+                      </div>
+                    </motion.div>
                   ))}
-                </div>
-                <p className="mt-4 text-sm sm:text-base text-white/90 leading-relaxed max-w-xl mx-auto">
-                  Need an Ethiopian interpreter or institution onboarding? You are more than welcome to leave your contact info and we will be in touch shortly.
-                </p>
-              </div>
-            </section>
-
-            {/* 3-Column Centered Info Strip */}
-            <section className="bg-white border-b border-[#8E989E]/20">
-              <div className="mx-auto max-w-[1200px] px-5 py-14 lg:px-8">
-                <div className="grid gap-10 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#8E989E]/25 text-center">
-                  <div className="pt-4 md:pt-0 md:px-6 flex flex-col items-center">
-                    <Building2 className="w-9 h-9 text-[#2E7370]" />
-                    <h2 className="mt-4 text-sm font-black uppercase tracking-wider text-slate-900">Visit Us</h2>
-                    <p className="mt-2 text-xs text-[#8E989E] leading-5 max-w-xs">
-                      Addis Ababa coordination hub serving hospitals, courts, and public desks across Ethiopia.
-                    </p>
-                    <p className="mt-3 text-xs font-extrabold text-[#2E7370]">
-                      Bole Sub-City, Addis Ababa, Ethiopia
-                    </p>
-                  </div>
-
-                  <div className="pt-8 md:pt-0 md:px-6 flex flex-col items-center">
-                    <PhoneCall className="w-9 h-9 text-[#2E7370]" />
-                    <h2 className="mt-4 text-sm font-black uppercase tracking-wider text-slate-900">Call Us</h2>
-                    <p className="mt-2 text-xs text-[#8E989E] leading-5 max-w-xs">
-                      24/7 live emergency dispatch and institutional support (East Africa Time · UTC+3).
-                    </p>
-                    <p className="mt-3 text-xs font-extrabold text-[#2E7370]">
-                      +251 11 000 0000
-                    </p>
-                  </div>
-
-                  <div className="pt-8 md:pt-0 md:px-6 flex flex-col items-center">
-                    <Mail className="w-9 h-9 text-[#2E7370]" />
-                    <h2 className="mt-4 text-sm font-black uppercase tracking-wider text-slate-900">Contact Us</h2>
-                    <p className="mt-2 text-xs text-[#8E989E] leading-5 max-w-xs">
-                      Reach our Ethiopian operations team for onboarding, dialect coverage, or interpreter inquiries.
-                    </p>
-                    <p className="mt-3 text-xs font-extrabold text-[#2E7370]">
-                      support@orzo.et
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Inquiry Form Below */}
-            <section className="mx-auto max-w-4xl px-5 py-12 lg:px-8">
-              <div className="rounded-2xl border border-[#8E989E]/25 bg-white p-6 sm:p-8 shadow-sm">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-black text-[#2E7370]">Send an Inquiry</h2>
-                    <p className="mt-1 text-xs text-[#8E989E]">
-                      Tell us about your Ethiopian hospital, court, organization, or interpreter application.
-                    </p>
-                  </div>
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8E989E]">
-                    <Clock className="w-4 h-4 text-[#2E7370]" />
+                  <div className="flex items-center gap-2 rounded-2xl bg-[#2E7370]/5 px-5 py-4 text-sm font-medium text-[#245B58]">
+                    <Clock className="w-4 h-4 shrink-0" />
                     <span>Mon–Sat 8:00 AM – 6:00 PM EAT</span>
                   </div>
                 </div>
 
-                {contactSent ? (
-                  <div className="mt-6 rounded-2xl border border-[#2E7370]/30 bg-[#2E7370]/5 p-6 text-center space-y-3">
-                    <CheckCircle2 className="w-10 h-10 text-[#2E7370] mx-auto" />
-                    <h3 className="text-lg font-black text-slate-900">Message received</h3>
-                    <p className="text-xs text-[#8E989E]">
-                      Thank you for contacting ORZO Ethiopia. Our Addis Ababa coordination team will respond shortly.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setContactSent(false)}
-                      className="h-10 px-5 rounded-xl bg-[#2E7370] text-white text-xs font-bold cursor-pointer"
-                    >
-                      Send another message
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleContactSubmit} className="mt-5 space-y-4">
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-                        <input
-                          type="text"
-                          required
-                          value={contactName}
-                          onChange={(e) => setContactName(e.target.value)}
-                          placeholder="e.g. Dr. Abebe Bikila"
-                          className="w-full h-11 px-3.5 text-sm rounded-xl border border-[#8E989E]/35 focus:outline-none focus:ring-2 focus:ring-[#2E7370]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Institution / Organization</label>
-                        <div className="relative">
-                          <Building2 className="w-4 h-4 text-[#8E989E] absolute left-3 top-3.5" />
+                {/* Inquiry form */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xl shadow-slate-900/5">
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900">Send an Inquiry</h2>
+                  <p className="mt-2 text-sm text-[#5F6B72]">
+                    Tell us about your Ethiopian hospital, court, organization, or interpreter application.
+                  </p>
+
+                  {contactSent ? (
+                    <div role="status" className="mt-8 rounded-2xl border border-[#2E7370]/20 bg-[#2E7370]/5 p-8 text-center space-y-3">
+                      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#2E7370] text-white">
+                        <CheckCircle2 className="w-7 h-7" />
+                      </span>
+                      <h3 className="text-lg font-bold text-slate-900">Message received</h3>
+                      <p className="text-sm text-[#5F6B72]">
+                        Thank you for contacting ORZO Ethiopia. Our Addis Ababa coordination team will respond shortly.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setContactSent(false)}
+                        className="h-11 px-6 rounded-full bg-[#2E7370] hover:bg-[#245B58] text-white text-sm font-semibold cursor-pointer"
+                      >
+                        Send another message
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleContactSubmit} className="mt-7 space-y-5">
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="contact-name" className="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label>
                           <input
+                            id="contact-name"
                             type="text"
                             required
-                            value={contactOrg}
-                            onChange={(e) => setContactOrg(e.target.value)}
-                            placeholder="e.g. Tikur Anbessa Hospital"
-                            className="w-full h-11 pl-9 pr-3.5 text-sm rounded-xl border border-[#8E989E]/35 focus:outline-none focus:ring-2 focus:ring-[#2E7370]"
+                            value={contactName}
+                            onChange={(e) => setContactName(e.target.value)}
+                            placeholder="e.g. Dr. Abebe Bikila"
+                            className={fieldClass}
                           />
                         </div>
+                        <div>
+                          <label htmlFor="contact-org" className="block text-sm font-semibold text-slate-700 mb-1.5">Institution / Organization</label>
+                          <div className="relative">
+                            <Building2 className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              id="contact-org"
+                              type="text"
+                              required
+                              value={contactOrg}
+                              onChange={(e) => setContactOrg(e.target.value)}
+                              placeholder="e.g. Tikur Anbessa Hospital"
+                              className={`${fieldClass} pl-10`}
+                            />
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="contact-email" className="block text-sm font-semibold text-slate-700 mb-1.5">Email or Phone</label>
+                          <input
+                            id="contact-email"
+                            type="text"
+                            required
+                            value={contactEmail}
+                            onChange={(e) => setContactEmail(e.target.value)}
+                            placeholder="name@hospital.et or +251..."
+                            className={fieldClass}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="contact-topic" className="block text-sm font-semibold text-slate-700 mb-1.5">Topic</label>
+                          <div className="relative">
+                            <select
+                              id="contact-topic"
+                              value={contactTopic}
+                              onChange={(e) => setContactTopic(e.target.value)}
+                              className={`${fieldClass} appearance-none pr-10 cursor-pointer`}
+                            >
+                              <option>Hospital / Health Center Onboarding</option>
+                              <option>Court / Legal Institution Access</option>
+                              <option>Interpreter Application (Ethiopia)</option>
+                              <option>Technical Support</option>
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
+                        </div>
+                      </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Email or Phone</label>
-                        <input
-                          type="text"
+                        <label htmlFor="contact-message" className="block text-sm font-semibold text-slate-700 mb-1.5">Message</label>
+                        <textarea
+                          id="contact-message"
+                          rows={5}
                           required
-                          value={contactEmail}
-                          onChange={(e) => setContactEmail(e.target.value)}
-                          placeholder="name@hospital.et or +251..."
-                          className="w-full h-11 px-3.5 text-sm rounded-xl border border-[#8E989E]/35 focus:outline-none focus:ring-2 focus:ring-[#2E7370]"
+                          value={contactMessage}
+                          onChange={(e) => setContactMessage(e.target.value)}
+                          placeholder="How can our team in Ethiopia help?"
+                          className="w-full p-4 text-sm rounded-xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:border-[#2E7370] focus:ring-4 focus:ring-[#2E7370]/15"
                         />
                       </div>
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Topic</label>
-                        <select
-                          value={contactTopic}
-                          onChange={(e) => setContactTopic(e.target.value)}
-                          className="w-full h-11 px-3 text-sm rounded-xl border border-[#8E989E]/35 bg-white focus:outline-none focus:ring-2 focus:ring-[#2E7370]"
+                      <div className="flex justify-end">
+                        <button
+                          type="submit"
+                          className="w-full sm:w-auto h-12 px-7 rounded-full bg-[#2E7370] hover:bg-[#245B58] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-[#2E7370]/25 cursor-pointer"
                         >
-                          <option>Hospital / Health Center Onboarding</option>
-                          <option>Court / Legal Institution Access</option>
-                          <option>Interpreter Application (Ethiopia)</option>
-                          <option>Technical Support</option>
-                        </select>
+                          <Send className="w-4 h-4" />
+                          Send Message
+                        </button>
                       </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Message</label>
-                      <textarea
-                        rows={4}
-                        required
-                        value={contactMessage}
-                        onChange={(e) => setContactMessage(e.target.value)}
-                        placeholder="How can our team in Ethiopia help?"
-                        className="w-full p-3.5 text-sm rounded-xl border border-[#8E989E]/35 focus:outline-none focus:ring-2 focus:ring-[#2E7370]"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="w-full h-12 rounded-xl bg-[#2E7370] hover:bg-[#245B58] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg cursor-pointer"
-                    >
-                      <Send className="w-4 h-4" />
-                      Send Message
-                    </button>
-                  </form>
-                )}
+                    </form>
+                  )}
+                </div>
               </div>
             </section>
           </div>
         )}
+        </motion.div>
+        </AnimatePresence>
       </main>
 
-      <footer className="bg-[#2E7370] text-white border-t border-white/15">
-        <div className="mx-auto flex max-w-[1380px] flex-col gap-5 px-5 py-8 text-sm md:flex-row md:items-center md:justify-between lg:px-8">
-          <div className="flex items-center gap-3">
-            <img
-              src="/orzo-logo.jpg"
-              alt="ORZO"
-              className="h-10 w-10 rounded-full object-cover ring-2 ring-white/30"
-            />
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="font-black text-white">ORZO Ethiopia</p>
-                <EthiopianFlag className="w-4 h-3" />
+      <footer className="relative overflow-hidden bg-[#0f2524] text-white">
+        <div className="absolute inset-0 orzo-grid opacity-40" aria-hidden="true" />
+        <div className="relative mx-auto max-w-[1280px] px-5 lg:px-8">
+          <div className="flex flex-col gap-10 py-14 md:flex-row md:items-start md:justify-between">
+            <div className="max-w-sm">
+              <div className="flex items-center gap-3">
+                <img src="/orzo-logo.jpg" alt="ORZO" className="h-11 w-11 rounded-full object-cover ring-1 ring-white/20" />
+                <div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-lg font-bold">ORZO Ethiopia</p>
+                    <EthiopianFlag className="w-4 h-3" />
+                  </div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/50">Translation &amp; Interpretation</p>
+                </div>
               </div>
-              <p className="text-xs text-white/75">© 2026 Addis Ababa, Ethiopia. All rights reserved.</p>
+              <p className="mt-5 text-sm leading-6 text-white/60">
+                Real-time Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, and Wolaytta interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-10 sm:gap-16">
+              <nav aria-label="Footer">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">ORZO Ethiopia</p>
+                <ul className="mt-4 space-y-3 text-sm">
+                  {navItems.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTab(item.id)}
+                        className="cursor-pointer text-white/70 hover:text-white"
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/40">Contact</p>
+                <ul className="mt-4 space-y-3 text-sm text-white/70">
+                  <li>+251 11 000 0000</li>
+                  <li>support@orzo.et</li>
+                  <li>Bole Sub-City, Addis Ababa, Ethiopia</li>
+                  <li>
+                    <button type="button" onClick={onLogin} className="cursor-pointer font-semibold text-[#a6eee4] hover:text-white">
+                      Log in →
+                    </button>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
-          <div className="flex flex-wrap gap-5">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleSelectTab(item.id)}
-                className="cursor-pointer text-white/85 hover:text-white"
-              >
-                {item.label}
-              </button>
-            ))}
-            <button type="button" onClick={onLogin} className="cursor-pointer font-bold text-white underline underline-offset-4 hover:text-white/80">
-              Log in
-            </button>
+          <div className="border-t border-white/10 py-6 text-xs text-white/50">
+            © 2026 Addis Ababa, Ethiopia. All rights reserved.
           </div>
         </div>
       </footer>

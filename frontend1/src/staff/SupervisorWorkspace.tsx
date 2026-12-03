@@ -231,166 +231,176 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Coordinator Banner */}
-      <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10">
+      <div className="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-400 animate-pulse" />
-              <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
                 Live Dispatch Console
               </span>
             </div>
-            <h1 className="text-2xl font-black mt-1">Supervisor & Dispatch Hub</h1>
-            <p className="text-xs text-slate-300 mt-1 max-w-2xl">
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight mt-1.5">Supervisor & Dispatch Hub</h1>
+            <p className="text-sm text-slate-500 mt-1 max-w-2xl">
               Monitor live rings and sessions. Calls go directly to available interpreters — no manual assignment step.
             </p>
           </div>
         </div>
 
         {/* 4 Metric Counters */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mt-6 pt-5 border-t border-slate-800">
+        <div role="tablist" aria-label="Dispatch queues" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6 pt-5 border-t border-slate-100">
           <button
             onClick={() => setActiveTab('unknown_language')}
-            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={activeTab === 'unknown_language'}
+            className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'unknown_language'
-                ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-1 ring-amber-400'
-                : 'bg-slate-800/60 border-slate-700/80 hover:bg-slate-800'
+                ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <div className="flex items-center justify-between text-xs text-amber-400 font-bold mb-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
               <span>Unknown Dialects</span>
-              <HelpCircle className="w-4 h-4" />
+              <HelpCircle className="w-4 h-4 shrink-0 text-amber-500" />
             </div>
-            <div className="text-2xl font-black text-white">{unknownLanguageList.length}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Triage required</div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums">{unknownLanguageList.length}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Triage required</div>
           </button>
 
           <button
             onClick={() => setActiveTab('delayed_unmatched')}
-            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={activeTab === 'delayed_unmatched'}
+            className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'delayed_unmatched'
-                ? 'bg-red-500/20 border-red-400 text-red-200 ring-1 ring-red-400'
-                : 'bg-slate-800/60 border-slate-700/80 hover:bg-slate-800'
+                ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <div className="flex items-center justify-between text-xs text-red-400 font-bold mb-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
               <span>Unmatched Requests</span>
-              <AlertTriangle className="w-4 h-4" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-red-500" />
             </div>
-            <div className="text-2xl font-black text-white">{delayedOrUnmatchedList.length}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Waiting / re-ring</div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums">{delayedOrUnmatchedList.length}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Waiting / re-ring</div>
           </button>
 
           <button
             onClick={() => setActiveTab('active_sessions')}
-            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={activeTab === 'active_sessions'}
+            className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'active_sessions'
-                ? 'bg-blue-500/20 border-blue-400 text-blue-200 ring-1 ring-blue-400'
-                : 'bg-slate-800/60 border-slate-700/80 hover:bg-slate-800'
+                ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <div className="flex items-center justify-between text-xs text-blue-400 font-bold mb-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
               <span>Active Calls</span>
-              <Activity className="w-4 h-4" />
+              <Activity className="w-4 h-4 shrink-0 text-blue-600" />
             </div>
-            <div className="text-2xl font-black text-white">{activeSessionsList.length}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Live sessions</div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums">{activeSessionsList.length}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Live sessions</div>
           </button>
 
           <button
             onClick={() => setActiveTab('flagged_issues')}
-            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={activeTab === 'flagged_issues'}
+            className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'flagged_issues'
-                ? 'bg-purple-500/20 border-purple-400 text-purple-200 ring-1 ring-purple-400'
-                : 'bg-slate-800/60 border-slate-700/80 hover:bg-slate-800'
+                ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <div className="flex items-center justify-between text-xs text-purple-400 font-bold mb-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
               <span>Flagged Reviews</span>
-              <FileText className="w-4 h-4" />
+              <FileText className="w-4 h-4 shrink-0 text-slate-500" />
             </div>
-            <div className="text-2xl font-black text-white">{flaggedIssuesList.length}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Post-call review</div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums">{flaggedIssuesList.length}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Post-call review</div>
           </button>
 
           <button
             onClick={() => setActiveTab('ratings')}
-            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={activeTab === 'ratings'}
+            className={`col-span-2 sm:col-span-1 p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'ratings'
-                ? 'bg-amber-500/20 border-amber-400 text-amber-200 ring-1 ring-amber-400'
-                : 'bg-slate-800/60 border-slate-700/80 hover:bg-slate-800'
+                ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
             }`}
           >
-            <div className="flex items-center justify-between text-xs text-amber-400 font-bold mb-1">
+            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
               <span>Ratings</span>
-              <Star className="w-4 h-4" />
+              <Star className="w-4 h-4 shrink-0 text-amber-500" />
             </div>
-            <div className="text-2xl font-black text-white">{interpreters.length}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Score and comments</div>
+            <div className="text-2xl font-bold text-slate-900 tabular-nums">{interpreters.length}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Score and comments</div>
           </button>
         </div>
       </div>
 
-      <form onSubmit={handleCreateOrganization} className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-        <h2 className="text-sm font-bold text-gray-900">Open an organization</h2>
-        <p className="text-xs text-gray-500">Create the organization admin and the triage desk for a hospital, court, or partner site.</p>
+      <form onSubmit={handleCreateOrganization} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
+        <h2 className="text-base font-bold text-slate-900">Open an organization</h2>
+        <p className="text-sm text-slate-500">Create the organization admin and the triage desk for a hospital, court, or partner site.</p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Organization name" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <select value={orgWorkplace} onChange={(e) => setOrgWorkplace(e.target.value)} className="border border-gray-200 rounded-lg px-3 py-2 text-sm">
+          <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Organization name" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <select value={orgWorkplace} onChange={(e) => setOrgWorkplace(e.target.value)} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15">
             <option value="healthcare">Healthcare</option>
             <option value="legal_court">Court</option>
             <option value="immigration">Immigration</option>
             <option value="ngo_humanitarian">NGO</option>
             <option value="public_services">Public services</option>
           </select>
-          <input required value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Admin full name" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="Admin email" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required minLength={6} type="password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} placeholder="Admin password" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input value={deskName} onChange={(e) => setDeskName(e.target.value)} placeholder="Desk name (optional)" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required type="email" value={deskEmail} onChange={(e) => setDeskEmail(e.target.value)} placeholder="Triage desk email" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required minLength={6} type="password" value={deskPassword} onChange={(e) => setDeskPassword(e.target.value)} placeholder="Triage desk password" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <button disabled={orgBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-bold rounded-lg px-4 py-2 cursor-pointer">
+          <input required value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Admin full name" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="Admin email" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required minLength={6} type="password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} placeholder="Admin password" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input value={deskName} onChange={(e) => setDeskName(e.target.value)} placeholder="Desk name (optional)" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required type="email" value={deskEmail} onChange={(e) => setDeskEmail(e.target.value)} placeholder="Triage desk email" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required minLength={6} type="password" value={deskPassword} onChange={(e) => setDeskPassword(e.target.value)} placeholder="Triage desk password" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <button disabled={orgBusy} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl h-10 px-4 cursor-pointer">
             {orgBusy ? 'Saving...' : 'Create organization'}
           </button>
         </div>
         {(orgMessage || orgError) && (
-          <p className={`text-xs ${orgError ? 'text-red-700' : 'text-emerald-700'}`}>{orgError || orgMessage}</p>
+          <p role={orgError ? 'alert' : 'status'} className={`rounded-lg px-3 py-2 text-sm ${orgError ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{orgError || orgMessage}</p>
         )}
       </form>
 
-      <form onSubmit={handleCreateInterpreter} className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+      <form onSubmit={handleCreateInterpreter} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Interpreter registry</h2>
-            <p className="text-xs text-gray-500 mt-1">The account is saved in the database. The interpreter replaces this temporary password the first time they sign in.</p>
+            <h2 className="text-base font-bold text-slate-900">Interpreter registry</h2>
+            <p className="text-sm text-slate-500 mt-1">The account is saved in the database. The interpreter replaces this temporary password the first time they sign in.</p>
           </div>
           <UserCheck className="w-5 h-5 text-blue-600 shrink-0" />
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <input required value={interpreterForm.fullName} onChange={(e) => setInterpreterForm({ ...interpreterForm, fullName: e.target.value })} placeholder="Full name" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required type="email" value={interpreterForm.email} onChange={(e) => setInterpreterForm({ ...interpreterForm, email: e.target.value })} placeholder="Email" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required minLength={6} type="password" value={interpreterForm.password} onChange={(e) => setInterpreterForm({ ...interpreterForm, password: e.target.value })} placeholder="Temporary password" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required value={interpreterForm.phone} onChange={(e) => setInterpreterForm({ ...interpreterForm, phone: e.target.value })} placeholder="Phone number" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input value={interpreterForm.extension} onChange={(e) => setInterpreterForm({ ...interpreterForm, extension: e.target.value })} placeholder="Extension or interpreter ID" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required value={interpreterForm.languages} onChange={(e) => setInterpreterForm({ ...interpreterForm, languages: e.target.value })} placeholder="Languages: amh, eng" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <input required value={interpreterForm.categories} onChange={(e) => setInterpreterForm({ ...interpreterForm, categories: e.target.value })} placeholder="Services: healthcare" className="border border-gray-200 rounded-lg px-3 py-2 text-sm" />
-          <button disabled={savingInterpreter} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-bold rounded-lg px-4 py-2 cursor-pointer">
+          <input required value={interpreterForm.fullName} onChange={(e) => setInterpreterForm({ ...interpreterForm, fullName: e.target.value })} placeholder="Full name" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required type="email" value={interpreterForm.email} onChange={(e) => setInterpreterForm({ ...interpreterForm, email: e.target.value })} placeholder="Email" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required minLength={6} type="password" value={interpreterForm.password} onChange={(e) => setInterpreterForm({ ...interpreterForm, password: e.target.value })} placeholder="Temporary password" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required value={interpreterForm.phone} onChange={(e) => setInterpreterForm({ ...interpreterForm, phone: e.target.value })} placeholder="Phone number" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input value={interpreterForm.extension} onChange={(e) => setInterpreterForm({ ...interpreterForm, extension: e.target.value })} placeholder="Extension or interpreter ID" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required value={interpreterForm.languages} onChange={(e) => setInterpreterForm({ ...interpreterForm, languages: e.target.value })} placeholder="Languages: amh, eng" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <input required value={interpreterForm.categories} onChange={(e) => setInterpreterForm({ ...interpreterForm, categories: e.target.value })} placeholder="Services: healthcare" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <button disabled={savingInterpreter} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl h-10 px-4 cursor-pointer">
             {savingInterpreter ? 'Saving...' : 'Add interpreter'}
           </button>
         </div>
         {(interpreterFormMessage || interpreterFormError) && (
-          <p className={`mt-3 text-xs ${interpreterFormError ? 'text-red-700' : 'text-emerald-700'}`}>
+          <p role={interpreterFormError ? 'alert' : 'status'} className={`mt-3 rounded-lg px-3 py-2 text-sm ${interpreterFormError ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
             {interpreterFormError || interpreterFormMessage}
           </p>
         )}
       </form>
 
       {/* Main Tabbed Queue Table */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-gray-200 bg-gray-50 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-2">
-            <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Queue:</span>
-            <span className="text-xs font-extrabold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Queue:</span>
+            <span className="text-sm font-bold text-slate-900">
               {activeTab === 'unknown_language' && 'Unknown Dialect Requests'}
               {activeTab === 'delayed_unmatched' && 'Awaiting Dispatch & Assignment'}
               {activeTab === 'active_sessions' && 'Active Sessions Monitor'}
@@ -405,29 +415,29 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
 
         {/* TAB 1: UNKNOWN LANGUAGE */}
         {activeTab === 'unknown_language' && (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-slate-100">
             {unknownLanguageList.length === 0 ? (
-              <div className="p-10 text-center text-gray-500">
-                <CheckCircle className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-gray-800">No unknown dialect requests pending</p>
+              <div className="px-6 py-14 text-center text-slate-500">
+                <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-slate-800">No unknown dialect requests pending</p>
               </div>
             ) : (
               unknownLanguageList.map((req) => (
                 <div key={req.reference} className="p-5 hover:bg-amber-50/40 transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1.5">
-                      <div className="flex items-center space-x-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded border border-amber-300">
                           {req.reference}
                         </span>
                         <span className="text-xs font-bold text-red-600 uppercase bg-red-50 px-2 py-0.5 rounded">
                           {req.urgency}
                         </span>
-                        <span className="text-xs text-gray-600 font-semibold">
+                        <span className="text-xs text-slate-600 font-semibold">
                           {req.organizationName}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-gray-900">
+                      <h4 className="text-sm font-bold text-slate-900">
                         {req.serviceCategory.replace('_', ' ').toUpperCase()} • Target: {req.targetLanguage.toUpperCase()}
                       </h4>
                       <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 max-w-2xl">
@@ -458,33 +468,33 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
 
         {/* TAB 2: DELAYED OR UNMATCHED */}
         {activeTab === 'delayed_unmatched' && (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-slate-100">
             {delayedOrUnmatchedList.length === 0 ? (
-              <div className="p-10 text-center text-gray-500">
-                <CheckCircle className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-gray-800">No unmatched requests in queue</p>
+              <div className="px-6 py-14 text-center text-slate-500">
+                <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-slate-800">No unmatched requests in queue</p>
               </div>
             ) : (
               delayedOrUnmatchedList.map((req) => (
-                <div key={req.reference} className="p-5 hover:bg-gray-50 transition-colors">
+                <div key={req.reference} className="p-5 hover:bg-slate-50 transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1.5">
-                      <div className="flex items-center space-x-2">
-                        <span className="font-mono text-xs font-bold bg-gray-100 px-2 py-0.5 rounded">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-bold bg-slate-100 px-2 py-0.5 rounded">
                           {req.reference}
                         </span>
                         <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">
                           {req.status}
                         </span>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-slate-500">
                           {req.organizationName}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-gray-900">
+                      <h4 className="text-sm font-bold text-slate-900">
                         {req.sourceLanguage.toUpperCase()} ⇄ {req.targetLanguage.toUpperCase()} (
                         {req.serviceCategory.replace('_', ' ')})
                       </h4>
-                      <p className="text-xs text-gray-600 max-w-2xl">{req.minRoutingContext}</p>
+                      <p className="text-xs text-slate-600 max-w-2xl">{req.minRoutingContext}</p>
                     </div>
 
                     <div className="flex items-center space-x-2 shrink-0">
@@ -505,18 +515,18 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
 
         {/* TAB 3: ACTIVE SESSIONS MONITOR */}
         {activeTab === 'active_sessions' && (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-slate-100">
             {activeSessionsList.length === 0 ? (
-              <div className="p-10 text-center text-gray-500">
-                <Clock className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-gray-800">No active calls in flight</p>
+              <div className="p-10 text-center text-slate-500">
+                <Clock className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                <p className="text-sm font-semibold text-slate-800">No active calls in flight</p>
               </div>
             ) : (
               activeSessionsList.map((session) => (
                 <div key={session.id} className="p-5 hover:bg-blue-50/30 transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1.5">
-                      <div className="flex items-center space-x-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold bg-blue-100 text-blue-900 px-2 py-0.5 rounded">
                           {session.id}
                         </span>
@@ -524,15 +534,15 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                           <span className="w-1.5 h-1.5 rounded-full bg-white mr-1.5 animate-ping" />
                           {session.status}
                         </span>
-                        <span className="text-xs text-gray-500 font-mono">
+                        <span className="text-xs text-slate-500 font-mono">
                           Ref: {session.requestReference}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-gray-900">
+                      <h4 className="text-sm font-bold text-slate-900">
                         {session.sourceLanguage.toUpperCase()} ⇄ {session.targetLanguage.toUpperCase()} •{' '}
                         {session.serviceCategory.replace('_', ' ')}
                       </h4>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-xs text-slate-600">
                         <strong>Client:</strong> {session.clientName} ({session.organizationName}) •{' '}
                         <strong>Interpreter:</strong> {session.interpreterName || 'Connecting'}
                       </p>
@@ -541,7 +551,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                     <div className="flex items-center space-x-2 shrink-0">
                       <button
                         onClick={() => onJoinSession(session.id)}
-                        className="bg-gray-900 hover:bg-gray-800 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-xs flex items-center space-x-1.5 cursor-pointer"
+                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-lg shadow-xs flex items-center space-x-1.5 cursor-pointer"
                       >
                         <PhoneCall className="w-3.5 h-3.5" />
                         <span>Supervisor Observe</span>
@@ -556,18 +566,18 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
 
         {/* TAB 4: FLAGGED REVIEWS */}
         {activeTab === 'flagged_issues' && (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-slate-100">
             {flaggedIssuesList.length === 0 ? (
-              <div className="p-10 text-center text-gray-500">
-                <CheckCircle className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-                <p className="text-sm font-semibold text-gray-800">No flagged reviews in this period</p>
+              <div className="px-6 py-14 text-center text-slate-500">
+                <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-slate-800">No flagged reviews in this period</p>
               </div>
             ) : (
               flaggedIssuesList.map((comp) => (
                 <div key={comp.id} className="p-5 hover:bg-red-50/20 transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1.5">
-                      <div className="flex items-center space-x-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-bold bg-purple-100 text-purple-900 px-2 py-0.5 rounded">
                           {comp.id}
                         </span>
@@ -575,10 +585,10 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                           Issue: {comp.issueCode.replace('_', ' ')}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-gray-900">
+                      <h4 className="text-sm font-bold text-slate-900">
                         Interpreter: {comp.interpreterName} • Duration: {comp.durationMinutes} mins
                       </h4>
-                      <p className="text-xs text-gray-700 bg-gray-50 p-2.5 rounded-lg border border-gray-200 max-w-2xl">
+                      <p className="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-w-2xl">
                         <strong>Notes:</strong> {comp.notes}
                       </p>
                     </div>
@@ -614,7 +624,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                     <p className="font-bold text-slate-900">{person.fullName}</p>
                     <p className="mt-1 text-xs text-slate-500">{person.comments.filter((note) => inHistoryRange(note.submittedAt, historyRange)).length} comment{person.comments.filter((note) => inHistoryRange(note.submittedAt, historyRange)).length === 1 ? '' : 's'}</p>
                   </div>
-                  <span className="flex items-center gap-1 text-lg font-black text-slate-900">
+                  <span className="flex items-center gap-1 text-lg font-bold text-slate-900">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
                     {person.rating.toFixed(1)}
                   </span>
@@ -642,23 +652,23 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
       {/* MODAL 1: RESOLVE UNKNOWN LANGUAGE */}
       {resolvingReq && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
-            <h3 className="text-base font-extrabold text-gray-900">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 className="text-base font-extrabold text-slate-900">
               Assign Verified Language
             </h3>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Request: {resolvingReq.reference} • Organization: {resolvingReq.organizationName}
             </p>
 
             <div className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Identified Language
                 </label>
                 <select
                   value={selectedLanguageCode}
                   onChange={(e) => setSelectedLanguageCode(e.target.value)}
-                  className="w-full text-xs p-2 border border-gray-300 rounded-lg bg-white"
+                  className="w-full text-xs p-2 border border-slate-300 rounded-lg bg-white"
                 >
                   {languages.filter((l) => l.isActive).map((l) => (
                     <option key={l.code} value={l.code}>
@@ -669,7 +679,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                   Coordinator Assessment Notes
                 </label>
                 <textarea
@@ -677,7 +687,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                   value={coordinatorAssessment}
                   onChange={(e) => setCoordinatorAssessment(e.target.value)}
                   placeholder="Notes on dialect assessment..."
-                  className="w-full text-xs p-2 border border-gray-300 rounded-lg"
+                  className="w-full text-xs p-2 border border-slate-300 rounded-lg"
                 />
               </div>
             </div>
@@ -685,7 +695,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
             <div className="mt-5 flex items-center justify-end space-x-2 border-t pt-3">
               <button
                 onClick={() => setResolvingReq(null)}
-                className="px-3 py-1.5 text-xs text-gray-600 hover:text-gray-800 cursor-pointer"
+                className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 cursor-pointer"
               >
                 Cancel
               </button>
@@ -703,16 +713,16 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
       {/* MODAL 3: RESOLVE FLAGGED ISSUE */}
       {resolvingCompletion && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200">
-            <h3 className="text-base font-extrabold text-gray-900">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h3 className="text-base font-extrabold text-slate-900">
               Close & Resolve Flagged Session
             </h3>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               Issue code: <strong>{resolvingCompletion.issueCode}</strong> for session {resolvingCompletion.sessionId}.
             </p>
 
             <div className="mt-3">
-              <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Resolution Note
               </label>
               <textarea
@@ -720,14 +730,14 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                 value={resolutionNote}
                 onChange={(e) => setResolutionNote(e.target.value)}
                 placeholder="Resolution details..."
-                className="w-full text-xs p-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-purple-500"
+                className="w-full text-xs p-2 border border-slate-300 rounded-lg focus:ring-1 focus:ring-purple-500"
               />
             </div>
 
             <div className="mt-5 flex items-center justify-end space-x-2 border-t pt-3">
               <button
                 onClick={() => setResolvingCompletion(null)}
-                className="px-3 py-1.5 text-xs text-gray-600 hover:text-gray-800 cursor-pointer"
+                className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800 cursor-pointer"
               >
                 Cancel
               </button>
