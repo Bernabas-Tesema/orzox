@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
+import { notifyIncomingCall, prepareCallNotifications } from '../native/notifications';
 import {
   User,
   InterpreterProfile,
@@ -124,6 +125,21 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
     expiredFor.current = pendingAssignment.id;
     api.expireAssignment(pendingAssignment.id).catch(() => undefined);
   }, [pendingAssignment, timeLeft]);
+
+  // Native app: ask for notification permission once, then raise a system
+  // notification + vibration when a call rings while the app is backgrounded.
+  useEffect(() => {
+    prepareCallNotifications();
+  }, []);
+  useEffect(() => {
+    if (!pendingAssignment) return;
+    const req = requests.find((r) => r.reference === pendingAssignment.requestReference);
+    const body = req
+      ? `${req.organizationName || 'ORZO'} · ${req.sourceLanguage.toUpperCase()} → ${req.targetLanguage.toUpperCase()}`
+      : `Request ${pendingAssignment.requestReference}`;
+    notifyIncomingCall(pendingAssignment.id, `${body}. Open ORZO to answer.`).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingAssignment?.id]);
 
   useEffect(() => {
     // No audio ring when interpreter is already in an active session —

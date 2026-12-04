@@ -89,7 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
   const badge = getRoleBadge(currentUser.role, currentUser);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 safe-top border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
       
       {/* Pending First-Session Completion Report Banner */}
       {currentUser.role === 'interpreter' && pendingCompletionSessionIds.length > 0 && onOpenPendingCompletion && (

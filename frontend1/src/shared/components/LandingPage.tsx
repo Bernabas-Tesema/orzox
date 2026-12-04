@@ -375,7 +375,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden bg-white text-slate-900">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 safe-top border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
         <motion.div
           className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#2E7370] via-[#4f9b96] to-[#a6eee4]"
           style={{ scaleX: scrollBar }}

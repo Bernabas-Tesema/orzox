@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { InterpretationSession, InterpretationRequest, User } from '../types';
 import { api } from '../api';
+import { useCallScreen } from '../../native/useCallScreen';
 import {
   Room,
   RoomEvent,
@@ -80,6 +81,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
 
   // LiveKit Connection States (credentials come from server .env — no UI config)
   const [connectionState, setConnectionState] = useState<string>('initializing');
+  useCallScreen();
   const [connectionNotice, setConnectionNotice] = useState<string | null>(null);
 
   // Web Audio mic activity level (0-100)
@@ -661,7 +663,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
   const ctrlIdle = 'bg-white/10 text-white hover:bg-white/20';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0a1615] text-white select-none">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0a1615] text-white select-none safe-inset">
       <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-[#2E7370]/25 blur-3xl" />
       <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-[#2E7370]/15 blur-3xl" />
 

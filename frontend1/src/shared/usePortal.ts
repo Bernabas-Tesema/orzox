@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../shared/api';
+import { clearSession, isSessionMarked, saveSession } from './authStorage';
 import type {
   Assignment,
   AuditLog,
@@ -59,9 +60,9 @@ export function usePortal() {
       setAllUsers(usersRes.users);
       setError(null);
 
-      const signedIn = sessionStorage.getItem('orzo-web-session') === '1' && !!meRes.user;
+      const signedIn = isSessionMarked() && !!meRes.user;
       if (!signedIn) {
-        if (!meRes.user) sessionStorage.removeItem('orzo-web-session');
+        if (!meRes.user) clearSession();
         setCurrentUser(null);
         setInterpreterProfile(null);
         return;
@@ -382,14 +383,12 @@ export function usePortal() {
     setLoading(true);
     try {
       const res = await api.login({ email, password });
-      sessionStorage.setItem('orzo-session-token', res.token);
-      sessionStorage.setItem('orzo-web-session', '1');
+      saveSession(res.token);
       setCurrentUser(res.user);
       setInterpreterProfile(res.interpreterProfile);
       await refreshData();
     } catch (err: unknown) {
-      sessionStorage.removeItem('orzo-session-token');
-      sessionStorage.removeItem('orzo-web-session');
+      clearSession();
       setLoading(false);
       throw err;
     } finally {
@@ -402,8 +401,7 @@ export function usePortal() {
   };
 
   const acceptPasswordSetup = async (result: { token: string; user: User; interpreterProfile: InterpreterProfile | null }) => {
-    sessionStorage.setItem('orzo-session-token', result.token);
-    sessionStorage.setItem('orzo-web-session', '1');
+    saveSession(result.token);
     window.history.replaceState({}, '', window.location.pathname);
     setLoading(true);
     setCurrentUser({ ...result.user, mustChangePassword: false });
@@ -417,8 +415,7 @@ export function usePortal() {
     } catch {
       // The local session is already cleared.
     }
-    sessionStorage.removeItem('orzo-session-token');
-    sessionStorage.removeItem('orzo-web-session');
+    clearSession();
     setCurrentUser(null);
     setInterpreterProfile(null);
     setNotifications([]);

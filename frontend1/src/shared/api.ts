@@ -16,10 +16,13 @@ import {
   Meeting
 } from './types';
 
-const BASE_URL = '/api/v1';
+import { getSessionToken } from './authStorage';
+import { API_ORIGIN } from '../native/platform';
+
+const BASE_URL = `${API_ORIGIN}/api/v1`;
 
 function authHeader(): Record<string, string> {
-  const token = sessionStorage.getItem('orzo-session-token');
+  const token = getSessionToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
