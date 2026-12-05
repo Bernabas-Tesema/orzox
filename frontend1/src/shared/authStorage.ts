@@ -9,6 +9,7 @@
  * Reads are synchronous (from memory); call initAuthStorage() once before the
  * app renders so the in-memory copy is loaded from secure storage.
  */
+import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { isNativeApp } from '../native/platform';
 
 const TOKEN_KEY = 'orzo-session-token';
@@ -17,19 +18,17 @@ const SESSION_KEY = 'orzo-web-session';
 let memoryToken: string | null = null;
 let memorySignedIn = false;
 
-type SecureStorageApi = {
-  get: (key: string) => Promise<unknown>;
-  set: (key: string, value: string) => Promise<void>;
-  remove: (key: string) => Promise<unknown>;
-};
-let secure: SecureStorageApi | null = null;
+// Imported statically on purpose. A Capacitor plugin is a Proxy that answers
+// every property name, including `then`; returning it from an async function
+// (or a dynamic import chain) makes the Promise machinery call
+// SecureStorage.then(), which never resolves and froze the app on the splash.
+// Always call methods on the plugin directly and never return/await the plugin itself.
 
-async function loadSecure(): Promise<SecureStorageApi> {
-  if (!secure) {
-    const mod = await import('@aparajita/capacitor-secure-storage');
-    secure = mod.SecureStorage as unknown as SecureStorageApi;
-  }
-  return secure;
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error('secure storage timeout')), ms)),
+  ]);
 }
 
 function webGet(key: string): string | null {
@@ -43,8 +42,7 @@ function webGet(key: string): string | null {
 export async function initAuthStorage(): Promise<void> {
   if (!isNativeApp) return;
   try {
-    const store = await loadSecure();
-    const token = await store.get(TOKEN_KEY);
+    const token = await withTimeout(SecureStorage.get(TOKEN_KEY), 4000);
     memoryToken = typeof token === 'string' && token ? token : null;
     memorySignedIn = Boolean(memoryToken);
   } catch {
@@ -65,7 +63,7 @@ export function saveSession(token: string): void {
   if (isNativeApp) {
     memoryToken = token;
     memorySignedIn = true;
-    loadSecure().then((s) => s.set(TOKEN_KEY, token)).catch(() => undefined);
+    SecureStorage.set(TOKEN_KEY, token).catch(() => undefined);
     return;
   }
   try {
@@ -80,7 +78,7 @@ export function clearSession(): void {
   if (isNativeApp) {
     memoryToken = null;
     memorySignedIn = false;
-    loadSecure().then((s) => s.remove(TOKEN_KEY)).catch(() => undefined);
+    SecureStorage.remove(TOKEN_KEY).catch(() => undefined);
     return;
   }
   try {

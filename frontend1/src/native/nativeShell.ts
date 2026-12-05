@@ -105,3 +105,11 @@ export function setStatusBarTheme(theme: 'light' | 'dark'): void {
     StatusBar.setBackgroundColor({ color: theme === 'dark' ? '#0a1615' : '#ffffff' }).catch(() => undefined);
   }
 }
+
+/** Safety net: hide the native splash after `ms` no matter what. */
+export function hideSplashSoon(ms: number): void {
+  if (!isNativeApp) return;
+  setTimeout(() => {
+    SplashScreen.hide().catch(() => undefined);
+  }, ms);
+}
