@@ -134,6 +134,9 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
   // Streams & Room Refs
   const localStreamRef = useRef<MediaStream | null>(null);
   const roomRef = useRef<Room | null>(null);
+  const leaveRef = useRef<() => void>(() => {});
+  const leftRef = useRef(false);
+  const remoteSeenRef = useRef(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const animFrameRef = useRef<number | null>(null);
@@ -146,6 +149,9 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         if (next % 5 === 0) {
           api
             .sendHeartbeat(session.id, connectionState === 'connected' ? 'optimal' : 'fair', next)
+            .then((res) => {
+              if (['completed', 'cancelled', 'expired'].includes(res.status)) leaveRef.current();
+            })
             .catch(() => undefined);
         }
         return next;
@@ -388,6 +394,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         });
 
         room.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
+          remoteSeenRef.current = true;
           setRemoteParticipantName(participant.name || participant.identity);
           setConnectionNotice(null);
           // Check initial mute state
@@ -404,12 +411,22 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
           setHasRemoteVideo(false);
           setRemoteAudioLevel(0);
           setRemoteIsMuted(false);
+          if (!remoteSeenRef.current) return;
+          window.setTimeout(() => {
+            if (!active || leftRef.current || roomRef.current !== room) return;
+            if (room.remoteParticipants.size > 0) return;
+            leaveRef.current();
+          }, 1200);
         });
 
         room.on(RoomEvent.DataReceived, (payload: Uint8Array, participant?: RemoteParticipant) => {
           if (!active) return;
           try {
             const decoded = JSON.parse(new TextDecoder().decode(payload));
+            if (decoded?.type === 'call-ended') {
+              leaveRef.current();
+              return;
+            }
             if (decoded?.type === 'chat' && decoded?.text) {
               setChatMessages((prev) => [
                 ...prev,
@@ -490,11 +507,18 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
   onCallFinishedRef.current = onCallFinished;
 
   const leaveBecauseCallEnded = () => {
-    roomRef.current?.disconnect();
+    if (leftRef.current) return;
+    leftRef.current = true;
+    try {
+      roomRef.current?.disconnect();
+    } catch { /* ignore */ }
     localStreamRef.current?.getTracks().forEach((track) => track.stop());
-    if (onCallFinishedRef.current) onCallFinishedRef.current(session.id);
+    void onEndSession(session.id).catch(() => undefined);
+    if (currentUser.role === 'interpreter') onOpenCompletionModal(session.id);
+    else if (onCallFinishedRef.current) onCallFinishedRef.current(session.id);
     else onCloseRef.current();
   };
+  leaveRef.current = leaveBecauseCallEnded;
 
   useEffect(() => {
     let stopped = false;
@@ -503,11 +527,12 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
         const res = await api.getSession(session.id);
         if (stopped || !['completed', 'cancelled', 'expired'].includes(res.session.status)) return;
         stopped = true;
-        leaveBecauseCallEnded();
+        leaveRef.current();
       } catch {
         // A missed status check should not drop a live call.
       }
     };
+    watch();
     const timer = window.setInterval(watch, 1500);
     return () => {
       stopped = true;
@@ -625,12 +650,18 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
 
   // End Call — disconnect media first, then notify backend.
   const handleEndCall = async () => {
-    if (endingCall) return;
+    if (endingCall || leftRef.current) return;
+    leftRef.current = true;
     setEndingCall(true);
     setWaitingCalls([]);
 
-    // 1. Immediately stop local media and disconnect LiveKit room so the user's
-    //    mic/camera stops regardless of what happens next.
+    try {
+      if (roomRef.current?.localParticipant) {
+        const bytes = new TextEncoder().encode(JSON.stringify({ type: 'call-ended', sessionId: session.id }));
+        await roomRef.current.localParticipant.publishData(bytes, { reliable: true });
+      }
+    } catch { /* the status watch still ends the other side */ }
+
     try {
       roomRef.current?.disconnect();
     } catch { /* ignore */ }
@@ -638,14 +669,12 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
     } catch { /* ignore */ }
 
-    // 2. Tell the backend the session ended.
     try {
       await onEndSession(session.id);
     } catch (err: any) {
       console.warn('End-session API call failed (session will be cleaned up by poll):', err?.message ?? err);
     }
 
-    // 3. Exit the room UI.
     if (currentUser.role === 'interpreter') {
       onOpenCompletionModal(session.id);
     } else if (onCallFinished) {
@@ -655,8 +684,13 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     }
   };
 
+  const interpreterHasAccepted = ['ready_to_join', 'active', 'completed'].includes(session.status);
   const remoteDisplayName =
-    remoteParticipantName || (currentUser.role === 'interpreter' ? session.clientName : session.interpreterName) || 'Participant';
+    currentUser.role === 'interpreter'
+      ? remoteParticipantName || session.clientName || 'Participant'
+      : interpreterHasAccepted
+        ? remoteParticipantName || session.interpreterName || 'Interpreter'
+        : 'Interpreter';
   const initialsOf = (name: string) =>
     name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
   const ctrlBase = 'flex h-12 w-12 items-center justify-center rounded-full transition-all cursor-pointer';
@@ -1107,9 +1141,9 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                   <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">Connected</span>
                 </div>
                 <div className="flex items-center gap-3 rounded-xl bg-white/[0.05] p-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold">{initialsOf(remoteParticipantName || session.interpreterName || 'Participant')}</span>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold">{initialsOf(remoteDisplayName)}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{remoteParticipantName || session.interpreterName || 'Participant'}</p>
+                    <p className="truncate text-sm font-semibold">{remoteDisplayName}</p>
                     <p className="truncate text-xs text-white/45">{session.organizationName}</p>
                   </div>
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${remoteParticipantName ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>
@@ -1161,7 +1195,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
                     <br />
                     <strong>Oromo:</strong> Kakuudhaan ragaa kennuu
                     <br />
-                    <strong>Somali:</strong> Markhaati dhaar ah
+                    <strong>English:</strong> Give sworn testimony
                   </div>
                 </div>
 

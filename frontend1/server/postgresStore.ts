@@ -1,6 +1,6 @@
 import pg from 'pg';
-import { db, INITIAL_INTERPRETERS, INITIAL_LANGUAGES, INITIAL_REQUESTS, INITIAL_SESSIONS, INITIAL_USERS, isUsablePasswordRecord } from './db';
-import type { InterpreterProfile, InterpretationRequest, InterpretationSession, SupportedLanguage, User } from './types';
+import { db, INITIAL_INTERPRETERS, INITIAL_LANGUAGES, INITIAL_REQUESTS, INITIAL_SESSIONS, INITIAL_USERS, isSupportedLanguageCode, isUsablePasswordRecord } from './db';
+import type { InterpreterProfile, InterpretationRequest, InterpretationSession, User } from './types';
 
 const { Pool } = pg;
 
@@ -90,18 +90,6 @@ function mapUser(row: Record<string, unknown>): User {
     organizationName: String(row.organization_name || ''),
     status: (row.status as User['status']) || 'active',
     createdAt: iso(row.created_at),
-  };
-}
-
-function mapLanguage(row: Record<string, unknown>): SupportedLanguage {
-  const script = String(row.script || 'Latin');
-  return {
-    code: String(row.code),
-    name: String(row.name),
-    nativeName: String(row.native_name || row.name),
-    script: script === 'Ethiopic' || script === 'Arabic' ? script : 'Latin',
-    variants: asArray<string>(row.variants),
-    isActive: row.is_active !== false,
   };
 }
 
@@ -217,7 +205,6 @@ export async function connectPortalDatabase(): Promise<boolean> {
       return false;
     }
 
-    const languages = await client.query('SELECT * FROM api_language');
     const interpreters = await client.query('SELECT * FROM api_interpreter');
     const requests = await client.query('SELECT * FROM api_interpretationrequest');
     const sessions = await client.query('SELECT * FROM api_interpretationsession');
@@ -229,9 +216,25 @@ export async function connectPortalDatabase(): Promise<boolean> {
       }
     }
 
-    const dbLanguages = languages.rows.map((row) => mapLanguage(row));
-    const languageCodes = new Set(dbLanguages.map((language) => language.code));
-    db.languages = [...dbLanguages, ...INITIAL_LANGUAGES.filter((language) => !languageCodes.has(language.code))];
+    const allowedCodes = INITIAL_LANGUAGES.map((language) => language.code);
+    await client.query(
+      `UPDATE api_language SET is_active = false WHERE NOT (code = ANY($1::text[]))`,
+      [allowedCodes],
+    );
+    for (const language of INITIAL_LANGUAGES) {
+      await client.query(
+        `INSERT INTO api_language (code, name, native_name, script, variants, is_active)
+         VALUES ($1,$2,$3,$4,$5::jsonb,true)
+         ON CONFLICT (code) DO UPDATE SET
+           name = EXCLUDED.name,
+           native_name = EXCLUDED.native_name,
+           script = EXCLUDED.script,
+           variants = EXCLUDED.variants,
+           is_active = true`,
+        [language.code, language.name, language.nativeName, language.script, JSON.stringify(language.variants || [])],
+      );
+    }
+    db.languages = INITIAL_LANGUAGES.map((language) => ({ ...language, variants: [...(language.variants || [])] }));
 
     const profiles: InterpreterProfile[] = interpreters.rows.map((row) => {
       const email = String(row.email || '').toLowerCase();
@@ -259,7 +262,8 @@ export async function connectPortalDatabase(): Promise<boolean> {
         fullName: String(row.full_name),
         phone: String(row.phone || ''),
         email,
-        supportedLanguages: storedLanguages.length ? storedLanguages : rich?.supportedLanguages || [],
+        supportedLanguages: (storedLanguages.length ? storedLanguages : rich?.supportedLanguages || [])
+          .filter((item) => isSupportedLanguageCode(item.languageCode)),
         serviceCategories: storedCategories.length ? storedCategories : rich?.serviceCategories || [],
         qualifications: storedQualifications.length ? storedQualifications : rich?.qualifications || [],
         verificationState: row.verification_state || rich?.verificationState || 'verified',

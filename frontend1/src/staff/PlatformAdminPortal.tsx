@@ -18,7 +18,6 @@ import {
   Sliders,
   FileCheck2,
   Lock,
-  Plus,
   Check,
   X,
   AlertTriangle,
@@ -700,16 +699,9 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                 National Supported Language Catalog (SRS FR-014)
               </h3>
               <p className="text-xs text-slate-500">
-                Languages can be deactivated but never deleted to preserve historical case records (FR-019).
+                Only Amharic, English, Afaan Oromo, Sidama, Wolaytta, and Tigrinya are used. A call rings only when the interpreter has both languages.
               </p>
             </div>
-            <button
-              onClick={() => setShowAddLang(true)}
-              className="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 flex items-center space-x-1 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Language</span>
-            </button>
           </div>
 
           <div className="overflow-x-auto">

@@ -11,7 +11,7 @@ import {
  * Finds eligible interpreters based on SRS FR-028 & FR-029:
  * 1. Verified status required (unverified/suspended interpreters excluded per FR-013)
  * 2. Availability status must be 'available'
- * 3. Exact language match (must support requested source language or target language)
+ * 3. Exact language pair: the interpreter must have both the caller language and the staff language
  * 4. Qualification in service category preferred/required for high stakes (e.g. healthcare, legal_court)
  */
 export function findEligibleInterpreters(request: InterpretationRequest): {
@@ -40,15 +40,12 @@ export function findEligibleInterpreters(request: InterpretationRequest): {
     let score = 0;
     const matchReasons: string[] = [];
 
-    // Language match
+    // Both sides of the requested pair are required. One language is not enough.
     const hasSource = interpreter.supportedLanguages.find(
       l => l.languageCode.toLowerCase() === request.sourceLanguage.toLowerCase()
     );
-    const hasTarget = interpreter.supportedLanguages.find(
-      l => l.languageCode.toLowerCase() === request.targetLanguage.toLowerCase()
-    );
 
-    if (!hasSource || !hasTarget) {
+    if (!interpreterCoversLanguagePair(interpreter, request.sourceLanguage, request.targetLanguage)) {
       continue;
     }
 
@@ -127,11 +124,24 @@ function alreadyTried(requestReference: string, interpreterId: string) {
   );
 }
 
+/** A call rings only for an interpreter who has both the from-language and the to-language. */
+export function interpreterCoversLanguagePair(
+  interpreter: InterpreterProfile,
+  sourceLanguage: string,
+  targetLanguage: string,
+): boolean {
+  const source = String(sourceLanguage || '').trim().toLowerCase();
+  const target = String(targetLanguage || '').trim().toLowerCase();
+  if (!source || !target || source === 'unknown' || target === 'unknown' || source === target) return false;
+  const codes = new Set(interpreter.supportedLanguages.map((item) => item.languageCode.toLowerCase()));
+  return codes.has(source) && codes.has(target);
+}
+
 function servesDomain(interpreter: InterpreterProfile, request: InterpretationRequest) {
   if (interpreter.verificationState !== 'verified') return false;
   if (!interpreter.serviceCategories.includes(request.serviceCategory)) return false;
-  const codes = interpreter.supportedLanguages.map((item) => item.languageCode.toLowerCase());
-  return codes.includes(request.sourceLanguage.toLowerCase()) || codes.includes(request.targetLanguage.toLowerCase());
+  if (request.isUnknownLanguage) return false;
+  return interpreterCoversLanguagePair(interpreter, request.sourceLanguage, request.targetLanguage);
 }
 
 function domainInterpreters(request: InterpretationRequest) {
@@ -168,10 +178,6 @@ function ringInterpreter(req: InterpretationRequest, candidate: InterpreterProfi
     session.status = 'awaiting_acceptance';
     if (!session.authorizedParticipantIds.includes(candidate.userId)) {
       session.authorizedParticipantIds.push(candidate.userId);
-    }
-    if (!session.interpreterId) {
-      session.interpreterId = candidate.id;
-      session.interpreterName = candidate.fullName;
     }
   }
   db.notifyUser(candidate.userId, {
@@ -334,8 +340,8 @@ export function dispatchRequest(requestReference: string): {
     : `${ringing.length} interpreters share the highest rating (${topRating.toFixed(1)}), so the call rings for each of them.`;
 
   req.status = 'assigned';
-  req.assignedInterpreterId = recommended ? ringing[0].id : undefined;
-  req.assignedInterpreterName = recommended ? ringing[0].fullName : ringing.map((item) => item.fullName).join(', ');
+  req.assignedInterpreterId = undefined;
+  req.assignedInterpreterName = undefined;
   req.updatedAt = new Date().toISOString();
 
   // Create or update session in 'awaiting_acceptance' or 'ready_to_join'
@@ -350,8 +356,8 @@ export function dispatchRequest(requestReference: string): {
       lowBandwidthMode: db.settings.telecomLowBandwidthPreset,
       recordingEnabled: false,
       durationSeconds: 0,
-      interpreterId: recommended ? ringing[0].id : undefined,
-      interpreterName: recommended ? ringing[0].fullName : req.assignedInterpreterName,
+      interpreterId: undefined,
+      interpreterName: undefined,
       clientId: req.requesterId,
       clientName: req.requesterName,
       organizationName: req.organizationName,
@@ -363,8 +369,8 @@ export function dispatchRequest(requestReference: string): {
     };
     db.sessions.push(session);
   } else {
-    session.interpreterId = recommended ? ringing[0].id : undefined;
-    session.interpreterName = recommended ? ringing[0].fullName : req.assignedInterpreterName;
+    session.interpreterId = undefined;
+    session.interpreterName = undefined;
     session.status = 'awaiting_acceptance';
     session.authorizedParticipantIds = [req.requesterId, ...ringing.map((item) => item.userId)];
   }
@@ -498,11 +504,15 @@ export function handleAssignmentResponse(
 
     if (req) {
       req.status = 'in_session';
+      req.assignedInterpreterId = interpreterId;
+      req.assignedInterpreterName = assignment.interpreterName;
       req.updatedAt = new Date().toISOString();
     }
 
     if (session) {
       session.status = 'ready_to_join';
+      session.interpreterId = interpreterId;
+      session.interpreterName = assignment.interpreterName;
     }
 
     // Set interpreter status to busy

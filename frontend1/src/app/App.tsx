@@ -110,9 +110,13 @@ export default function App() {
           clientId: currentUser?.id || 'usr-client',
           clientName: currentUser?.fullName || 'Client',
           interpreterName:
-            matchingRequest?.assignedInterpreterName ||
-            portal.interpreterProfile?.fullName ||
-            'Chaltu Kebede (Certified)',
+            currentUser?.role === 'client'
+              ? (['in_session', 'completed'].includes(matchingRequest?.status || '')
+                  ? matchingRequest?.assignedInterpreterName || 'Interpreter'
+                  : 'Interpreter')
+              : matchingRequest?.assignedInterpreterName ||
+                portal.interpreterProfile?.fullName ||
+                'Interpreter',
           organizationName: currentUser?.organizationName || 'Tikur Anbessa Specialized Hospital',
           sourceLanguage: matchingRequest?.sourceLanguage || 'orm',
           targetLanguage: matchingRequest?.targetLanguage || 'amh',
@@ -250,7 +254,7 @@ export default function App() {
             <strong>ORZO Translation & Interpretation</strong> • Ethiopian Language Interpretation Platform
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]">
-            <span>Amharic • Afaan Oromoo • Tigrinya • Somali • Sidama • Wolaytta</span>
+            <span>Amharic • English • Afaan Oromo • Sidama • Wolaytta • Tigrinya</span>
             <span>•</span>
             <span className="text-blue-700 font-semibold">Institutional Dispatch</span>
           </div>

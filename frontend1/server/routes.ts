@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { db } from './db';
+import { db, INITIAL_LANGUAGES, isSupportedLanguageCode } from './db';
 import {
   InterpretationRequest,
   Assignment,
@@ -10,7 +10,7 @@ import {
   CompletionReport,
   PlatformSettings
 } from './types';
-import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter } from './matchingEngine';
+import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter, interpreterCoversLanguagePair } from './matchingEngine';
 import { schedulePortalPersist } from './postgresStore';
 import { answerSpokenQuestion, askOrzoSupport, identifyAudioLanguage } from './orzoSupportService';
 import { mailConfigured, sendCredentialEmail, sendOrganizationCredentials } from './mail';
@@ -269,6 +269,11 @@ router.post('/languages', (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Language code and name are required' });
   }
 
+  if (!isSupportedLanguageCode(code)) {
+    const names = INITIAL_LANGUAGES.map((language) => language.name).join(', ');
+    return res.status(400).json({ error: `Only these languages can be used: ${names}.` });
+  }
+
   const existing = db.languages.find(l => l.code.toLowerCase() === code.toLowerCase());
   if (existing) {
     return res.status(409).json({ error: 'Language code already exists in catalog' });
@@ -382,8 +387,12 @@ router.post('/interpreters', async (req: Request, res: Response) => {
   if (!password || String(password).length < 6) {
     return res.status(400).json({ error: 'The interpreter needs a password of at least 6 characters.' });
   }
-  if (languageCodes.length === 0) {
-    return res.status(400).json({ error: 'Add at least one language code.' });
+  const unsupportedLanguages = languageCodes.filter((code: string) => !isSupportedLanguageCode(code));
+  if (unsupportedLanguages.length > 0) {
+    return res.status(400).json({ error: 'Use only amh, eng, orm, sid, wal, or tir.' });
+  }
+  if (new Set(languageCodes).size < 2) {
+    return res.status(400).json({ error: 'Add at least two languages. A call is sent only when the interpreter has both the caller language and the staff language.' });
   }
   if (serviceCategories.length === 0) {
     return res.status(400).json({ error: 'Add at least one service category.' });
@@ -465,7 +474,25 @@ router.patch('/interpreters/:id', (req: Request, res: Response) => {
       if (profile.photoUrl) account.avatarUrl = profile.photoUrl;
     }
   } else if (currentUser.role === 'platform_admin') {
-    if (body.supportedLanguages) profile.supportedLanguages = body.supportedLanguages;
+    if (body.supportedLanguages) {
+      const incoming = Array.isArray(body.supportedLanguages) ? body.supportedLanguages : [];
+      const codes = incoming
+        .map((item: { languageCode?: string } | string) => String(typeof item === 'string' ? item : item?.languageCode || '').trim().toLowerCase())
+        .filter(Boolean);
+      if (codes.some((code: string) => !isSupportedLanguageCode(code)) || new Set(codes).size < 2) {
+        return res.status(400).json({ error: 'An interpreter must keep at least two of amh, eng, orm, sid, wal, and tir. Calls match only when both languages are on their profile.' });
+      }
+      profile.supportedLanguages = incoming.map((item: { languageCode?: string; proficiency?: 'native' | 'fluent' | 'professional'; pairDirection?: 'bidirectional' | 'source_to_target' | 'target_to_source' } | string) => {
+        if (typeof item === 'string') {
+          return { languageCode: item.toLowerCase(), proficiency: 'professional' as const, pairDirection: 'bidirectional' as const };
+        }
+        return {
+          languageCode: String(item.languageCode || '').trim().toLowerCase(),
+          proficiency: item.proficiency || 'professional',
+          pairDirection: item.pairDirection || 'bidirectional',
+        };
+      });
+    }
     if (body.serviceCategories) profile.serviceCategories = body.serviceCategories;
     if (body.availability) profile.availability = body.availability;
     if (body.currentWorkstation) profile.currentWorkstation = body.currentWorkstation;
@@ -645,6 +672,17 @@ router.post('/requests', (req: Request, res: Response) => {
   if (!isUnknownLanguage && !sourceLanguage) {
     return res.status(400).json({ error: 'Source language is required or flag as unknown language' });
   }
+  const sourceCode = String(sourceLanguage || '').trim().toLowerCase();
+  const targetCode = String(targetLanguage || '').trim().toLowerCase();
+  if (!isUnknownLanguage && !isSupportedLanguageCode(sourceCode)) {
+    return res.status(400).json({ error: 'Choose a supported caller language.' });
+  }
+  if (!isSupportedLanguageCode(targetCode)) {
+    return res.status(400).json({ error: 'Choose a supported staff language.' });
+  }
+  if (!isUnknownLanguage && sourceCode === targetCode) {
+    return res.status(400).json({ error: 'Caller language and staff language must be different.' });
+  }
   if (!minRoutingContext || minRoutingContext.trim().length < 5) {
     return res.status(400).json({ error: 'Minimum context is required (purpose of interpretation)' });
   }
@@ -657,8 +695,8 @@ router.post('/requests', (req: Request, res: Response) => {
     requesterName: currentUser.fullName,
     requesterPhone: currentUser.phone,
     organizationName: currentUser.organizationName,
-    sourceLanguage: isUnknownLanguage ? 'unknown' : sourceLanguage,
-    targetLanguage: targetLanguage || 'amh',
+    sourceLanguage: isUnknownLanguage ? 'unknown' : sourceCode,
+    targetLanguage: targetCode,
     isUnknownLanguage: !!isUnknownLanguage,
     unknownLanguageNotes: unknownLanguageNotes || '',
     serviceCategory: serviceCategory as ServiceCategory,
@@ -733,6 +771,7 @@ router.post('/requests/:reference/cancel', (req: Request, res: Response) => {
     }
   }
 
+  schedulePortalPersist();
   db.logAudit({
     actorId: currentUser.id,
     actorName: currentUser.fullName,
@@ -1023,6 +1062,10 @@ router.post('/sessions/:id/end', (req: Request, res: Response) => {
     return res.status(404).json({ error: 'Session not found' });
   }
 
+  if (session.status === 'completed' || session.status === 'cancelled') {
+    return res.json({ success: true, session, message: 'Session already ended.' });
+  }
+
   session.status = 'completed';
   session.endedAt = new Date().toISOString();
 
@@ -1054,6 +1097,7 @@ router.post('/sessions/:id/end', (req: Request, res: Response) => {
     securityMetadata: { note: `Concluded by ${currentUser.fullName}` },
   });
 
+  schedulePortalPersist();
   res.json({ success: true, session, message: 'Session concluded. Interpreter completion form pending.' });
 });
 
@@ -1273,6 +1317,9 @@ router.post('/supervisor/assign', (req: Request, res: Response) => {
   if (!interp) {
     return res.status(404).json({ error: 'Interpreter not found' });
   }
+  if (!interpreterCoversLanguagePair(interp, reqItem.sourceLanguage, reqItem.targetLanguage)) {
+    return res.status(400).json({ error: 'This interpreter must have both the caller language and the staff language.' });
+  }
 
   // Manual assignment by coordinator
   const assignment: Assignment = {
@@ -1287,8 +1334,8 @@ router.post('/supervisor/assign', (req: Request, res: Response) => {
   db.assignments.push(assignment);
 
   reqItem.status = 'assigned';
-  reqItem.assignedInterpreterId = interp.id;
-  reqItem.assignedInterpreterName = interp.fullName;
+  reqItem.assignedInterpreterId = undefined;
+  reqItem.assignedInterpreterName = undefined;
   reqItem.updatedAt = new Date().toISOString();
 
   // Create or update session
@@ -1303,8 +1350,8 @@ router.post('/supervisor/assign', (req: Request, res: Response) => {
       lowBandwidthMode: db.settings.telecomLowBandwidthPreset,
       recordingEnabled: false,
       durationSeconds: 0,
-      interpreterId: interp.id,
-      interpreterName: interp.fullName,
+      interpreterId: undefined,
+      interpreterName: undefined,
       clientId: reqItem.requesterId,
       clientName: reqItem.requesterName,
       organizationName: reqItem.organizationName,
@@ -1316,8 +1363,8 @@ router.post('/supervisor/assign', (req: Request, res: Response) => {
     };
     db.sessions.push(session);
   } else {
-    session.interpreterId = interp.id;
-    session.interpreterName = interp.fullName;
+    session.interpreterId = undefined;
+    session.interpreterName = undefined;
     session.status = 'awaiting_acceptance';
     session.authorizedParticipantIds = [reqItem.requesterId, interp.userId];
   }
@@ -1358,7 +1405,14 @@ router.post('/supervisor/resolve-unknown', (req: Request, res: Response) => {
     return res.status(404).json({ error: 'Request not found' });
   }
 
-  reqItem.sourceLanguage = identifiedLanguageCode;
+  if (!isSupportedLanguageCode(identifiedLanguageCode)) {
+    return res.status(400).json({ error: 'Identify the caller language as one of amh, eng, orm, sid, wal, or tir.' });
+  }
+  if (String(identifiedLanguageCode).trim().toLowerCase() === String(reqItem.targetLanguage || '').trim().toLowerCase()) {
+    return res.status(400).json({ error: 'The identified language must be different from the staff language.' });
+  }
+
+  reqItem.sourceLanguage = String(identifiedLanguageCode).trim().toLowerCase();
   reqItem.isUnknownLanguage = false;
   reqItem.unknownLanguageNotes = `${reqItem.unknownLanguageNotes ? reqItem.unknownLanguageNotes + ' | ' : ''}Identified by coordinator: ${coordinatorNotes || 'Confirmed through linguistic assessment'}`;
   reqItem.status = 'matching';
@@ -2049,12 +2103,7 @@ router.get('/waiting-calls', (req: Request, res: Response) => {
     .filter((r) => {
       if (!interp) return false;
       const catMatch = interp.serviceCategories.includes(r.serviceCategory);
-      const langCodes = new Set(interp.supportedLanguages.map((l) => l.languageCode.toLowerCase()));
-      const src = r.sourceLanguage.toLowerCase();
-      const tgt = r.targetLanguage.toLowerCase();
-      const langMatch = r.isUnknownLanguage
-        ? langCodes.has(tgt)
-        : langCodes.has(src) && langCodes.has(tgt);
+      const langMatch = interpreterCoversLanguagePair(interp, r.sourceLanguage, r.targetLanguage);
       return catMatch && langMatch;
     })
     .map((r) => {
@@ -2104,6 +2153,12 @@ router.post('/waiting-calls/:reference/take', (req: Request, res: Response) => {
 
   const interp = db.interpreters.find((i) => i.userId === user.id);
   if (!interp) return res.status(400).json({ error: 'No interpreter profile found.' });
+  if (!interpreterCoversLanguagePair(interp, request.sourceLanguage, request.targetLanguage)) {
+    return res.status(403).json({ error: 'This call is only for an interpreter who has both languages.' });
+  }
+  if (!interp.serviceCategories.includes(request.serviceCategory)) {
+    return res.status(403).json({ error: 'This call is outside your service category.' });
+  }
 
   // Abort interpreter's active session(s) before starting the new session
   let previousSessionId: string | undefined;

@@ -1,4 +1,4 @@
-import { db } from './db';
+import { db, isSupportedLanguageCode } from './db';
 
 const HASAB_CHAT = 'https://api.hasab.ai/api/chat';
 const HASAB_TRANSLATE = 'https://api.hasab.ai/api/translate';
@@ -33,18 +33,14 @@ Platform Architecture & Core Knowledge:
    - Certified Interpreter: Manages verified language pairs and credentials, toggles availability (Available/Busy/Offline), accepts/rejects assignments, conducts interpretation, submits completion reports.
    - Supervisor / Operations Coordinator: Monitors live dispatch queues, resolves unknown-language escalations, manually overrides assignments, reviews flagged or disputed sessions.
    - Platform Administrator: Manages national language catalog, verifies interpreter accreditations, configures timeouts and telecom presets, reviews immutable security audit logs.
-3. Supported Ethiopian Languages in Catalog:
-   - Amharic (አማርኛ) [Ethiopic script] - Variants: Gondar, Wollo, Shewa, Gojjam
-   - Afaan Oromoo [Latin/Qubee script] - Variants: Central (Shewa), Western (Wollega), Eastern (Harar), Southern (Boran)
-   - Tigrinya (ትግርኛ) [Ethiopic script] - Variants: Enderta, Adwa, Agame, Tembien
-   - Somali (Af-Soomaali) [Latin script] - Variants: Ogaden, Jijiga, Shinile
-   - Sidama (Sidaamu Afoo) [Latin script] - Variants: Hawassa, Aleta Wondo, Yirgalem
-   - Wolaytta (Wolayttatto Doonaa) [Latin script] - Variants: Soddo, Areka, Boditi
-   - Gurage (ጉራጊኛ) [Ethiopic script] - Variants: Sebat Bet, Silt'e, Kistane
-   - Afar (Qafaraf) [Latin script]
-   - Hadiyya (Hadiyyisa) [Latin script]
-   - Gamo (Gamotto) [Latin script]
-   - English & Arabic (العربية)
+3. Supported languages, and only these:
+   - Amharic (አማርኛ)
+   - English
+   - Afaan Oromo (Afaan Oromoo)
+   - Sidama (Sidaamu Afoo)
+   - Wolaytta (Wolayttatto)
+   - Tigrinya (ትግርኛ)
+   A call is sent only to an interpreter who has both the caller language and the staff language. An interpreter who has only one of the two is not called.
 4. Critical Safety & Operating Constraints (SRS v1.0):
    - SRS Section 7.2: Urgent medical care or emergency response MUST NEVER be delayed while searching for an interpreter.
    - SRS Section 7.3 & FR-017: If a language is unknown or uncertain, NEVER guess. Escalate directly to a human coordinator.
@@ -62,7 +58,7 @@ Always answer concisely, warmly, and helpfully in the user's language (English, 
 Never mention Gemini, Hasab, Google, or any other model or vendor. You are only ORZO Support.
 `;
 
-const ESTIF_ANSWER = `Estif is the founder and CEO of ORZO Translation. He started the company so hospitals, courts, immigration desks, and public services across Ethiopia can reach an accredited interpreter when a patient, witness, or client does not share the staff member's language. He leads the Ethiopian Language Interpretation Platform: a desk creates a request, ORZO matches a verified interpreter, and the conversation continues by audio, video, or a staff-assisted speakerphone. Under his direction the service keeps two rules. Staff never guess an unknown language, and urgent care is never delayed while an interpreter is being found. The catalog he built the company around includes Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, Wolaytta, and the other languages of Ethiopia.`;
+const ESTIF_ANSWER = `Estif is the founder and CEO of ORZO Translation. He started the company so hospitals, courts, immigration desks, and public services across Ethiopia can reach an accredited interpreter when a patient, witness, or client does not share the staff member's language. He leads the Ethiopian Language Interpretation Platform: a desk creates a request, ORZO matches a verified interpreter, and the conversation continues by audio, video, or a staff-assisted speakerphone. Under his direction the service keeps two rules. Staff never guess an unknown language, and urgent care is never delayed while an interpreter is being found. The catalog is Amharic, English, Afaan Oromo, Sidama, Wolaytta, and Tigrinya. A request goes only to an interpreter who covers both languages on that request.`;
 
 const ORZO_ANSWER = `ORZO Translation is the Ethiopian language interpretation service founded and led by Estif, its CEO. Hospitals, courts, immigration offices, and public desks use it when someone needs a human interpreter. Staff open a request, choose the language or mark it unknown, and ORZO matches a verified interpreter for that language and setting. The session can be audio, video, or a speakerphone at the institution's own terminal. Session recording stays off unless the law allows it and the people in the room consent. If the language is uncertain, the request goes to a coordinator. ORZO does not guess.`;
 
@@ -106,7 +102,6 @@ const LOCALE_NAME: Record<string, { name: string; hasab: string; script: boolean
   am: { name: 'Amharic', hasab: 'amh', script: true },
   om: { name: 'Afaan Oromoo', hasab: 'orm', script: false },
   ti: { name: 'Tigrinya', hasab: 'tig', script: true },
-  so: { name: 'Somali', hasab: 'som', script: false },
   en: { name: 'English', hasab: 'eng', script: false },
 };
 
@@ -428,18 +423,18 @@ function cannedSample(sampleId?: string): AudioIdentificationResult | null {
     };
   }
 
-  if (sampleId === 'somali_sample') {
+  if (sampleId === 'english_sample') {
     return {
-      identifiedLanguageCode: 'som',
-      languageName: 'Somali',
-      nativeName: 'Af-Soomaali',
+      identifiedLanguageCode: 'eng',
+      languageName: 'English',
+      nativeName: 'English',
       script: 'Latin',
-      dialectVariant: 'Jijiga / Eastern Somali regional dialect',
-      confidencePercent: 93,
-      transcriptSnippet: '"Maxaa dhacay? Qoyskaygu xuduudka ayay joogaan, caawimaad baan u baahanahay..." (What happened? My family is at the border, I need assistance...)',
-      linguisticCharacteristics: 'Lowland East Cushitic, distinctive uvular [q] and pharyngeal [x, c] sounds with Somali intake syntax.',
+      dialectVariant: 'Institutional English',
+      confidencePercent: 97,
+      transcriptSnippet: '"Hello, I need help understanding the doctor."',
+      linguisticCharacteristics: 'English used by hospital, court, and partner staff.',
       highStakesWarning: false,
-      recommendedAction: 'Ready to connect Somali humanitarian/medical interpreter.',
+      recommendedAction: 'Ready to connect an interpreter who covers English and the caller language.',
       engine: 'sample',
     };
   }
@@ -505,7 +500,9 @@ If you are not sure, set confidencePercent below 60, highStakesWarning true, and
         ],
       });
       const parsed = parseLanguageJson(response.text || '');
-      if (parsed) return { ...parsed, engine: transcript ? 'hasab+gemini' : 'gemini', transcriptSnippet: parsed.transcriptSnippet || transcript };
+      if (parsed && isSupportedLanguageCode(parsed.identifiedLanguageCode)) {
+        return { ...parsed, engine: transcript ? 'hasab+gemini' : 'gemini', transcriptSnippet: parsed.transcriptSnippet || transcript };
+      }
     }
   } catch (error) {
     console.warn('Gemini audio identification failed:', error instanceof Error ? error.message : error);
@@ -515,7 +512,9 @@ If you are not sure, set confidencePercent below 60, highStakesWarning true, and
     try {
       const classified = await askHasab(`${instruction}\n${notes}`);
       const parsed = parseLanguageJson(classified);
-      if (parsed) return { ...parsed, engine: 'hasab', transcriptSnippet: parsed.transcriptSnippet || transcript };
+      if (parsed && isSupportedLanguageCode(parsed.identifiedLanguageCode)) {
+        return { ...parsed, engine: 'hasab', transcriptSnippet: parsed.transcriptSnippet || transcript };
+      }
     } catch (error) {
       console.warn('Hasab language classification failed:', error instanceof Error ? error.message : error);
     }

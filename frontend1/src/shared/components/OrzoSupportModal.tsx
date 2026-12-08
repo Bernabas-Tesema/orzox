@@ -42,7 +42,6 @@ const REPLY_LANGUAGES = [
   { code: 'am', label: 'አማርኛ' },
   { code: 'om', label: 'Afaan Oromoo' },
   { code: 'ti', label: 'ትግርኛ' },
-  { code: 'so', label: 'Af-Soomaali' },
 ];
 
 interface Message {
@@ -657,7 +656,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                 {[
                   { id: 'oromo_sample', name: 'Afaan Oromoo', sub: 'Clinical Triage Sample' },
                   { id: 'tigrinya_sample', name: 'Tigrinya (ትግርኛ)', sub: 'Court Hearing Sample' },
-                  { id: 'somali_sample', name: 'Somali', sub: 'Civil Intake Sample' },
+                  { id: 'english_sample', name: 'English', sub: 'Institutional Intake Sample' },
                   { id: 'sidama_sample', name: 'Sidama', sub: 'Regional Center Sample' },
                 ].map((sample) => (
                   <button

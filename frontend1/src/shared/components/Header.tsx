@@ -158,7 +158,6 @@ export const Header: React.FC<HeaderProps> = ({
               <option value="am">አማርኛ (Amharic)</option>
               <option value="om">Afaan Oromoo</option>
               <option value="ti">ትግርኛ (Tigrinya)</option>
-              <option value="so">Af-Soomaali</option>
             </select>
 
             {/* Notifications Button */}

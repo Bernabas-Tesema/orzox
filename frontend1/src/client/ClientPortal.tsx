@@ -422,7 +422,9 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                           </div>
                           <p className="mt-3 text-sm leading-relaxed text-slate-600">{req.minRoutingContext}</p>
                           <p className="mt-2 text-sm font-semibold text-slate-800">
-                            {req.assignedInterpreterName ? `Interpreter: ${req.assignedInterpreterName}` : 'Waiting for an interpreter'}
+                            {['in_session', 'completed'].includes(req.status) && req.assignedInterpreterName
+                              ? req.assignedInterpreterName
+                              : 'Interpreter'}
                           </p>
                           <div className="mt-4 flex items-center gap-2">
                             {req.status === 'matching' && (

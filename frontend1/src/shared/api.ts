@@ -28,6 +28,7 @@ function authHeader(): Record<string, string> {
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${endpoint}`, {
+    cache: 'no-store',
     headers: {
       'Content-Type': 'application/json',
       ...authHeader(),

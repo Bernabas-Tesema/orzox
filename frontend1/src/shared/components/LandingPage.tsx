@@ -95,7 +95,7 @@ const services = [
 const steps = [
   {
     title: 'Select Ethiopian languages',
-    text: 'Pick the speaker’s language (such as Afaan Oromoo, Amharic, Tigrinya, Somali, Sidama, or Wolaytta) and staff language.',
+    text: 'Pick the speaker’s language and the staff language. Both must be one of Amharic, English, Afaan Oromo, Sidama, Wolaytta, or Tigrinya.',
   },
   {
     title: 'Send your request',
@@ -109,19 +109,17 @@ const steps = [
 
 const ethiopianLanguages = [
   { name: 'Amharic', native: 'አማርኛ', region: 'Federal / Nationwide', speakers: 'Working language across federal & regional institutions' },
-  { name: 'Afaan Oromoo', native: 'Oromiffa', region: 'Oromia & Addis Ababa', speakers: 'Healthcare, courts, education & public service desks' },
-  { name: 'Tigrinya', native: 'ትግርኛ', region: 'Tigray & Northern Desks', speakers: 'Hospitals, legal aid & community services' },
-  { name: 'Somali', native: 'Af-Soomaali', region: 'Somali Region & Dire Dawa', speakers: 'Clinics, humanitarian & cross-border desks' },
+  { name: 'English', native: 'English', region: 'Institutional & Medical', speakers: 'Referral hospitals, NGOs & international partners' },
+  { name: 'Afaan Oromo', native: 'Afaan Oromoo', region: 'Oromia & Addis Ababa', speakers: 'Healthcare, courts, education & public service desks' },
   { name: 'Sidama', native: 'Sidaamu Afoo', region: 'Sidama Region', speakers: 'Hawassa & regional hospitals, schools & offices' },
   { name: 'Wolaytta', native: 'Wolayttatto', region: 'South Ethiopia', speakers: 'Regional clinics, courts & community outreach' },
-  { name: 'English', native: 'English', region: 'Institutional & Medical', speakers: 'Referral hospitals, NGOs & international partners' },
-  { name: 'Arabic', native: 'العربية', region: 'Regional & Diplomatic', speakers: 'Travel, diplomatic & humanitarian support' },
+  { name: 'Tigrinya', native: 'ትግርኛ', region: 'Tigray & Northern Desks', speakers: 'Hospitals, legal aid & community services' },
 ];
 
 const questions = [
   {
     q: 'Which Ethiopian languages are supported on ORZO?',
-    a: 'ORZO supports Amharic (አማርኛ), Afaan Oromoo, Tigrinya (ትግርኛ), Af-Soomaali, Sidaamu Afoo, Wolayttatto, English, and Arabic — with dialect escalation when needed.',
+    a: 'ORZO uses only Amharic (አማርኛ), English, Afaan Oromo (Afaan Oromoo), Sidama (Sidaamu Afoo), Wolaytta (Wolayttatto), and Tigrinya (ትግርኛ). A call reaches an interpreter only when that person has both the caller language and the staff language.',
   },
   {
     q: 'Does it work on slower mobile networks in Ethiopia?',
@@ -494,7 +492,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   </h1>
 
                   <p className="mx-auto lg:mx-0 mt-6 max-w-xl text-base sm:text-lg leading-8 text-white/75">
-                    Real-time Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, and Wolaytta interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
+                    Real-time Amharic, English, Afaan Oromo, Sidama, Wolaytta, and Tigrinya interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
                   </p>
 
                   <div className="mt-9 mx-auto lg:mx-0 flex w-full max-w-sm sm:max-w-none flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3">
@@ -1057,7 +1055,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 </div>
               </div>
               <p className="mt-5 text-sm leading-6 text-white/60">
-                Real-time Amharic, Afaan Oromoo, Tigrinya, Somali, Sidama, and Wolaytta interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
+                Real-time Amharic, English, Afaan Oromo, Sidama, Wolaytta, and Tigrinya interpretation for Ethiopian hospitals, courts, public offices, and humanitarian teams.
               </p>
             </div>
 

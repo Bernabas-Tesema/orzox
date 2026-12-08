@@ -15,18 +15,57 @@ import {
   ChevronDown,
   Check,
   Search,
-  Languages,
   Globe,
-  Users,
-  User as UserIcon,
   FileText,
   MessageSquare,
   Link2,
   Headphones,
-  ArrowLeftRight,
   PhoneOff
 } from 'lucide-react';
-import { workplaceContext, workplaceLanguageLabel, workplaceOf } from '../shared/workplace';
+import { workplaceContext, workplaceOf } from '../shared/workplace';
+
+function EthiopiaFlag({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 30 20" className={className} aria-hidden>
+      <rect width="30" height="6.67" fill="#078930" />
+      <rect y="6.67" width="30" height="6.66" fill="#FCDD09" />
+      <rect y="13.33" width="30" height="6.67" fill="#DA121A" />
+      <circle cx="15" cy="10" r="4.1" fill="#0F47AF" />
+      <path
+        d="M15 6.6l.9 2.55h2.7l-2.18 1.58.83 2.55L15 11.7l-2.25 1.58.83-2.55-2.18-1.58h2.7z"
+        fill="#FCDD09"
+      />
+    </svg>
+  );
+}
+
+function LanguageGlyph({ code }: { code: string }) {
+  if (code === 'eng') {
+    return <Globe className="h-[18px] w-[18px] text-slate-600" strokeWidth={1.75} />;
+  }
+  if (code === 'unknown') {
+    return (
+      <span className="inline-flex h-5 w-7 items-center justify-center rounded-[3px] bg-slate-200 text-[11px] font-bold text-slate-600">
+        ?
+      </span>
+    );
+  }
+  return <EthiopiaFlag className="h-5 w-7 rounded-[3px] shadow-sm ring-1 ring-black/15" />;
+}
+
+const metalPillClass =
+  'flex h-[46px] w-full items-center gap-2 rounded-full bg-gradient-to-b from-[#fbfcfe] via-[#e6edf4] to-[#c5d0dc] pl-2.5 pr-1.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(15,23,42,0.1),0_8px_16px_rgba(0,0,0,0.28)] ring-1 ring-white/80 cursor-pointer';
+
+function SwapArrows({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M8 7.2a6.2 6.2 0 0 1 9.2 2.1" />
+      <path d="M15.2 6.1 17.6 9.4 14.2 10.2" />
+      <path d="M16 16.8a6.2 6.2 0 0 1-9.2-2.1" />
+      <path d="M8.8 17.9 6.4 14.6 9.8 13.8" />
+    </svg>
+  );
+}
 
 // ── Waiting / searching state component ──────────────────────────────────────
 interface WaitingStateProps {
@@ -170,8 +209,16 @@ function WaitingState({
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Connected
             </span>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">Interpreter ready</h2>
-            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-white/60">Your interpreter accepted the request and is waiting in the room.</p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">
+              {ringingRequest.status === 'in_session' && ringingRequest.assignedInterpreterName
+                ? ringingRequest.assignedInterpreterName
+                : 'Interpreter'}
+            </h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-white/60">
+              {ringingRequest.status === 'in_session' && ringingRequest.assignedInterpreterName
+                ? 'Accepted the request and is waiting in the room.'
+                : 'Waiting for the interpreter to accept.'}
+            </p>
             <button
               type="button"
               onClick={() => onJoinSession(ringingRequest.activeSessionId!)}
@@ -370,19 +417,25 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
   };
 
   const [sourceOpen, setSourceOpen] = useState(false);
+  const [targetOpen, setTargetOpen] = useState(false);
   const [sourceSearch, setSourceSearch] = useState('');
   const sourceDropdownRef = useRef<HTMLDivElement | null>(null);
+  const targetDropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!sourceOpen) return;
+    if (!sourceOpen && !targetOpen) return;
     const onOutside = (e: MouseEvent) => {
-      if (sourceDropdownRef.current && !sourceDropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (sourceDropdownRef.current && !sourceDropdownRef.current.contains(target)) {
         setSourceOpen(false);
+      }
+      if (targetDropdownRef.current && !targetDropdownRef.current.contains(target)) {
+        setTargetOpen(false);
       }
     };
     document.addEventListener('mousedown', onOutside);
     return () => document.removeEventListener('mousedown', onOutside);
-  }, [sourceOpen]);
+  }, [sourceOpen, targetOpen]);
 
   const activeLanguages = languages.filter((l) => l.isActive);
   const filteredSourceLanguages = activeLanguages.filter((lang) => {
@@ -396,25 +449,28 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
     );
   });
   const selectedSourceObj = activeLanguages.find((l) => l.code === sourceLanguage);
-  const selectedSourceLabel =
+  const selectedTargetObj = activeLanguages.find((l) => l.code === targetLanguage);
+  const sourcePillName =
     sourceLanguage === 'unknown'
-      ? 'Uncertain / Other Dialect'
-      : selectedSourceObj
-        ? `${selectedSourceObj.name} (${selectedSourceObj.nativeName})`
-        : sourceLanguage.toUpperCase();
-  const staffLanguageOptions = [
-    { code: 'amh', label: 'Amharic (አማርኛ)' },
-    { code: 'eng', label: 'English' },
-    { code: 'orm', label: 'Oromo (Afaan Oromoo)' },
-    { code: 'tir', label: 'Tigrinya (ትግርኛ)' },
-  ].filter((opt) => opt.code !== sourceLanguage);
+      ? 'Other'
+      : selectedSourceObj?.name || sourceLanguage.toUpperCase();
+  const targetPillName = selectedTargetObj?.name || targetLanguage.toUpperCase();
+  const targetLanguageOptions = activeLanguages.filter((lang) => lang.code !== sourceLanguage);
 
   const handleSourceLanguageChange = (nextSource: string) => {
     setSourceLanguage(nextSource);
     if (nextSource === targetLanguage) {
-      const fallback = ['amh', 'eng', 'orm', 'tir'].find((code) => code !== nextSource);
-      if (fallback) setTargetLanguage(fallback);
+      const fallback = activeLanguages.find((lang) => lang.code !== nextSource);
+      if (fallback) setTargetLanguage(fallback.code);
     }
+  };
+
+  const swapLanguages = () => {
+    if (sourceLanguage === 'unknown') return;
+    setSourceLanguage(targetLanguage);
+    setTargetLanguage(sourceLanguage);
+    setSourceOpen(false);
+    setTargetOpen(false);
   };
 
   // Derive active request from server state — this means the ringing page
@@ -661,118 +717,159 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
         ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Languages Row */}
-          <div className="relative grid gap-5 sm:grid-cols-2 sm:gap-8">
-            <span aria-hidden className="pointer-events-none absolute left-1/2 top-[3.15rem] z-10 hidden h-8 w-8 -translate-x-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm sm:flex">
-              <ArrowLeftRight className="h-3.5 w-3.5" />
-            </span>
-            {/* Patient Language Searchable Dropdown */}
-            <div ref={sourceDropdownRef} className="relative">
-              <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-800 mb-2.5">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                  <UserIcon className="w-3.5 h-3.5" />
-                </span>
-                <span>{workplaceLanguageLabel(workplace)}</span>
-              </label>
-              <button
-                type="button"
-                onClick={() => setSourceOpen((o) => !o)}
-                className="w-full h-12 pl-10 pr-9 text-left text-sm font-semibold border border-slate-200 hover:border-slate-300 rounded-xl bg-white text-slate-900 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition cursor-pointer truncate relative"
-              >
-                <Globe className="w-4 h-4 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
-                <span className="truncate block">{selectedSourceLabel}</span>
-                <ChevronDown className={`w-4 h-4 text-slate-500 absolute right-3 top-4 transition-transform ${sourceOpen ? 'rotate-180' : ''}`} />
-              </button>
+          <div className="rounded-[22px] bg-[radial-gradient(ellipse_at_18%_0%,rgba(255,255,255,0.22),transparent_46%),linear-gradient(180deg,#4b8fd0_0%,#2d6aa8_100%)] px-3 py-3.5 sm:px-4 sm:py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto] items-end gap-x-2 gap-y-2 sm:gap-x-3">
+              <p className="col-start-1 row-start-1 text-[13px] sm:text-[15px] font-medium text-white">From Language</p>
+              <p className="col-start-3 row-start-1 text-[13px] sm:text-[15px] font-medium text-white">To Language</p>
 
-              <AnimatePresence>
-                {sourceOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                    transition={{ duration: 0.15 }}
-                    className="absolute left-0 right-0 mt-1.5 z-40 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
-                  >
-                    <div className="p-2 border-b border-slate-100 bg-slate-50/70">
-                      <div className="relative">
-                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-                        <input
-                          type="text"
-                          autoFocus
-                          value={sourceSearch}
-                          onChange={(e) => setSourceSearch(e.target.value)}
-                          placeholder="Search language..."
-                          className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
+              <div ref={sourceDropdownRef} className="relative col-start-1 row-start-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSourceOpen((open) => !open);
+                    setTargetOpen(false);
+                  }}
+                  className={metalPillClass}
+                  aria-haspopup="listbox"
+                  aria-expanded={sourceOpen}
+                >
+                  <LanguageGlyph code={sourceLanguage} />
+                  <span className="min-w-0 flex-1 truncate text-[14px] sm:text-[15px] font-semibold text-slate-800">{sourcePillName}</span>
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-b from-[#d7dee7] to-[#b4c0cd] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(0,0,0,0.16)]">
+                    <ChevronDown className={`h-4 w-4 text-slate-700 transition-transform ${sourceOpen ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+                <AnimatePresence>
+                  {sourceOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute left-0 right-0 mt-1.5 z-40 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
+                    >
+                      <div className="p-2 border-b border-slate-100 bg-slate-50/70">
+                        <div className="relative">
+                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                          <input
+                            type="text"
+                            autoFocus
+                            value={sourceSearch}
+                            onChange={(e) => setSourceSearch(e.target.value)}
+                            placeholder="Search language..."
+                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
-                      {filteredSourceLanguages.map((lang) => {
-                        const selected = lang.code === sourceLanguage;
-                        return (
+                      <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
+                        {filteredSourceLanguages.map((lang) => {
+                          const selected = lang.code === sourceLanguage;
+                          return (
+                            <button
+                              key={lang.code}
+                              type="button"
+                              onClick={() => {
+                                handleSourceLanguageChange(lang.code);
+                                setSourceOpen(false);
+                                setSourceSearch('');
+                              }}
+                              className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                                selected ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
+                              }`}
+                            >
+                              <LanguageGlyph code={lang.code} />
+                              <span className="min-w-0 flex-1 truncate">{lang.name} ({lang.nativeName})</span>
+                              {selected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                        {('uncertain / other dialect'.includes(sourceSearch.trim().toLowerCase()) || !sourceSearch.trim()) && (
                           <button
-                            key={lang.code}
                             type="button"
                             onClick={() => {
-                              handleSourceLanguageChange(lang.code);
+                              handleSourceLanguageChange('unknown');
                               setSourceOpen(false);
                               setSourceSearch('');
                             }}
-                            className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between cursor-pointer transition-colors ${
-                              selected ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
+                            className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                              sourceLanguage === 'unknown' ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
                             }`}
                           >
-                            <span className="truncate">{lang.name} ({lang.nativeName})</span>
-                            {selected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                            <LanguageGlyph code="unknown" />
+                            <span className="min-w-0 flex-1 truncate">Uncertain / Other Dialect</span>
+                            {sourceLanguage === 'unknown' && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
                           </button>
-                        );
-                      })}
-                      {('uncertain / other dialect'.includes(sourceSearch.trim().toLowerCase()) || !sourceSearch.trim()) && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleSourceLanguageChange('unknown');
-                            setSourceOpen(false);
-                            setSourceSearch('');
-                          }}
-                          className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between cursor-pointer transition-colors ${
-                            sourceLanguage === 'unknown' ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
-                          }`}
-                        >
-                          <span>Uncertain / Other Dialect</span>
-                          {sourceLanguage === 'unknown' && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
-                        </button>
-                      )}
-                      {filteredSourceLanguages.length === 0 && !'uncertain / other dialect'.includes(sourceSearch.trim().toLowerCase()) && (
-                        <p className="px-3 py-3 text-xs text-slate-400 text-center">No matching language found.</p>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+                        )}
+                        {filteredSourceLanguages.length === 0 && !'uncertain / other dialect'.includes(sourceSearch.trim().toLowerCase()) && (
+                          <p className="px-3 py-3 text-xs text-slate-400 text-center">No matching language found.</p>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-            {/* Staff Language Dropdown */}
-            <div>
-              <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-800 mb-2.5">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                  <Users className="w-3.5 h-3.5" />
-                </span>
-                <span>Staff Language</span>
-              </label>
-              <div className="relative">
-                <Languages className="w-4 h-4 text-slate-500 absolute left-3.5 top-4 pointer-events-none" />
-                <select
-                  value={targetLanguage}
-                  onChange={(e) => setTargetLanguage(e.target.value)}
-                  className="w-full h-12 pl-10 pr-9 text-sm font-semibold border border-slate-200 hover:border-slate-300 rounded-xl bg-white text-slate-900 appearance-none focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 transition cursor-pointer"
+              <button
+                type="button"
+                onClick={swapLanguages}
+                disabled={sourceLanguage === 'unknown'}
+                aria-label="Swap languages"
+                className="col-start-2 row-start-2 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full bg-gradient-to-b from-[#f7f9fc] via-[#dfe6ee] to-[#b7c3d0] text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_12px_rgba(0,0,0,0.28)] ring-1 ring-white/70 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <SwapArrows className="h-5 w-5" />
+              </button>
+
+              <div ref={targetDropdownRef} className="relative col-start-3 row-start-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTargetOpen((open) => !open);
+                    setSourceOpen(false);
+                  }}
+                  className={metalPillClass}
+                  aria-haspopup="listbox"
+                  aria-expanded={targetOpen}
                 >
-                  {staffLanguageOptions.map((opt) => (
-                    <option key={opt.code} value={opt.code} className="bg-white text-slate-900">
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-4 pointer-events-none" />
+                  <LanguageGlyph code={targetLanguage} />
+                  <span className="min-w-0 flex-1 truncate text-[14px] sm:text-[15px] font-semibold text-slate-800">{targetPillName}</span>
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-b from-[#d7dee7] to-[#b4c0cd] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-1px_1px_rgba(0,0,0,0.16)]">
+                    <ChevronDown className={`h-4 w-4 text-slate-700 transition-transform ${targetOpen ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+                <AnimatePresence>
+                  {targetOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute left-0 right-0 mt-1.5 z-40 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
+                    >
+                      <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
+                        {targetLanguageOptions.map((lang) => {
+                          const selected = lang.code === targetLanguage;
+                          return (
+                            <button
+                              key={lang.code}
+                              type="button"
+                              onClick={() => {
+                                setTargetLanguage(lang.code);
+                                setTargetOpen(false);
+                              }}
+                              className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                                selected ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
+                              }`}
+                            >
+                              <LanguageGlyph code={lang.code} />
+                              <span className="min-w-0 flex-1 truncate">{lang.name} ({lang.nativeName})</span>
+                              {selected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </div>

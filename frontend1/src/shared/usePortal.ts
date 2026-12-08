@@ -364,6 +364,26 @@ export function usePortal() {
     }
   }, [requests, currentUser, loading]);
 
+  // If the other person ends or cancels, leave the call screen and open the next page.
+  useEffect(() => {
+    if (!currentUser || !activeSessionRoomId) return;
+    const request = requests.find((item) => item.activeSessionId === activeSessionRoomId);
+    const session = sessions.find((item) => item.id === activeSessionRoomId);
+    const requestEnded = Boolean(request && ['completed', 'cancelled'].includes(request.status));
+    const sessionEnded = Boolean(session && ['completed', 'cancelled', 'expired'].includes(session.status));
+    if (!requestEnded && !sessionEnded) return;
+    if (endedBySelfRef.current === activeSessionRoomId) return;
+    const sessionId = activeSessionRoomId;
+    setActiveSessionRoomId(null);
+    if (currentUser.role === 'client' && request?.status === 'completed') {
+      setFeedbackModalSessionId(sessionId);
+    }
+    if (currentUser.role === 'interpreter' && (request?.status === 'completed' || session?.status === 'completed')) {
+      setCompletionModalSessionId(sessionId);
+      setPendingCompletionSessionIds((prev) => (prev.includes(sessionId) ? prev : [...prev, sessionId]));
+    }
+  }, [currentUser, requests, sessions, activeSessionRoomId]);
+
   const handleSwitchUser = async (userId: string) => {
     try {
       setLoading(true);

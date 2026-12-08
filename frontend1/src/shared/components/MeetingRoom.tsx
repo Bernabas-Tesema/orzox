@@ -31,6 +31,19 @@ interface ParticipantInfo {
   isMuted: boolean;
 }
 
+/** Equal columns and rows so every person stays the same size and fits on one screen. */
+function meetingGrid(count: number) {
+  if (count <= 1) return { cols: 1, rows: 1 };
+  if (count === 2) return { cols: 2, rows: 1 };
+  if (count <= 4) return { cols: 2, rows: 2 };
+  if (count <= 6) return { cols: 3, rows: 2 };
+  if (count <= 9) return { cols: 3, rows: 3 };
+  if (count <= 12) return { cols: 4, rows: 3 };
+  if (count <= 16) return { cols: 4, rows: 4 };
+  const cols = Math.ceil(Math.sqrt(count));
+  return { cols, rows: Math.ceil(count / cols) };
+}
+
 interface MeetingRoomProps {
   meeting: Meeting;
   currentUser: User;
@@ -397,16 +410,10 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
     name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || '?';
   const isHost = meeting.creatorId === currentUser.id;
   const total = participants.length + 1;
-  const gridClass =
-    total === 1
-      ? 'grid-cols-1 max-w-4xl'
-      : total === 2
-        ? 'grid-cols-1 md:grid-cols-2 max-w-6xl'
-        : total <= 4
-          ? 'grid-cols-1 sm:grid-cols-2 max-w-6xl'
-          : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-[1380px]';
+  const { cols, rows } = meetingGrid(total);
+  const compact = total > 4;
   const tileClass =
-    'relative aspect-video w-full overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40';
+    'relative h-full min-h-0 w-full min-w-0 overflow-hidden rounded-2xl bg-[#13302f] ring-1 ring-white/10';
   const avatarBg = ['from-[#4f9b96] to-[#1f4a48]', 'from-[#7fbbb6] to-[#245b58]', 'from-[#8E989E] to-[#4b5563]', 'from-[#3a8580] to-[#13302f]'];
   const ctrlBase = 'flex h-12 w-12 items-center justify-center rounded-full transition-all cursor-pointer';
 
@@ -478,9 +485,15 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
         </div>
       )}
 
-      {/* Participant Grid */}
-      <div className="relative z-10 flex flex-1 items-center overflow-auto p-3 sm:p-6">
-        <div className={`mx-auto grid w-full gap-3 sm:gap-4 ${gridClass}`}>
+      {/* Participant Grid — every tile shares the same cell, and the grid shrinks to fit the screen */}
+      <div className="relative z-10 min-h-0 flex-1 overflow-hidden p-2 sm:p-4">
+        <div
+          className="grid h-full w-full min-h-0 gap-2 sm:gap-3"
+          style={{
+            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+          }}
+        >
           {/* Local participant tile */}
           <div className={tileClass}>
             <video
@@ -488,11 +501,11 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
               autoPlay
               playsInline
               muted
-              className="absolute inset-0 h-full w-full object-cover -scale-x-100"
+              className="absolute inset-0 h-full w-full object-contain -scale-x-100"
             />
             {isVideoOff && (
               <div className="absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.45),#0f2524_70%)]">
-                <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[0]} text-2xl font-bold ring-4 ring-white/10`}>
+                <span className={`flex items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[0]} font-bold ring-4 ring-white/10 ${compact ? 'h-12 w-12 text-base' : 'h-20 w-20 text-2xl'}`}>
                   {initialsOf(currentUser.fullName)}
                 </span>
               </div>
@@ -501,9 +514,9 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
             {isHost && (
               <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f]">Host</span>
             )}
-            <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-black/45 py-1.5 pl-1.5 pr-3.5 text-sm font-medium backdrop-blur-md">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(currentUser.fullName)}</span>
-              <span className="max-w-[12rem] truncate">{currentUser.fullName} (You)</span>
+            <div className={`absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/45 py-1 pl-1 pr-2.5 font-medium backdrop-blur-md ${compact ? 'text-[11px]' : 'bottom-3 left-3 text-sm'}`}>
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(currentUser.fullName)}</span>
+              <span className="truncate">{currentUser.fullName} (You)</span>
               {isMuted ? <MicOff className="h-3.5 w-3.5 text-red-400" /> : <Mic className="h-3.5 w-3.5 text-emerald-300" />}
             </div>
           </div>
@@ -516,13 +529,13 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
                 ref={(el) => onRemoteVideoMount(p.identity, el)}
                 autoPlay
                 playsInline
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-contain"
               />
 
               {/* Avatar overlay when no video */}
               {!p.hasVideo && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.35),#0f2524_70%)]">
-                  <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[(index + 1) % avatarBg.length]} text-2xl font-bold ring-4 ring-white/10`}>
+                  <span className={`flex items-center justify-center rounded-full bg-gradient-to-br ${avatarBg[(index + 1) % avatarBg.length]} font-bold ring-4 ring-white/10 ${compact ? 'h-12 w-12 text-base' : 'h-20 w-20 text-2xl'}`}>
                     {initialsOf(p.name)}
                   </span>
                 </div>
@@ -532,9 +545,9 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
               {p.identity === meeting.creatorId && (
                 <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f]">Host</span>
               )}
-              <div className="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-black/45 py-1.5 pl-1.5 pr-3.5 text-sm font-medium backdrop-blur-md">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(p.name)}</span>
-                <span className="max-w-[12rem] truncate">{p.name}</span>
+              <div className={`absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/45 py-1 pl-1 pr-2.5 font-medium backdrop-blur-md ${compact ? 'text-[11px]' : 'bottom-3 left-3 text-sm'}`}>
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(p.name)}</span>
+                <span className="truncate">{p.name}</span>
                 {p.isMuted ? <MicOff className="h-3.5 w-3.5 text-red-400" /> : <Mic className="h-3.5 w-3.5 text-emerald-300" />}
               </div>
             </div>
