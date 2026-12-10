@@ -100,9 +100,18 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
     setPhotoUrl(profile.photoUrl || '');
   }, [profile?.id]);
 
-  // Server already scopes /assignments to this interpreter — do not re-filter by id
-  // (id mismatches previously hid the incoming ring UI).
-  const pendingAssignment = assignments.find((item) => item.outcome === 'pending');
+  const coversThisCall = (request: InterpretationRequest | undefined) => {
+    if (!profile || !request || request.isUnknownLanguage) return false;
+    const codes = new Set(profile.supportedLanguages.map((item) => item.languageCode.toLowerCase()));
+    const source = String(request.sourceLanguage || '').trim().toLowerCase();
+    const target = String(request.targetLanguage || '').trim().toLowerCase();
+    if (!source || !target || source === target || source === 'unknown' || target === 'unknown') return false;
+    return profile.serviceCategories.includes(request.serviceCategory) && codes.has(source) && codes.has(target);
+  };
+  const pendingAssignment = assignments.find((item) => {
+    if (item.outcome !== 'pending') return false;
+    return coversThisCall(requests.find((row) => row.reference === item.requestReference));
+  });
   const [now, setNow] = useState(Date.now());
   const expiredFor = useRef<string | null>(null);
   const timeLeft = pendingAssignment

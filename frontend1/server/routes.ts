@@ -10,7 +10,7 @@ import {
   CompletionReport,
   PlatformSettings
 } from './types';
-import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter, interpreterCoversLanguagePair, interpreterUserInGroupCall, shiftCallsOffGroupInterpreter } from './matchingEngine';
+import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter, interpreterCoversLanguagePair, interpreterMatchesRequest, interpreterUserInGroupCall, shiftCallsOffGroupInterpreter } from './matchingEngine';
 import { schedulePortalPersist } from './postgresStore';
 import { isWorkplace } from './workplace';
 import { answerSpokenQuestion, askOrzoSupport, identifyAudioLanguage } from './orzoSupportService';
@@ -722,7 +722,9 @@ router.post('/requests', (req: Request, res: Response) => {
     targetLanguage: targetCode,
     isUnknownLanguage: !!isUnknownLanguage,
     unknownLanguageNotes: unknownLanguageNotes || '',
-    serviceCategory: serviceCategory as ServiceCategory,
+    serviceCategory: (currentUser?.role === 'client'
+      ? (currentUser.workplace || db.workplaceFor(currentUser.organizationName))
+      : serviceCategory) as ServiceCategory,
     urgency: (urgency as UrgencyLevel) || 'standard',
     modality: (modality as CommunicationMode) || 'audio',
     scheduleType: (scheduleType as ScheduleType) || 'immediate',
@@ -822,7 +824,22 @@ router.get('/assignments', (req: Request, res: Response) => {
 
   let list = db.assignments;
   if (currentUser.role === 'interpreter' && interpProfile) {
-    list = list.filter(a => a.interpreterId === interpProfile.id);
+    const mismatched = new Set<string>();
+    list = list.filter((assignment) => {
+      if (assignment.interpreterId !== interpProfile.id) return false;
+      if (assignment.outcome !== 'pending') return true;
+      const requestItem = db.requests.find((item) => item.reference === assignment.requestReference);
+      if (requestItem && interpreterMatchesRequest(interpProfile, requestItem)) return true;
+      assignment.outcome = 'reassigned';
+      assignment.response = 'rejected';
+      assignment.respondedAt = new Date().toISOString();
+      assignment.rejectionReason = 'Interpreter does not have this domain and both languages.';
+      mismatched.add(assignment.requestReference);
+      return false;
+    });
+    for (const reference of mismatched) dispatchRequest(reference);
+  } else if (currentUser.role === 'interpreter') {
+    list = [];
   }
 
   res.json({ assignments: list });
@@ -1353,8 +1370,8 @@ router.post('/supervisor/assign', (req: Request, res: Response) => {
   if (!interp) {
     return res.status(404).json({ error: 'Interpreter not found' });
   }
-  if (!interpreterCoversLanguagePair(interp, reqItem.sourceLanguage, reqItem.targetLanguage)) {
-    return res.status(400).json({ error: 'This interpreter must have both the caller language and the staff language.' });
+  if (!interpreterMatchesRequest(interp, reqItem)) {
+    return res.status(400).json({ error: 'This interpreter must have the service and both the caller language and the staff language.' });
   }
 
   // Manual assignment by coordinator

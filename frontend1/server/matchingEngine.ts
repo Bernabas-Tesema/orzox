@@ -148,6 +148,11 @@ function servesDomain(interpreter: InterpreterProfile, request: InterpretationRe
   return interpreterCoversLanguagePair(interpreter, request.sourceLanguage, request.targetLanguage);
 }
 
+/** A one-to-one call requires this interpreter's domain and both the from-language and the to-language. */
+export function interpreterMatchesRequest(interpreter: InterpreterProfile, request: InterpretationRequest) {
+  return servesDomain(interpreter, request);
+}
+
 function domainInterpreters(request: InterpretationRequest) {
   return db.interpreters.filter((interpreter) => servesDomain(interpreter, request));
 }
@@ -189,6 +194,7 @@ function interpretersToRing(request: InterpretationRequest) {
 }
 
 function ringInterpreter(req: InterpretationRequest, candidate: InterpreterProfile, session: InterpretationSession | undefined, reason: string) {
+  if (!interpreterMatchesRequest(candidate, req)) return null;
   const timeoutSec = db.settings.assignmentTimeoutSeconds || 45;
   const assignment: Assignment = {
     id: `asg-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
@@ -404,7 +410,11 @@ export function dispatchRequest(requestReference: string): {
   }
 
   req.activeSessionId = session.id;
-  const assignment = ringing.map((candidate) => ringInterpreter(req, candidate, session, reason))[0];
+  const rung = ringing
+    .filter((candidate) => interpreterMatchesRequest(candidate, req))
+    .map((candidate) => ringInterpreter(req, candidate, session, reason))
+    .filter((item): item is Assignment => Boolean(item));
+  const assignment = rung[0];
 
   return {
     success: true,
@@ -535,6 +545,13 @@ export function handleAssignmentResponse(
   const session = db.sessions.find(s => s.requestReference === assignment.requestReference);
 
   if (response === 'accepted') {
+    const accepting = db.interpreters.find((item) => item.id === interpreterId);
+    if (!req || !accepting || !interpreterMatchesRequest(accepting, req)) {
+      assignment.outcome = 'rejected';
+      assignment.rejectionReason = 'Interpreter does not have this domain and both languages.';
+      if (req) dispatchRequest(req.reference);
+      return { success: false, message: 'This call needs your service and both languages.' };
+    }
     assignment.outcome = 'accepted';
 
     if (req) {
