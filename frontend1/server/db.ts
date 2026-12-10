@@ -685,7 +685,7 @@ class DatabaseStore {
   auditLogs: AuditLog[] = [...INITIAL_AUDIT_LOGS];
   settings: PlatformSettings = { ...INITIAL_SETTINGS };
 
-  // Passwords for accounts created by a platform admin. Demo accounts have none.
+  // Passwords for accounts created by a platform admin, plus the built-in demo accounts.
   private passwords = new Map<string, string>();
 
   private interpreterSeen = new Map<string, number>();
@@ -1045,6 +1045,16 @@ class DatabaseStore {
     }
   }
 
+  /** Built-in desks such as triage can sign in when no real password was stored. */
+  ensureDemoAccess() {
+    const demoEmails = new Set(INITIAL_USERS.map((user) => user.email.toLowerCase()));
+    for (const user of this.users) {
+      if (!demoEmails.has(user.email.toLowerCase())) continue;
+      if (this.hasPassword(user.id)) continue;
+      this.rememberPassword(user.id, 'orzo', false);
+    }
+  }
+
   removeAccounts(userIds: string[]) {
     const ids = new Set(userIds);
     this.users = this.users.filter((user) => !ids.has(user.id));
@@ -1087,3 +1097,4 @@ function verifyDjangoPbkdf2(password: string, encoded: string): boolean {
 }
 
 export const db = new DatabaseStore();
+db.ensureDemoAccess();

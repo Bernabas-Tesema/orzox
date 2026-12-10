@@ -316,6 +316,7 @@ export async function connectPortalDatabase(): Promise<boolean> {
       }
     }
     applyEnvAdminPassword();
+    db.ensureDemoAccess();
     connected = true;
     console.log(
       `Portal connected to PostgreSQL ${process.env.DB_NAME || 'orzo_db'}: ${db.users.length} accounts, ${db.requests.length} requests, ${db.interpreters.length} interpreters.`,

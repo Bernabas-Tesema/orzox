@@ -32,8 +32,8 @@ export function findEligibleInterpreters(request: InterpretationRequest): {
       continue;
     }
 
-    // Check availability
-    if (interpreter.availability !== 'available') {
+    // Check availability. An interpreter inside a group call is not free for a one-to-one call.
+    if (interpreter.availability !== 'available' || interpreterUserInGroupCall(interpreter.userId)) {
       continue;
     }
 
@@ -150,6 +150,31 @@ function servesDomain(interpreter: InterpreterProfile, request: InterpretationRe
 
 function domainInterpreters(request: InterpretationRequest) {
   return db.interpreters.filter((interpreter) => servesDomain(interpreter, request));
+}
+
+/** True while this person has joined a group call that is still going. */
+export function interpreterUserInGroupCall(userId: string) {
+  return db.meetings.some((meeting) =>
+    meeting.status === 'active'
+    && meeting.participants.some((person) => person.accountId === userId && person.status === 'joined'),
+  );
+}
+
+/** Drop this interpreter from any ringing one-to-one call and offer that call to the others. */
+export function shiftCallsOffGroupInterpreter(userId: string) {
+  const interpreter = db.interpreters.find((item) => item.userId === userId);
+  if (!interpreter) return;
+  const references = new Set<string>();
+  db.assignments = db.assignments.filter((item) => {
+    if (item.interpreterId !== interpreter.id || item.outcome !== 'pending') return true;
+    references.add(item.requestReference);
+    return false;
+  });
+  for (const reference of references) {
+    const request = db.requests.find((item) => item.reference === reference);
+    if (!request || ['in_session', 'completed', 'cancelled'].includes(request.status)) continue;
+    dispatchRequest(reference);
+  }
 }
 
 /** Every free interpreter in this domain and language pair, highest rating first. Offline and busy interpreters are skipped. */
@@ -318,7 +343,11 @@ export function dispatchRequest(requestReference: string): {
     if (stillRinging) {
       return { success: true, status: 'assigned', message: 'The request is already ringing.' };
     }
-    const busy = domain.some((interpreter) => interpreter.availability === 'busy' || interpreter.activeSessionId);
+    const busy = domain.some((interpreter) =>
+      interpreter.availability === 'busy'
+      || Boolean(interpreter.activeSessionId)
+      || interpreterUserInGroupCall(interpreter.userId),
+    );
     const session = openSearchingSession(
       req,
       busy
@@ -416,6 +445,7 @@ function callStillWaiting(request: InterpretationRequest) {
 export function offerToNewlyFreeInterpreter(interpreterId: string) {
   const interpreter = db.interpreters.find((item) => item.id === interpreterId);
   if (!interpreter || interpreter.availability !== 'available' || interpreter.activeSessionId) return;
+  if (interpreterUserInGroupCall(interpreter.userId)) return;
   const waiting = db.requests
     .filter((request) => callStillWaiting(request))
     .filter((request) => servesDomain(interpreter, request) && !alreadyTried(request.reference, interpreter.id))

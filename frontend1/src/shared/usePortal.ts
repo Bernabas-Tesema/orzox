@@ -684,6 +684,11 @@ export function usePortal() {
     setMeetings((prev) => prev.filter((m) => m.id !== meetingId));
   };
 
+  const handleLeaveMeeting = async (meetingId: string) => {
+    await api.leaveMeeting(meetingId);
+    setActiveMeetingId(null);
+  };
+
   return {
     currentUser,
     interpreterProfile,
@@ -769,6 +774,7 @@ export function usePortal() {
     handleCreateMeeting,
     handleJoinMeeting,
     handleEndMeeting,
+    handleLeaveMeeting,
     pendingMeetingInviteId,
     handleDismissMeetingInvite,
   };

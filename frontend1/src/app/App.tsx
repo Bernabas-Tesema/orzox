@@ -421,6 +421,7 @@ export default function App() {
             meeting={activeMeeting}
             currentUser={currentUser}
             onEnd={portal.handleEndMeeting}
+            onLeave={portal.handleLeaveMeeting}
             onClose={() => portal.setActiveMeetingId(null)}
           />
         );

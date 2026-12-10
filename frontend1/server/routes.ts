@@ -10,7 +10,7 @@ import {
   CompletionReport,
   PlatformSettings
 } from './types';
-import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter, interpreterCoversLanguagePair } from './matchingEngine';
+import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter, interpreterCoversLanguagePair, interpreterUserInGroupCall, shiftCallsOffGroupInterpreter } from './matchingEngine';
 import { schedulePortalPersist } from './postgresStore';
 import { isWorkplace } from './workplace';
 import { answerSpokenQuestion, askOrzoSupport, identifyAudioLanguage } from './orzoSupportService';
@@ -82,7 +82,11 @@ router.use((req: Request, res: Response, next) => {
   if (current && expireMissedAssignments() > 0) schedulePortalPersist();
   (req as any).user = current;
   (req as any).sessionToken = token;
-  const passwordResetOpen = req.path === '/auth/change-password' || req.path === '/auth/logout' || req.path === '/auth/me';
+  const passwordResetOpen = req.path === '/auth/change-password'
+    || req.path === '/auth/setup-password'
+    || req.path === '/auth/login'
+    || req.path === '/auth/logout'
+    || req.path === '/auth/me';
   if (current && db.requiresPasswordChange(current.id) && req.method !== 'GET' && !passwordResetOpen) {
     return res.status(403).json({
       error: 'Choose a new password before using the workspace.',
@@ -2045,6 +2049,7 @@ router.post('/meetings', (req: Request, res: Response) => {
     participants,
   };
   db.meetings.push(meeting);
+  shiftCallsOffGroupInterpreter(user.id);
   schedulePortalPersist();
   res.json({ meeting });
 });
@@ -2079,6 +2084,7 @@ router.post('/meetings/:id/join', async (req: Request, res: Response) => {
       joinedAt: new Date().toISOString(),
     });
   }
+  shiftCallsOffGroupInterpreter(user.id);
   schedulePortalPersist();
 
   try {
@@ -2105,11 +2111,30 @@ router.post('/meetings/:id/end', (req: Request, res: Response) => {
   }
   meeting.status = 'ended';
   meeting.endedAt = new Date().toISOString();
-  for (const p of meeting.participants) {
-    if (p.status === 'joined') p.status = 'left';
+  const freedInterpreterIds = meeting.participants
+    .filter((person) => person.status === 'joined')
+    .map((person) => person.accountId)
+    .map((accountId) => db.interpreters.find((item) => item.userId === accountId)?.id)
+    .filter((id): id is string => Boolean(id));
+  for (const person of meeting.participants) {
+    if (person.status === 'joined') person.status = 'left';
   }
+  for (const interpreterId of freedInterpreterIds) offerToNewlyFreeInterpreter(interpreterId);
   schedulePortalPersist();
   res.json({ success: true, message: 'Meeting ended.' });
+});
+
+router.post('/meetings/:id/leave', (req: Request, res: Response) => {
+  const user = (req as any).user;
+  if (!user) return res.status(401).json({ error: 'Not authenticated.' });
+  const meeting = db.meetings.find((item) => item.id === req.params.id);
+  if (!meeting) return res.status(404).json({ error: 'Meeting not found.' });
+  const participant = meeting.participants.find((person) => person.accountId === user.id);
+  if (participant && participant.status === 'joined') participant.status = 'left';
+  const interpreter = db.interpreters.find((item) => item.userId === user.id);
+  if (interpreter && !interpreterUserInGroupCall(user.id)) offerToNewlyFreeInterpreter(interpreter.id);
+  schedulePortalPersist();
+  res.json({ success: true });
 });
 
 router.get('/staff', (req: Request, res: Response) => {
@@ -2151,6 +2176,9 @@ router.get('/waiting-calls', (req: Request, res: Response) => {
   const user = (req as any).user;
   if (!user) return res.status(401).json({ error: 'Not authenticated.' });
   const interp = user.role === 'interpreter' ? db.interpreters.find((i) => i.userId === user.id) : null;
+  if (interp && interpreterUserInGroupCall(user.id)) {
+    return res.json({ waitingCalls: [] });
+  }
   const waiting = db.requests
     .filter((r) => ['submitted', 'matching', 'pending_coordinator', 'assigned'].includes(r.status) && !r.assignedInterpreterId)
     .filter((r) => {
@@ -2206,6 +2234,9 @@ router.post('/waiting-calls/:reference/take', (req: Request, res: Response) => {
 
   const interp = db.interpreters.find((i) => i.userId === user.id);
   if (!interp) return res.status(400).json({ error: 'No interpreter profile found.' });
+  if (interpreterUserInGroupCall(user.id)) {
+    return res.status(409).json({ error: 'Leave the group call first. This call is going to another interpreter.' });
+  }
   if (!interpreterCoversLanguagePair(interp, request.sourceLanguage, request.targetLanguage)) {
     return res.status(403).json({ error: 'This call is only for an interpreter who has both languages.' });
   }

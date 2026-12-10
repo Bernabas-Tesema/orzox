@@ -71,6 +71,7 @@ export const api = {
     return request('/auth/login', {
       method: 'POST',
       body: JSON.stringify(credentials),
+      headers: { Authorization: '' },
     });
   },
   async logout(): Promise<{ success: boolean; message: string }> {
@@ -88,6 +89,7 @@ export const api = {
     return request('/auth/setup-password', {
       method: 'POST',
       body: JSON.stringify({ email, currentPassword, nextPassword }),
+      headers: { Authorization: '' },
     });
   },
   async changePassword(currentPassword: string, nextPassword: string): Promise<{
@@ -599,5 +601,8 @@ export const api = {
   },
   async endMeeting(meetingId: string): Promise<{ success: boolean; message: string }> {
     return request(`/meetings/${meetingId}/end`, { method: 'POST' });
+  },
+  async leaveMeeting(meetingId: string): Promise<{ success: boolean }> {
+    return request(`/meetings/${meetingId}/leave`, { method: 'POST' });
   },
 };

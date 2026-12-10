@@ -48,6 +48,7 @@ interface MeetingRoomProps {
   meeting: Meeting;
   currentUser: User;
   onEnd: (meetingId: string) => Promise<void>;
+  onLeave?: (meetingId: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -55,6 +56,7 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
   meeting,
   currentUser,
   onEnd,
+  onLeave,
   onClose,
 }) => {
   const [isMuted, setIsMuted] = useState(false);
@@ -394,15 +396,15 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
     try { localStreamRef.current?.getTracks().forEach((t) => t.stop()); } catch { /* ignore */ }
 
     const isHost = meeting.creatorId === currentUser.id;
-    if (isHost) {
-      // Host ends the meeting for everyone — status watcher closes all peers.
-      try {
+    try {
+      if (isHost) {
         await onEnd(meeting.id);
-      } catch (err: any) {
-        console.warn('End-meeting API call failed:', err?.message ?? err);
+      } else if (onLeave) {
+        await onLeave(meeting.id);
       }
+    } catch (err: any) {
+      console.warn('Leaving the group call failed:', err?.message ?? err);
     }
-    // Non-hosts just disconnect locally — the meeting continues for others.
     onClose();
   };
 
