@@ -105,10 +105,6 @@ export function findEligibleInterpreters(request: InterpretationRequest): {
   return results;
 }
 
-function sameRating(left: number, right: number) {
-  return Math.abs(left - right) < 0.05;
-}
-
 function requesterWindowOpen(request: InterpretationRequest) {
   const ringSeconds = db.settings.assignmentTimeoutSeconds || 45;
   const attempts = Math.max(db.settings.maxAutoRetries || 3, 1);
@@ -121,6 +117,14 @@ function alreadyTried(requestReference: string, interpreterId: string) {
     (item) => item.requestReference === requestReference
       && item.interpreterId === interpreterId
       && item.outcome !== 'pending',
+  );
+}
+
+function alreadyRinging(requestReference: string, interpreterId: string) {
+  return db.assignments.some(
+    (item) => item.requestReference === requestReference
+      && item.interpreterId === interpreterId
+      && item.outcome === 'pending',
   );
 }
 
@@ -148,18 +152,15 @@ function domainInterpreters(request: InterpretationRequest) {
   return db.interpreters.filter((interpreter) => servesDomain(interpreter, request));
 }
 
-/** Highest free rating rings. Interpreters who share that rating all ring. A higher rating rings alone. */
+/** Every free interpreter in this domain and language pair, highest rating first. Offline and busy interpreters are skipped. */
 function interpretersToRing(request: InterpretationRequest) {
-  const free = domainInterpreters(request).filter(
-    (interpreter) => interpreter.availability === 'available'
-      && !interpreter.activeSessionId
-      && !alreadyTried(request.reference, interpreter.id),
-  );
-  if (!free.length) return [];
-  const topRating = Math.max(...free.map((interpreter) => interpreter.rating));
-  return free
-    .filter((interpreter) => sameRating(interpreter.rating, topRating))
-    .sort((a, b) => b.rating - a.rating || a.fullName.localeCompare(b.fullName));
+  return findEligibleInterpreters(request)
+    .map((item) => item.interpreter)
+    .filter((interpreter) =>
+      !interpreter.activeSessionId
+      && !alreadyTried(request.reference, interpreter.id)
+      && !alreadyRinging(request.reference, interpreter.id),
+    );
 }
 
 function ringInterpreter(req: InterpretationRequest, candidate: InterpreterProfile, session: InterpretationSession | undefined, reason: string) {
@@ -309,14 +310,14 @@ export function dispatchRequest(requestReference: string): {
     };
   }
 
-  if (db.assignments.some((item) => item.requestReference === req.reference && item.outcome === 'pending')) {
-    return { success: true, status: 'assigned', message: 'The request is already ringing.' };
-  }
-
   const domain = domainInterpreters(req);
   const ringing = interpretersToRing(req);
+  const stillRinging = db.assignments.some((item) => item.requestReference === req.reference && item.outcome === 'pending');
 
   if (ringing.length === 0) {
+    if (stillRinging) {
+      return { success: true, status: 'assigned', message: 'The request is already ringing.' };
+    }
     const busy = domain.some((interpreter) => interpreter.availability === 'busy' || interpreter.activeSessionId);
     const session = openSearchingSession(
       req,
@@ -332,11 +333,9 @@ export function dispatchRequest(requestReference: string): {
     };
   }
 
-  const topRating = ringing[0].rating;
-  const recommended = ringing.length === 1;
-  const reason = recommended
-    ? `Recommended interpreter ${ringing[0].fullName} has the highest rating (${topRating.toFixed(1)}).`
-    : `${ringing.length} interpreters share the highest rating (${topRating.toFixed(1)}), so the call rings for each of them.`;
+  const reason = ringing.length === 1
+    ? `Calling ${ringing[0].fullName} for this domain and language. The next free match is called if they are offline or do not answer.`
+    : `Calling ${ringing.length} interpreters for this domain and language, highest rating first.`;
 
   req.status = 'assigned';
   req.assignedInterpreterId = undefined;
@@ -371,7 +370,8 @@ export function dispatchRequest(requestReference: string): {
     session.interpreterId = undefined;
     session.interpreterName = undefined;
     session.status = 'awaiting_acceptance';
-    session.authorizedParticipantIds = [req.requesterId, ...ringing.map((item) => item.userId)];
+    const participants = new Set([req.requesterId, ...session.authorizedParticipantIds, ...ringing.map((item) => item.userId)]);
+    session.authorizedParticipantIds = [...participants];
   }
 
   req.activeSessionId = session.id;
@@ -406,12 +406,18 @@ export function expireMissedAssignments(): number {
   return expired;
 }
 
-/** When an interpreter finishes a call, a waiting request rings on that newly free interpreter. */
+function callStillWaiting(request: InterpretationRequest) {
+  if (request.isUnknownLanguage || !requesterWindowOpen(request)) return false;
+  if (request.status === 'matching') return true;
+  return request.status === 'assigned' && !request.assignedInterpreterId;
+}
+
+/** When an interpreter becomes free, a waiting call in their domain and languages rings them too. */
 export function offerToNewlyFreeInterpreter(interpreterId: string) {
   const interpreter = db.interpreters.find((item) => item.id === interpreterId);
   if (!interpreter || interpreter.availability !== 'available' || interpreter.activeSessionId) return;
   const waiting = db.requests
-    .filter((request) => request.status === 'matching' && !request.isUnknownLanguage && requesterWindowOpen(request))
+    .filter((request) => callStillWaiting(request))
     .filter((request) => servesDomain(interpreter, request) && !alreadyTried(request.reference, interpreter.id))
     .sort((a, b) => {
       if (a.urgency === 'emergency' && b.urgency !== 'emergency') return -1;
