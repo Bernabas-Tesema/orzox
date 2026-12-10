@@ -6,8 +6,8 @@ const { Pool } = pg;
 
 const poolOptions = {
   connectionTimeoutMillis: 8000,
-  query_timeout: 20000,
-  statement_timeout: 20000,
+  query_timeout: 60000,
+  statement_timeout: 60000,
 };
 const pool = process.env.DATABASE_URL
   ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, ...poolOptions })
@@ -20,7 +20,9 @@ const pool = process.env.DATABASE_URL
       ...poolOptions,
     });
 
-let persistChain: Promise<void> = Promise.resolve();
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+let persistRunning = false;
+let persistDirty = false;
 let connected = false;
 
 async function widenPortalColumns(client: pg.PoolClient) {
@@ -333,196 +335,235 @@ export async function connectPortalDatabase(): Promise<boolean> {
   }
 }
 
+async function upsertRows(client: pg.PoolClient, sql: string, rows: unknown[]) {
+  if (rows.length === 0) return;
+  await client.query(sql, [JSON.stringify(rows)]);
+}
+
 async function persistPortalDatabase(existing?: pg.PoolClient) {
   if (!connected) return;
   const client = existing || (await pool.connect());
   try {
     await client.query('BEGIN');
     const passwords = db.exportPasswords();
-    for (const user of db.users) {
-      await client.query(
-        `INSERT INTO api_account (id, email, full_name, role, client_account_type, phone, organization_name, status, password_hash, must_change_password, created_at)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-         ON CONFLICT (id) DO UPDATE SET
-           email = EXCLUDED.email,
-           full_name = EXCLUDED.full_name,
-           role = EXCLUDED.role,
-           client_account_type = EXCLUDED.client_account_type,
-           phone = EXCLUDED.phone,
-           organization_name = EXCLUDED.organization_name,
-           status = EXCLUDED.status,
-           must_change_password = EXCLUDED.must_change_password,
-           password_hash = CASE
-             WHEN EXCLUDED.password_hash <> '' THEN EXCLUDED.password_hash
-             ELSE api_account.password_hash
-           END`,
-        [
-          user.id,
-          user.email,
-          user.fullName,
-          user.role,
-          user.clientAccountType || '',
-          user.phone || '',
-          user.organizationName || 'ORZO',
-          user.status,
-          passwords[user.id] || '',
-          db.requiresPasswordChange(user.id),
-          user.createdAt || new Date().toISOString(),
-        ],
-      );
-    }
-    for (const language of db.languages) {
-      await client.query(
-        `INSERT INTO api_language (code, name, native_name, script, variants, is_active)
-         VALUES ($1,$2,$3,$4,$5::jsonb,$6)
-         ON CONFLICT (code) DO UPDATE SET
-           name = EXCLUDED.name,
-           native_name = EXCLUDED.native_name,
-           script = EXCLUDED.script,
-           variants = EXCLUDED.variants,
-           is_active = EXCLUDED.is_active`,
-        [language.code, language.name, language.nativeName, language.script, JSON.stringify(language.variants || []), language.isActive],
-      );
-    }
-    for (const interpreter of db.interpreters) {
-      await client.query(
-        `INSERT INTO api_interpreter (
-           id, full_name, phone, email, languages, categories, availability, verification_state, rating,
-           qualifications, total_sessions_completed, workstation, photo_url, preferred_mode, about_note
-         )
-         VALUES ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15)
-         ON CONFLICT (id) DO UPDATE SET
-           full_name = EXCLUDED.full_name,
-           phone = EXCLUDED.phone,
-           email = EXCLUDED.email,
-           languages = EXCLUDED.languages,
-           categories = EXCLUDED.categories,
-           availability = EXCLUDED.availability,
-           verification_state = EXCLUDED.verification_state,
-           rating = EXCLUDED.rating,
-           qualifications = EXCLUDED.qualifications,
-           total_sessions_completed = EXCLUDED.total_sessions_completed,
-           workstation = EXCLUDED.workstation,
-           photo_url = EXCLUDED.photo_url,
-           preferred_mode = EXCLUDED.preferred_mode,
-           about_note = EXCLUDED.about_note`,
-        [
-          interpreter.id,
-          interpreter.fullName,
-          interpreter.phone || '',
-          interpreter.email,
-          JSON.stringify(interpreter.supportedLanguages),
-          JSON.stringify(interpreter.serviceCategories),
-          interpreter.availability,
-          interpreter.verificationState,
-          interpreter.rating,
-          JSON.stringify(interpreter.qualifications || []),
-          interpreter.totalSessionsCompleted || 0,
-          interpreter.currentWorkstation || '',
-          interpreter.photoUrl || '',
-          interpreter.preferredMode === 'video' ? 'video' : 'audio',
-          interpreter.aboutNote || '',
-        ],
-      );
-    }
-    for (const request of db.requests) {
-      await client.query(
-        `INSERT INTO api_interpretationrequest (
-           reference, requester_id, requester_name, requester_phone, organization_name,
-           source_language, target_language, is_unknown_language, unknown_language_notes,
-           service_category, urgency, modality, schedule_type, scheduled_time, status,
-           min_routing_context, created_at, updated_at, assigned_interpreter_id,
-           assigned_interpreter_name, active_session_id, cancellation_reason, escalation_reason
-         ) VALUES (
-           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23
-         )
-         ON CONFLICT (reference) DO UPDATE SET
-           status = EXCLUDED.status,
-           updated_at = EXCLUDED.updated_at,
-           assigned_interpreter_id = EXCLUDED.assigned_interpreter_id,
-           assigned_interpreter_name = EXCLUDED.assigned_interpreter_name,
-           active_session_id = EXCLUDED.active_session_id,
-           source_language = EXCLUDED.source_language,
-           target_language = EXCLUDED.target_language,
-           is_unknown_language = EXCLUDED.is_unknown_language,
-           unknown_language_notes = EXCLUDED.unknown_language_notes,
-           service_category = EXCLUDED.service_category,
-           urgency = EXCLUDED.urgency,
-           modality = EXCLUDED.modality,
-           schedule_type = EXCLUDED.schedule_type,
-           scheduled_time = EXCLUDED.scheduled_time,
-           min_routing_context = EXCLUDED.min_routing_context,
-           cancellation_reason = EXCLUDED.cancellation_reason,
-           escalation_reason = EXCLUDED.escalation_reason`,
-        [
-          request.reference,
-          request.requesterId,
-          request.requesterName,
-          request.requesterPhone || '',
-          request.organizationName || 'ORZO',
-          request.sourceLanguage,
-          request.targetLanguage,
-          request.isUnknownLanguage,
-          request.unknownLanguageNotes || '',
-          request.serviceCategory,
-          request.urgency,
-          request.modality,
-          request.scheduleType,
-          request.scheduledTime || null,
-          request.status,
-          request.minRoutingContext || '',
-          request.createdAt,
-          request.updatedAt,
-          request.assignedInterpreterId || null,
-          request.assignedInterpreterName || null,
-          request.activeSessionId || null,
-          request.cancellationReason || null,
-          request.escalationReason || null,
-        ],
-      );
-    }
-    for (const session of db.sessions) {
-      await client.query(
-        `INSERT INTO api_interpretationsession (
-           id, request_reference, session_token, status, communication_mode, low_bandwidth_mode,
-           recording_enabled, duration_seconds, interpreter_name, client_name, organization_name,
-           source_language, target_language, service_category, connection_health,
-           authorized_participant_ids
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb)
-         ON CONFLICT (id) DO UPDATE SET
-           status = EXCLUDED.status,
-           communication_mode = EXCLUDED.communication_mode,
-           low_bandwidth_mode = EXCLUDED.low_bandwidth_mode,
-           recording_enabled = EXCLUDED.recording_enabled,
-           duration_seconds = EXCLUDED.duration_seconds,
-           interpreter_name = EXCLUDED.interpreter_name,
-           client_name = EXCLUDED.client_name,
-           source_language = EXCLUDED.source_language,
-           target_language = EXCLUDED.target_language,
-           service_category = EXCLUDED.service_category,
-           connection_health = EXCLUDED.connection_health,
-           authorized_participant_ids = EXCLUDED.authorized_participant_ids`,
-        [
-          session.id,
-          session.requestReference,
-          session.sessionToken || `SES-TOKEN-${session.id}`,
-          session.status,
-          session.communicationMode,
-          session.lowBandwidthMode,
-          session.recordingEnabled,
-          session.durationSeconds || 0,
-          session.interpreterName || '',
-          session.clientName || 'Client',
-          session.organizationName || 'ORZO',
-          session.sourceLanguage,
-          session.targetLanguage,
-          session.serviceCategory,
-          session.connectionHealth,
-          JSON.stringify(session.authorizedParticipantIds || []),
-        ],
-      );
-    }
-
+    await upsertRows(
+      client,
+      `INSERT INTO api_account (id, email, full_name, role, client_account_type, phone, organization_name, status, password_hash, must_change_password, created_at)
+       SELECT id, email, full_name, role, client_account_type, phone, organization_name, status, password_hash, must_change_password, created_at
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         id text, email text, full_name text, role text, client_account_type text, phone text,
+         organization_name text, status text, password_hash text, must_change_password boolean, created_at timestamptz
+       )
+       ON CONFLICT (id) DO UPDATE SET
+         email = EXCLUDED.email,
+         full_name = EXCLUDED.full_name,
+         role = EXCLUDED.role,
+         client_account_type = EXCLUDED.client_account_type,
+         phone = EXCLUDED.phone,
+         organization_name = EXCLUDED.organization_name,
+         status = EXCLUDED.status,
+         must_change_password = EXCLUDED.must_change_password,
+         password_hash = CASE
+           WHEN EXCLUDED.password_hash <> '' THEN EXCLUDED.password_hash
+           ELSE api_account.password_hash
+         END`,
+      db.users.map((user) => ({
+        id: user.id,
+        email: user.email,
+        full_name: user.fullName,
+        role: user.role,
+        client_account_type: user.clientAccountType || '',
+        phone: user.phone || '',
+        organization_name: user.organizationName || 'ORZO',
+        status: user.status,
+        password_hash: passwords[user.id] || '',
+        must_change_password: Boolean(db.requiresPasswordChange(user.id)),
+        created_at: user.createdAt || new Date().toISOString(),
+      })),
+    );
+    await upsertRows(
+      client,
+      `INSERT INTO api_language (code, name, native_name, script, variants, is_active)
+       SELECT code, name, native_name, script, variants, is_active
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         code text, name text, native_name text, script text, variants jsonb, is_active boolean
+       )
+       ON CONFLICT (code) DO UPDATE SET
+         name = EXCLUDED.name,
+         native_name = EXCLUDED.native_name,
+         script = EXCLUDED.script,
+         variants = EXCLUDED.variants,
+         is_active = EXCLUDED.is_active`,
+      db.languages.map((language) => ({
+        code: language.code,
+        name: language.name,
+        native_name: language.nativeName,
+        script: language.script,
+        variants: language.variants || [],
+        is_active: Boolean(language.isActive),
+      })),
+    );
+    await upsertRows(
+      client,
+      `INSERT INTO api_interpreter (
+         id, full_name, phone, email, languages, categories, availability, verification_state, rating,
+         qualifications, total_sessions_completed, workstation, photo_url, preferred_mode, about_note
+       )
+       SELECT id, full_name, phone, email, languages, categories, availability, verification_state, rating,
+              qualifications, total_sessions_completed, workstation, photo_url, preferred_mode, about_note
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         id text, full_name text, phone text, email text, languages jsonb, categories jsonb,
+         availability text, verification_state text, rating numeric, qualifications jsonb,
+         total_sessions_completed integer, workstation text, photo_url text, preferred_mode text, about_note text
+       )
+       ON CONFLICT (id) DO UPDATE SET
+         full_name = EXCLUDED.full_name,
+         phone = EXCLUDED.phone,
+         email = EXCLUDED.email,
+         languages = EXCLUDED.languages,
+         categories = EXCLUDED.categories,
+         availability = EXCLUDED.availability,
+         verification_state = EXCLUDED.verification_state,
+         rating = EXCLUDED.rating,
+         qualifications = EXCLUDED.qualifications,
+         total_sessions_completed = EXCLUDED.total_sessions_completed,
+         workstation = EXCLUDED.workstation,
+         photo_url = EXCLUDED.photo_url,
+         preferred_mode = EXCLUDED.preferred_mode,
+         about_note = EXCLUDED.about_note`,
+      db.interpreters.map((interpreter) => ({
+        id: interpreter.id,
+        full_name: interpreter.fullName,
+        phone: interpreter.phone || '',
+        email: interpreter.email,
+        languages: interpreter.supportedLanguages,
+        categories: interpreter.serviceCategories,
+        availability: interpreter.availability,
+        verification_state: interpreter.verificationState,
+        rating: interpreter.rating,
+        qualifications: interpreter.qualifications || [],
+        total_sessions_completed: interpreter.totalSessionsCompleted || 0,
+        workstation: interpreter.currentWorkstation || '',
+        photo_url: interpreter.photoUrl || '',
+        preferred_mode: interpreter.preferredMode === 'video' ? 'video' : 'audio',
+        about_note: interpreter.aboutNote || '',
+      })),
+    );
+    await upsertRows(
+      client,
+      `INSERT INTO api_interpretationrequest (
+         reference, requester_id, requester_name, requester_phone, organization_name,
+         source_language, target_language, is_unknown_language, unknown_language_notes,
+         service_category, urgency, modality, schedule_type, scheduled_time, status,
+         min_routing_context, created_at, updated_at, assigned_interpreter_id,
+         assigned_interpreter_name, active_session_id, cancellation_reason, escalation_reason
+       )
+       SELECT reference, requester_id, requester_name, requester_phone, organization_name,
+              source_language, target_language, is_unknown_language, unknown_language_notes,
+              service_category, urgency, modality, schedule_type, scheduled_time, status,
+              min_routing_context, created_at, updated_at, assigned_interpreter_id,
+              assigned_interpreter_name, active_session_id, cancellation_reason, escalation_reason
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         reference text, requester_id text, requester_name text, requester_phone text, organization_name text,
+         source_language text, target_language text, is_unknown_language boolean, unknown_language_notes text,
+         service_category text, urgency text, modality text, schedule_type text, scheduled_time timestamptz, status text,
+         min_routing_context text, created_at timestamptz, updated_at timestamptz, assigned_interpreter_id text,
+         assigned_interpreter_name text, active_session_id text, cancellation_reason text, escalation_reason text
+       )
+       ON CONFLICT (reference) DO UPDATE SET
+         status = EXCLUDED.status,
+         updated_at = EXCLUDED.updated_at,
+         assigned_interpreter_id = EXCLUDED.assigned_interpreter_id,
+         assigned_interpreter_name = EXCLUDED.assigned_interpreter_name,
+         active_session_id = EXCLUDED.active_session_id,
+         source_language = EXCLUDED.source_language,
+         target_language = EXCLUDED.target_language,
+         is_unknown_language = EXCLUDED.is_unknown_language,
+         unknown_language_notes = EXCLUDED.unknown_language_notes,
+         service_category = EXCLUDED.service_category,
+         urgency = EXCLUDED.urgency,
+         modality = EXCLUDED.modality,
+         schedule_type = EXCLUDED.schedule_type,
+         scheduled_time = EXCLUDED.scheduled_time,
+         min_routing_context = EXCLUDED.min_routing_context,
+         cancellation_reason = EXCLUDED.cancellation_reason,
+         escalation_reason = EXCLUDED.escalation_reason`,
+      db.requests.map((request) => ({
+        reference: request.reference,
+        requester_id: request.requesterId,
+        requester_name: request.requesterName,
+        requester_phone: request.requesterPhone || '',
+        organization_name: request.organizationName || 'ORZO',
+        source_language: request.sourceLanguage,
+        target_language: request.targetLanguage,
+        is_unknown_language: Boolean(request.isUnknownLanguage),
+        unknown_language_notes: request.unknownLanguageNotes || '',
+        service_category: request.serviceCategory,
+        urgency: request.urgency,
+        modality: request.modality,
+        schedule_type: request.scheduleType,
+        scheduled_time: request.scheduledTime || null,
+        status: request.status,
+        min_routing_context: request.minRoutingContext || '',
+        created_at: request.createdAt,
+        updated_at: request.updatedAt,
+        assigned_interpreter_id: request.assignedInterpreterId || null,
+        assigned_interpreter_name: request.assignedInterpreterName || null,
+        active_session_id: request.activeSessionId || null,
+        cancellation_reason: request.cancellationReason || null,
+        escalation_reason: request.escalationReason || null,
+      })),
+    );
+    await upsertRows(
+      client,
+      `INSERT INTO api_interpretationsession (
+         id, request_reference, session_token, status, communication_mode, low_bandwidth_mode,
+         recording_enabled, duration_seconds, interpreter_name, client_name, organization_name,
+         source_language, target_language, service_category, connection_health,
+         authorized_participant_ids
+       )
+       SELECT id, request_reference, session_token, status, communication_mode, low_bandwidth_mode,
+              recording_enabled, duration_seconds, interpreter_name, client_name, organization_name,
+              source_language, target_language, service_category, connection_health,
+              authorized_participant_ids
+       FROM jsonb_to_recordset($1::jsonb) AS x(
+         id text, request_reference text, session_token text, status text, communication_mode text,
+         low_bandwidth_mode boolean, recording_enabled boolean, duration_seconds integer,
+         interpreter_name text, client_name text, organization_name text, source_language text,
+         target_language text, service_category text, connection_health text, authorized_participant_ids jsonb
+       )
+       ON CONFLICT (id) DO UPDATE SET
+         status = EXCLUDED.status,
+         communication_mode = EXCLUDED.communication_mode,
+         low_bandwidth_mode = EXCLUDED.low_bandwidth_mode,
+         recording_enabled = EXCLUDED.recording_enabled,
+         duration_seconds = EXCLUDED.duration_seconds,
+         interpreter_name = EXCLUDED.interpreter_name,
+         client_name = EXCLUDED.client_name,
+         source_language = EXCLUDED.source_language,
+         target_language = EXCLUDED.target_language,
+         service_category = EXCLUDED.service_category,
+         connection_health = EXCLUDED.connection_health,
+         authorized_participant_ids = EXCLUDED.authorized_participant_ids`,
+      db.sessions.map((session) => ({
+        id: session.id,
+        request_reference: session.requestReference,
+        session_token: session.sessionToken || `SES-TOKEN-${session.id}`,
+        status: session.status,
+        communication_mode: session.communicationMode,
+        low_bandwidth_mode: Boolean(session.lowBandwidthMode),
+        recording_enabled: Boolean(session.recordingEnabled),
+        duration_seconds: session.durationSeconds || 0,
+        interpreter_name: session.interpreterName || '',
+        client_name: session.clientName || 'Client',
+        organization_name: session.organizationName || 'ORZO',
+        source_language: session.sourceLanguage,
+        target_language: session.targetLanguage,
+        service_category: session.serviceCategory,
+        connection_health: session.connectionHealth,
+        authorized_participant_ids: session.authorizedParticipantIds || [],
+      })),
+    );
     const documents: Record<string, unknown> = {
       assignments: db.assignments,
       completions: db.completions,
@@ -534,13 +575,14 @@ async function persistPortalDatabase(existing?: pg.PoolClient) {
       passwordPolicy: db.exportPasswordPolicy(),
       workplaces: db.exportWorkplaces(),
     };
-    for (const [key, payload] of Object.entries(documents)) {
-      await client.query(
-        `INSERT INTO portal_document (key, payload) VALUES ($1, $2::jsonb)
-         ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload`,
-        [key, JSON.stringify(payload)],
-      );
-    }
+    await upsertRows(
+      client,
+      `INSERT INTO portal_document (key, payload)
+       SELECT key, payload
+       FROM jsonb_to_recordset($1::jsonb) AS x(key text, payload jsonb)
+       ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload`,
+      Object.entries(documents).map(([key, payload]) => ({ key, payload })),
+    );
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);
@@ -551,35 +593,33 @@ async function persistPortalDatabase(existing?: pg.PoolClient) {
   }
 }
 
-export function schedulePortalPersist() {
-  if (!connected) return;
-  persistChain = persistChain.then(() => persistPortalDatabase()).catch((error) => {
+async function drainPortalPersist() {
+  if (persistRunning) return;
+  persistRunning = true;
+  try {
+    while (persistDirty) {
+      persistDirty = false;
+      await persistPortalDatabase();
+    }
+  } catch (error) {
     console.error('Portal persist failed:', error);
-  });
+  } finally {
+    persistRunning = false;
+    if (persistDirty) schedulePortalPersist();
+  }
 }
 
-export async function flushPortalPersist() {
-  if (!connected) {
-    throw new Error('PostgreSQL is not connected, so this change was not saved.');
-  }
-  const run = persistChain.then(() => persistPortalDatabase());
-  persistChain = run.catch((error) => {
-    console.error('Portal persist failed:', error);
-  });
-  let timedOut = false;
-  const timeout = new Promise<never>((_, reject) => {
-    setTimeout(() => {
-      timedOut = true;
-      reject(new Error('Saving to the database took too long.'));
-    }, 12000);
-  });
-  try {
-    await Promise.race([run, timeout]);
-  } catch (error) {
-    if (timedOut) {
-      // Let the save finish in the background without blocking the next request.
-      persistChain = Promise.resolve();
-    }
-    throw error;
-  }
+export function schedulePortalPersist() {
+  if (!connected) return;
+  persistDirty = true;
+  if (persistRunning || persistTimer) return;
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    void drainPortalPersist();
+  }, 400);
+}
+
+export function flushPortalPersist() {
+  schedulePortalPersist();
+  return Promise.resolve();
 }

@@ -872,6 +872,9 @@ router.post('/sessions/:id/join', async (req: Request, res: Response) => {
   if (!session) {
     return res.status(404).json({ error: 'Session not found' });
   }
+  if (!currentUser) {
+    return res.status(401).json({ error: 'Sign in required.' });
+  }
 
   // Verification of authorized participant per FR-045
   const isAuthorized = session.authorizedParticipantIds.includes(currentUser.id) ||

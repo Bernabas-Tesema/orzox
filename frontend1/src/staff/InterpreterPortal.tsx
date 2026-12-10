@@ -25,11 +25,26 @@ import {
   Clock3,
   Video,
   MapPin,
+  Briefcase,
   X,
 } from 'lucide-react';
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import { ChangePasswordPage } from '../shared/components/ChangePasswordPage';
+
+const SERVICE_NAMES: Record<string, string> = {
+  healthcare: 'Healthcare',
+  legal_court: 'Court & legal',
+  immigration: 'Immigration & refugee',
+  public_services: 'Public services',
+  ngo_humanitarian: 'Humanitarian',
+  education: 'Education',
+  business: 'Business & finance',
+};
+
+function serviceName(code: string) {
+  return SERVICE_NAMES[code] || code.replaceAll('_', ' ');
+}
 
 interface InterpreterPortalProps {
   currentUser: User;
@@ -409,11 +424,15 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               </div>
             </article>
             <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
-              <p className="text-sm font-semibold text-slate-900">Authorized domains</p>
+              <p className="text-sm font-semibold text-slate-900">Registered services</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {profile.serviceCategories.map((cat) => (
-                  <span key={cat} className="rounded-full bg-[#2E7370]/10 px-3 py-1 text-xs font-medium capitalize text-[#245B58]">{cat.replaceAll('_', ' ')}</span>
+                  <span key={cat} className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7370]/10 px-3 py-1 text-xs font-semibold text-[#245B58]">
+                    <Briefcase className="h-3.5 w-3.5" />
+                    {serviceName(cat)}
+                  </span>
                 ))}
+                {profile.serviceCategories.length === 0 && <EmptyNote>No services have been registered yet.</EmptyNote>}
               </div>
             </article>
             <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
@@ -532,6 +551,15 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               <p className="mt-2 text-xs font-medium uppercase tracking-wider text-white/50">
                 Platform status: <span className="text-white">{detectedStatus}</span>
               </p>
+              {profile.serviceCategories.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {profile.serviceCategories.map((cat) => (
+                    <span key={cat} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white ring-1 ring-white/15">
+                      {serviceName(cat)}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -644,7 +672,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                           <p className="text-2xl font-bold tracking-tight">
                             {srcName} <span className="text-white/40">to</span> {tgtName}
                           </p>
-                          <p className="mt-1 text-sm capitalize text-[#a6eee4]">{pendingReq.serviceCategory.replace('_', ' ')}</p>
+                          <p className="mt-1 text-sm text-[#a6eee4]">{serviceName(pendingReq.serviceCategory)}</p>
                           <p className="mt-2 text-sm leading-6 text-white/60 line-clamp-2">
                             {pendingReq.organizationName}. {pendingReq.minRoutingContext}
                           </p>
@@ -807,6 +835,23 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                 );
               })}
               {profile.supportedLanguages.length === 0 && <p className="text-sm text-slate-500">No languages have been assigned yet.</p>}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold text-slate-900">Services</p>
+              <button type="button" onClick={() => setDetail('record')} className="text-xs font-semibold text-[#2E7370] hover:text-[#245B58] cursor-pointer">View record</button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">Domains this interpreter is registered to take.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {profile.serviceCategories.map((cat) => (
+                <span key={cat} className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7370]/10 px-3 py-1.5 text-xs font-semibold text-[#245B58]">
+                  <Briefcase className="h-3.5 w-3.5" />
+                  {serviceName(cat)}
+                </span>
+              ))}
+              {profile.serviceCategories.length === 0 && <p className="text-sm text-slate-500">No services have been registered yet.</p>}
             </div>
           </div>
         </aside>

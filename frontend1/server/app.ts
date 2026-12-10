@@ -1,7 +1,7 @@
 import express from 'express';
 import type { Request } from 'express';
 import apiRouter from './routes';
-import { flushPortalPersist } from './postgresStore';
+import { schedulePortalPersist } from './postgresStore';
 
 function splitUrl(raw: string) {
   const queryIndex = raw.indexOf('?');
@@ -117,10 +117,10 @@ export function createApiApp() {
   app.use((req, res, next) => {
     const url = req.originalUrl || req.url || '';
     const writesData = req.method !== 'GET' && req.method !== 'HEAD' && url.includes('/api/v1') && !url.includes('/support/');
-    // Sign-in must answer immediately. A full database save was holding the response
-    // until the client gave up.
-    const sessionOnly = /\/auth\/(?:login|logout)(?:\?|$)/.test(url);
-    if (!writesData || sessionOnly) {
+    // Sign-in and the call heartbeat must answer immediately. Waiting on a full
+    // database rewrite turned accept, join, and heartbeat into "saving took too long".
+    const answerNow = /\/auth\/(?:login|logout)(?:\?|$)/.test(url) || /\/sessions\/[^/]+\/heartbeat(?:\?|$)/.test(url);
+    if (!writesData || answerNow) {
       next();
       return;
     }
@@ -130,23 +130,8 @@ export function createApiApp() {
       if (flushing) return originalJson(body);
       flushing = true;
       const status = res.statusCode || 200;
-      flushPortalPersist()
-        .then(() => {
-          res.statusCode = status;
-          originalJson(body);
-        })
-        .catch((error: unknown) => {
-          const message = error instanceof Error ? error.message : 'The database rejected the save.';
-          console.error('Durable save failed:', message);
-          if (status >= 400) {
-            res.statusCode = status;
-            originalJson(body);
-            return;
-          }
-          res.statusCode = 503;
-          originalJson({ error: `This change was not saved to the database. ${message}` });
-        });
-      return res;
+      if (status < 400) schedulePortalPersist();
+      return originalJson(body);
     }) as typeof res.json;
     next();
   });
