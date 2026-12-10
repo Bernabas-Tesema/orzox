@@ -45,6 +45,7 @@ export function usePortal() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [activeSessionRoomId, setActiveSessionRoomId] = useState<string | null>(null);
   const [completionModalSessionId, setCompletionModalSessionId] = useState<string | null>(null);
+  const [callDurations, setCallDurations] = useState<Record<string, number>>({});
   const [pendingCompletionSessionIds, setPendingCompletionSessionIds] = useState<string[]>([]);
   const [callDeclinedInfo, setCallDeclinedInfo] = useState<{
     sessionId?: string;
@@ -533,9 +534,16 @@ export function usePortal() {
     await refreshData();
   };
 
-  const handleEndSession = async (sessionId: string) => {
+  const rememberCallDuration = (sessionId: string, seconds?: number) => {
+    if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return;
+    const counted = Math.round(seconds);
+    setCallDurations((prev) => ({ ...prev, [sessionId]: Math.max(prev[sessionId] || 0, counted) }));
+  };
+
+  const handleEndSession = async (sessionId: string, durationSeconds?: number) => {
     endedBySelfRef.current = sessionId;
-    await api.endSession(sessionId);
+    rememberCallDuration(sessionId, durationSeconds);
+    await api.endSession(sessionId, durationSeconds);
     await refreshData();
   };
 
@@ -547,7 +555,14 @@ export function usePortal() {
     issueCode: IssueCode;
     notes: string;
   }) => {
-    await api.submitCompletion(data);
+    await api.submitCompletion({
+      ...data,
+      durationSeconds: Math.max(
+        sessions.find((item) => item.id === data.sessionId)?.durationSeconds || 0,
+        callDurations[data.sessionId] || 0,
+        data.durationMinutes * 60,
+      ),
+    });
     setCompletionModalSessionId(null);
     setPendingCompletionSessionIds((prev) => prev.filter((id) => id !== data.sessionId));
     await refreshData();
@@ -704,6 +719,8 @@ export function usePortal() {
     setActiveSessionRoomId,
     completionModalSessionId,
     setCompletionModalSessionId,
+    callDurations,
+    rememberCallDuration,
     pendingCompletionSessionIds,
     setPendingCompletionSessionIds,
     callDeclinedInfo,

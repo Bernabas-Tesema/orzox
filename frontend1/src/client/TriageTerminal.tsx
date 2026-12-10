@@ -23,7 +23,7 @@ import {
   Headphones,
   PhoneOff
 } from 'lucide-react';
-import { workplaceContext, workplaceOf } from '../shared/workplace';
+import { workplaceContext, workplaceName, workplaceOf } from '../shared/workplace';
 
 function EthiopiaFlag({ className }: { className?: string }) {
   return (
@@ -645,8 +645,9 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                   Get real-time language support for better communication.
                 </p>
                 {currentUser.organizationName && (
-                  <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/5 border border-white/15 px-3 py-1 text-xs font-medium text-white/80">
-                    {currentUser.organizationName}
+                  <p className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/15 bg-white/5 py-1 pl-3 pr-1 text-xs font-medium text-white/80">
+                    <span className="truncate">{currentUser.organizationName}</span>
+                    <span className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 font-semibold text-white">{workplaceName(workplace)}</span>
                   </p>
                 )}
               </div>
@@ -758,6 +759,10 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
           />
         ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="text-sm font-semibold text-slate-700">Service</span>
+            <span className="rounded-full bg-[#2E7370]/10 px-3 py-1 text-sm font-bold text-[#245B58]">{workplaceName(workplace)}</span>
+          </div>
           {/* Languages Row */}
           <div className="rounded-[22px] bg-[radial-gradient(ellipse_at_18%_0%,rgba(255,255,255,0.22),transparent_46%),linear-gradient(180deg,#4b8fd0_0%,#2d6aa8_100%)] px-3 py-3.5 sm:px-4 sm:py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
             <div className="flex flex-col gap-2.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:grid-rows-[auto_auto] sm:items-end sm:gap-x-3 sm:gap-y-2">

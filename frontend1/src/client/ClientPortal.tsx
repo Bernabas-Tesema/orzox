@@ -11,7 +11,7 @@ import {
 import { OrgReport, OrgReportSection } from './OrgReport';
 import { TriageTerminal } from './TriageTerminal';
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
-import { workplaceOf } from '../shared/workplace';
+import { workplaceName, workplaceOf } from '../shared/workplace';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import {
   PlusCircle,
@@ -525,6 +525,10 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
             )}
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <span className="text-xs font-bold uppercase text-slate-700">Service</span>
+                <span className="rounded-full bg-[#2E7370]/10 px-2.5 py-1 text-xs font-bold text-[#245B58]">{workplaceName(serviceCategory)}</span>
+              </div>
               {/* Urgency */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase mb-1">

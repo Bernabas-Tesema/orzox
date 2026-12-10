@@ -49,7 +49,7 @@ interface ChatMessageItem {
 interface LiveSessionRoomProps {
   session: InterpretationSession;
   currentUser: User;
-  onEndSession: (sessionId: string) => Promise<void>;
+  onEndSession: (sessionId: string, durationSeconds?: number) => Promise<void>;
   onClose: () => void;
   onCallFinished?: (sessionId: string) => void;
   onOpenCompletionModal: (sessionId: string) => void;
@@ -513,7 +513,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       roomRef.current?.disconnect();
     } catch { /* ignore */ }
     localStreamRef.current?.getTracks().forEach((track) => track.stop());
-    void onEndSession(session.id).catch(() => undefined);
+    void onEndSession(session.id, duration).catch(() => undefined);
     if (currentUser.role === 'interpreter') onOpenCompletionModal(session.id);
     else if (onCallFinishedRef.current) onCallFinishedRef.current(session.id);
     else onCloseRef.current();
@@ -670,7 +670,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
     } catch { /* ignore */ }
 
     try {
-      await onEndSession(session.id);
+      await onEndSession(session.id, duration);
     } catch (err: any) {
       console.warn('End-session API call failed (session will be cleaned up by poll):', err?.message ?? err);
     }

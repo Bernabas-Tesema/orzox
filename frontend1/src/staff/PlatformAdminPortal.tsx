@@ -10,6 +10,7 @@ import {
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import { OperationalReports } from './OperationalReports';
+import { workplaceName } from '../shared/workplace';
 import {
   Building2,
   ShieldCheck,
@@ -90,7 +91,8 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
   const [orgBusy, setOrgBusy] = useState(false);
   const [registeredOrgs, setRegisteredOrgs] = useState<Array<{
     organizationName: string;
-    accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string }>;
+    workplace?: string;
+    accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string; workplace?: string }>;
   }>>([]);
   const [intName, setIntName] = useState('');
   const [intEmail, setIntEmail] = useState('');
@@ -604,10 +606,15 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
               {registeredOrgs.map((org) => (
                 <div key={org.organizationName} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                   <div className="text-xs font-bold text-slate-900">{org.organizationName}</div>
-                  <ul className="mt-1 space-y-1">
+                  <ul className="mt-2 space-y-2">
                     {org.accounts.map((account) => (
-                      <li key={account.id} className="text-xs text-slate-600">
-                        {account.clientAccountType === 'organization_admin' ? 'Admin' : 'Triage'} — {account.fullName} ({account.email})
+                      <li key={account.id} className="flex items-center justify-between gap-3 text-xs text-slate-600">
+                        <span className="min-w-0 truncate">
+                          {account.clientAccountType === 'organization_admin' ? 'Admin' : 'Triage'} — {account.fullName} ({account.email})
+                        </span>
+                        <span className="shrink-0 rounded-full bg-[#2E7370]/10 px-2.5 py-1 text-[11px] font-semibold text-[#245B58]">
+                          {workplaceName(account.workplace || org.workplace)}
+                        </span>
                       </li>
                     ))}
                   </ul>

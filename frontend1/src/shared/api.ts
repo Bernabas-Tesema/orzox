@@ -250,9 +250,10 @@ export const api = {
       body: JSON.stringify({ connectionHealth, durationSeconds }),
     });
   },
-  async endSession(id: string): Promise<{ success: boolean; session: InterpretationSession; message: string }> {
+  async endSession(id: string, durationSeconds?: number): Promise<{ success: boolean; session: InterpretationSession; message: string }> {
     return request(`/sessions/${id}/end`, {
       method: 'POST',
+      body: JSON.stringify({ durationSeconds }),
     });
   },
   async getLiveKitToken(sessionId: string): Promise<{
@@ -289,6 +290,7 @@ export const api = {
     requestReference: string;
     outcome: string;
     durationMinutes: number;
+    durationSeconds?: number;
     issueCode: string;
     notes: string;
   }): Promise<{ completionReport: CompletionReport }> {
@@ -375,7 +377,8 @@ export const api = {
   async listOrganizations(): Promise<{
     organizations: Array<{
       organizationName: string;
-      accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string }>;
+      workplace?: string;
+      accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string; workplace?: string }>;
     }>;
   }> {
     return request('/organizations');

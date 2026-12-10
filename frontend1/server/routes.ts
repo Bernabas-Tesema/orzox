@@ -1066,6 +1066,11 @@ router.post('/sessions/:id/end', (req: Request, res: Response) => {
     return res.status(404).json({ error: 'Session not found' });
   }
 
+  const counted = Number(req.body?.durationSeconds);
+  if (Number.isFinite(counted) && counted >= 0) {
+    session.durationSeconds = Math.max(session.durationSeconds || 0, Math.round(counted));
+  }
+
   if (session.status === 'completed' || session.status === 'cancelled') {
     return res.json({ success: true, session, message: 'Session already ended.' });
   }
@@ -1113,7 +1118,7 @@ router.get('/completions', (_req: Request, res: Response) => {
 });
 
 router.post('/completions', (req: Request, res: Response) => {
-  const { sessionId, requestReference, outcome, durationMinutes, issueCode, notes } = req.body;
+  const { sessionId, requestReference, outcome, durationSeconds, issueCode, notes } = req.body;
   const currentUser = (req as any).user;
 
   const session = db.sessions.find(s => s.id === sessionId);
@@ -1132,7 +1137,12 @@ router.post('/completions', (req: Request, res: Response) => {
     interpreterId,
     interpreterName,
     outcome: outcome || 'completed',
-    durationMinutes: Number(durationMinutes) || Math.round(session.durationSeconds / 60) || 1,
+    durationMinutes: (() => {
+      const reported = Number(durationSeconds);
+      const seconds = Math.max(session.durationSeconds || 0, Number.isFinite(reported) ? Math.max(0, Math.round(reported)) : 0);
+      session.durationSeconds = seconds;
+      return Math.max(1, Math.round(seconds / 60));
+    })(),
     issueCode: issueCode || 'none',
     notes: notes || '',
     reviewStatus: issueCode && issueCode !== 'none' ? 'flagged_for_review' : 'standard',
@@ -1485,16 +1495,18 @@ router.get('/organizations', (req: Request, res: Response) => {
     return res.status(403).json({ error: 'Only platform administrators and supervisors can list organizations' });
   }
 
-  const groups = new Map<string, { organizationName: string; accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string }> }>();
+  const groups = new Map<string, { organizationName: string; workplace: string; accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string; workplace: string }> }>();
   for (const user of db.users) {
     if (user.role !== 'client' || !user.clientAccountType) continue;
     const key = organizationKey(user.organizationName);
-    const group = groups.get(key) || { organizationName: user.organizationName, accounts: [] };
+    const workplace = user.workplace || db.workplaceFor(user.organizationName);
+    const group = groups.get(key) || { organizationName: user.organizationName, workplace, accounts: [] };
     group.accounts.push({
       id: user.id,
       fullName: user.fullName,
       email: user.email,
       clientAccountType: user.clientAccountType,
+      workplace,
     });
     groups.set(key, group);
   }

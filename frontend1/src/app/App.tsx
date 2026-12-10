@@ -291,7 +291,11 @@ export default function App() {
       {portal.completionModalSessionId && (
         <CompletionReportModal
           sessionId={portal.completionModalSessionId}
-          isOpen={!!portal.completionModalSessionId}
+          durationSeconds={Math.max(
+            portal.sessions.find((item) => item.id === portal.completionModalSessionId)?.durationSeconds || 0,
+            portal.callDurations[portal.completionModalSessionId] || 0,
+          )}
+          isOpen
           onClose={() => portal.setCompletionModalSessionId(null)}
           onSubmit={portal.handleSubmitCompletion}
         />

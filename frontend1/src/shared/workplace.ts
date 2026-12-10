@@ -32,6 +32,22 @@ export function workplaceOf(user: { organizationName?: string; workplace?: Servi
   return user.workplace || workplaceFromName(user.organizationName || '');
 }
 
+const WORKPLACE_NAMES: Record<ServiceCategory, string> = {
+  healthcare: 'Healthcare',
+  legal_court: 'Court & legal',
+  immigration: 'Immigration & refugee',
+  public_services: 'Public services',
+  ngo_humanitarian: 'Humanitarian',
+  education: 'Education',
+  business: 'Business & finance',
+};
+
+export function workplaceName(workplace?: string): string {
+  if (workplace && workplace in WORKPLACE_NAMES) return WORKPLACE_NAMES[workplace as ServiceCategory];
+  if (!workplace) return 'Healthcare';
+  return workplace.replaceAll('_', ' ');
+}
+
 export function workplaceImage(workplace: ServiceCategory): string {
   return IMAGES[workplace];
 }
