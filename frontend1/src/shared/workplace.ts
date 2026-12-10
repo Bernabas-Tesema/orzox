@@ -42,6 +42,16 @@ const WORKPLACE_NAMES: Record<ServiceCategory, string> = {
   business: 'Business & finance',
 };
 
+export const WORKPLACE_OPTIONS: { value: ServiceCategory; label: string }[] = [
+  { value: 'healthcare', label: 'Healthcare' },
+  { value: 'legal_court', label: 'Court & legal' },
+  { value: 'immigration', label: 'Immigration & refugee' },
+  { value: 'public_services', label: 'Public services' },
+  { value: 'ngo_humanitarian', label: 'Humanitarian' },
+  { value: 'education', label: 'Education' },
+  { value: 'business', label: 'Business & finance' },
+];
+
 export function workplaceName(workplace?: string): string {
   if (workplace && workplace in WORKPLACE_NAMES) return WORKPLACE_NAMES[workplace as ServiceCategory];
   if (!workplace) return 'Healthcare';

@@ -201,14 +201,42 @@ function ringInterpreter(req: InterpretationRequest, candidate: InterpreterProfi
   return assignment;
 }
 
-function holdForFreeInterpreter(req: InterpretationRequest) {
+function openSearchingSession(req: InterpretationRequest, reason: string) {
   req.status = 'matching';
   req.assignedInterpreterId = undefined;
   req.assignedInterpreterName = undefined;
-  req.escalationReason = 'Every interpreter in this domain is on a call. The request stays open and rings the next interpreter who becomes free.';
+  req.escalationReason = reason;
   req.updatedAt = new Date().toISOString();
-  const session = db.sessions.find((item) => item.requestReference === req.reference);
-  if (session && session.status === 'awaiting_acceptance') session.status = 'searching';
+  let session = db.sessions.find((item) => item.requestReference === req.reference);
+  if (!session) {
+    session = {
+      id: `SES-${Date.now().toString().slice(-4)}`,
+      requestReference: req.reference,
+      sessionToken: `SES-TOKEN-${Math.random().toString(36).substring(2, 10)}`,
+      status: 'searching',
+      communicationMode: req.modality,
+      lowBandwidthMode: db.settings.telecomLowBandwidthPreset,
+      recordingEnabled: false,
+      durationSeconds: 0,
+      interpreterId: undefined,
+      interpreterName: undefined,
+      clientId: req.requesterId,
+      clientName: req.requesterName,
+      organizationName: req.organizationName,
+      sourceLanguage: req.sourceLanguage,
+      targetLanguage: req.targetLanguage,
+      serviceCategory: req.serviceCategory,
+      connectionHealth: 'optimal',
+      authorizedParticipantIds: [req.requesterId],
+    };
+    db.sessions.push(session);
+  } else if (['awaiting_acceptance', 'created', 'searching'].includes(session.status)) {
+    session.status = 'searching';
+    session.interpreterId = undefined;
+    session.interpreterName = undefined;
+  }
+  req.activeSessionId = session.id;
+  return session;
 }
 
 function escalateWhenWaitEnds(req: InterpretationRequest) {
@@ -290,46 +318,17 @@ export function dispatchRequest(requestReference: string): {
 
   if (ringing.length === 0) {
     const busy = domain.some((interpreter) => interpreter.availability === 'busy' || interpreter.activeSessionId);
-    if (busy && requesterWindowOpen(req)) {
-      holdForFreeInterpreter(req);
-      return {
-        success: true,
-        status: 'matching',
-        message: 'Every interpreter in this domain is busy. The request waits and rings the next one who becomes free.',
-      };
-    }
-
-    req.status = 'pending_coordinator';
-    req.escalatedToSupervisorAt = new Date().toISOString();
-    req.escalationReason = domain.length
-      ? 'The requester wait ended before an interpreter in this domain became free.'
-      : 'No verified interpreter in this domain matches the requested languages.';
-    req.updatedAt = new Date().toISOString();
-
-    db.notifyRole('supervisor', {
-      title: 'Interpreter Unavailability Alert',
-      message: `No free interpreter for ${req.reference} (${req.sourceLanguage.toUpperCase()} -> ${req.targetLanguage.toUpperCase()}).`,
-      channel: 'in_app',
-      status: 'delivered',
-      read: false,
-      actionUrl: '/supervisor',
-    });
-
-    db.logAudit({
-      actorId: 'system',
-      actorName: 'Dispatch Engine',
-      actorRole: 'platform_admin',
-      action: 'DISPATCH_NO_INTERPRETER_AVAILABLE',
-      resourceType: 'interpretation_request',
-      resourceId: req.reference,
-      result: 'failure',
-      securityMetadata: { note: req.escalationReason || 'No candidate interpreter met active criteria' },
-    });
-
+    const session = openSearchingSession(
+      req,
+      busy
+        ? 'Every interpreter in this domain is on a call. The request stays open and rings the next interpreter who becomes free.'
+        : 'No interpreter is free for this service and language yet. The call stays open and rings the next match.',
+    );
     return {
-      success: false,
-      status: 'pending_coordinator',
-      message: 'No free interpreter matched. Routed to the supervisor queue.',
+      success: true,
+      status: 'matching',
+      session,
+      message: 'The caller is in the call. A matching interpreter is rung as soon as one is free.',
     };
   }
 

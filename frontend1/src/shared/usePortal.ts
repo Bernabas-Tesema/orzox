@@ -459,8 +459,8 @@ export function usePortal() {
     const res = await api.createRequest(data);
     await refreshData();
     const dispatchStatus = String(res.dispatch?.status || '');
-    if (dispatchStatus === 'no_interpreter' || res.request.status === 'unresolved') {
-      return 'no_interpreter';
+    if (dispatchStatus === 'no_interpreter' || res.request.status === 'unresolved' || res.request.status === 'pending_coordinator') {
+      return 'waiting';
     }
     // Never auto-join the LiveKit room from create — desk waits while interpreters ring.
     if (

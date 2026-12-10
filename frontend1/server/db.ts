@@ -856,6 +856,14 @@ class DatabaseStore {
     }
   }
 
+  setOrganizationWorkplace(organizationName: string, workplace: ServiceCategory) {
+    const key = organizationName.trim().toLowerCase();
+    this.organizationWorkplaces[key] = workplace;
+    for (const user of this.users) {
+      if (user.organizationName.trim().toLowerCase() === key) user.workplace = workplace;
+    }
+  }
+
   workplaceFor(organizationName: string): ServiceCategory {
     const key = organizationName.trim().toLowerCase();
     return this.organizationWorkplaces[key] || workplaceFromName(organizationName);

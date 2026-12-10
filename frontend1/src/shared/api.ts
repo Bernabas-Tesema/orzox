@@ -402,6 +402,12 @@ export const api = {
       body: JSON.stringify(data),
     });
   },
+  async updateOrganizationWorkplace(organizationName: string, workplace: string): Promise<{ organizationName: string; workplace: string }> {
+    return request('/organizations/workplace', {
+      method: 'PATCH',
+      body: JSON.stringify({ organizationName, workplace }),
+    });
+  },
   async createOrganizationAccounts(data: {
     organizationName: string;
     adminName: string;

@@ -440,15 +440,11 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
       });
 
       // Keep waiting UI while interpreters ring — never auto-join the call room.
-      if (result === 'waiting' || result === 'ringing') {
+      if (result === 'waiting' || result === 'ringing' || result === 'no_interpreter') {
         return;
       }
       setCalling(false);
-      if (result === 'no_interpreter') {
-        setError('No interpreter available for this service and language.');
-      } else {
-        setError('The request was saved. An interpreter will be assigned from the dispatch queue.');
-      }
+      setError('The request could not be connected.');
     } catch (err: any) {
       setCalling(false);
       setError(err?.message || 'The request could not be saved.');

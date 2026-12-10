@@ -10,7 +10,7 @@ import {
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import { OperationalReports } from './OperationalReports';
-import { workplaceName } from '../shared/workplace';
+import { WORKPLACE_OPTIONS } from '../shared/workplace';
 import {
   Building2,
   ShieldCheck,
@@ -577,13 +577,12 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                 setWorkplaceTouched(true);
                 setOrgWorkplace(e.target.value);
               }}
-              className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15"
+              aria-label="Organization service"
+              className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15"
             >
-              <option value="healthcare">Healthcare</option>
-              <option value="legal_court">Court</option>
-              <option value="immigration">Immigration</option>
-              <option value="ngo_humanitarian">NGO</option>
-              <option value="public_services">Public services</option>
+              {WORKPLACE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
             </select>
             <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400 pt-1">Organization admin</p>
             <input value={adminName} onChange={(e) => setAdminName(e.target.value)} required placeholder="Admin full name" className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
@@ -612,9 +611,28 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                         <span className="min-w-0 truncate">
                           {account.clientAccountType === 'organization_admin' ? 'Admin' : 'Triage'} — {account.fullName} ({account.email})
                         </span>
-                        <span className="shrink-0 rounded-full bg-[#2E7370]/10 px-2.5 py-1 text-[11px] font-semibold text-[#245B58]">
-                          {workplaceName(account.workplace || org.workplace)}
-                        </span>
+                        <select
+                          value={account.workplace || org.workplace || 'healthcare'}
+                          aria-label={`Service for ${account.email}`}
+                          onChange={(event) => {
+                            const workplace = event.target.value;
+                            setRegisteredOrgs((current) => current.map((item) => item.organizationName === org.organizationName
+                              ? {
+                                  ...item,
+                                  workplace,
+                                  accounts: item.accounts.map((row) => ({ ...row, workplace })),
+                                }
+                              : item));
+                            api.updateOrganizationWorkplace(org.organizationName, workplace)
+                              .then(() => onAccountsCreated?.())
+                              .catch((err: Error) => setOrgError(err.message));
+                          }}
+                          className="h-8 shrink-0 rounded-full border border-[#2E7370]/20 bg-[#2E7370]/10 px-2.5 text-[11px] font-semibold text-[#245B58]"
+                        >
+                          {WORKPLACE_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                          ))}
+                        </select>
                       </li>
                     ))}
                   </ul>
@@ -640,7 +658,16 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
               <input value={intPhone} onChange={(e) => setIntPhone(e.target.value)} placeholder="Phone" className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
               <input value={intExtension} onChange={(e) => setIntExtension(e.target.value)} placeholder="Extension" className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
               <input value={intLanguages} onChange={(e) => setIntLanguages(e.target.value)} required placeholder="Languages: amh, orm" className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
-              <input value={intCategories} onChange={(e) => setIntCategories(e.target.value)} required placeholder="Services: healthcare" className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 sm:col-span-2" />
+              <select
+                value={intCategories}
+                onChange={(e) => setIntCategories(e.target.value)}
+                aria-label="Interpreter service"
+                className="w-full h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 sm:col-span-2"
+              >
+                {WORKPLACE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
               <button disabled={orgBusy} className="sm:col-span-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer">
                 {orgBusy ? 'Saving...' : 'Save interpreter'}
               </button>
@@ -654,8 +681,26 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
             <div className="mt-3 space-y-2">
               {interpreters.map((item) => (
                 <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs font-bold text-slate-900">{item.fullName}</p>
-                  <p className="mt-1 text-[11px] capitalize text-slate-500">{item.verificationState}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-slate-900">{item.fullName}</p>
+                      <p className="mt-1 text-[11px] capitalize text-slate-500">{item.verificationState}</p>
+                    </div>
+                    <select
+                      value={item.serviceCategories[0] || 'healthcare'}
+                      aria-label={`Service for ${item.fullName}`}
+                      onChange={(event) => {
+                        api.updateInterpreterProfile(item.id, { serviceCategories: [event.target.value as InterpreterProfile['serviceCategories'][number]] })
+                          .then(() => onAccountsCreated?.())
+                          .catch((err: Error) => setOrgError(err.message));
+                      }}
+                      className="h-8 shrink-0 rounded-full border border-[#2E7370]/20 bg-white px-2 text-[11px] font-semibold text-[#245B58]"
+                    >
+                      {WORKPLACE_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               ))}
               {interpreters.length === 0 && <p className="text-xs text-slate-500">No interpreters registered.</p>}

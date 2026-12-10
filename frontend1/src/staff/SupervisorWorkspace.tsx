@@ -9,6 +9,7 @@ import {
   SupportedLanguage
 } from '../shared/types';
 import { HistoryRange, inHistoryRange } from '../shared/historyRange';
+import { WORKPLACE_OPTIONS } from '../shared/workplace';
 import { HistoryRangeControl } from '../shared/components/HistoryRangeControl';
 import {
   Activity,
@@ -346,12 +347,10 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
         <p className="text-sm text-slate-500">Create the organization admin and the triage desk for a hospital, court, or partner site.</p>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Organization name" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
-          <select value={orgWorkplace} onChange={(e) => setOrgWorkplace(e.target.value)} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15">
-            <option value="healthcare">Healthcare</option>
-            <option value="legal_court">Court</option>
-            <option value="immigration">Immigration</option>
-            <option value="ngo_humanitarian">NGO</option>
-            <option value="public_services">Public services</option>
+          <select value={orgWorkplace} onChange={(e) => setOrgWorkplace(e.target.value)} aria-label="Organization service" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15">
+            {WORKPLACE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
           </select>
           <input required value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Admin full name" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
           <input required type="email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} placeholder="Admin email" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
@@ -383,7 +382,11 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
           <input required value={interpreterForm.phone} onChange={(e) => setInterpreterForm({ ...interpreterForm, phone: e.target.value })} placeholder="Phone number" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
           <input value={interpreterForm.extension} onChange={(e) => setInterpreterForm({ ...interpreterForm, extension: e.target.value })} placeholder="Extension or interpreter ID" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
           <input required value={interpreterForm.languages} onChange={(e) => setInterpreterForm({ ...interpreterForm, languages: e.target.value })} placeholder="Both languages, e.g. amh, eng" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
-          <input required value={interpreterForm.categories} onChange={(e) => setInterpreterForm({ ...interpreterForm, categories: e.target.value })} placeholder="Services: healthcare" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15" />
+          <select required value={interpreterForm.categories} onChange={(e) => setInterpreterForm({ ...interpreterForm, categories: e.target.value })} aria-label="Interpreter service" className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15">
+            {WORKPLACE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
           <button disabled={savingInterpreter} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold rounded-xl h-10 px-4 cursor-pointer">
             {savingInterpreter ? 'Saving...' : 'Add interpreter'}
           </button>

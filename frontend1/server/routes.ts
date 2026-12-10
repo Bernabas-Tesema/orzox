@@ -12,6 +12,7 @@ import {
 } from './types';
 import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, expireMissedAssignments, handoffUnansweredAssignment, offerToNewlyFreeInterpreter, interpreterCoversLanguagePair } from './matchingEngine';
 import { schedulePortalPersist } from './postgresStore';
+import { isWorkplace } from './workplace';
 import { answerSpokenQuestion, askOrzoSupport, identifyAudioLanguage } from './orzoSupportService';
 import { mailConfigured, sendCredentialEmail, sendOrganizationCredentials } from './mail';
 import { AccessToken } from 'livekit-server-sdk';
@@ -494,7 +495,16 @@ router.patch('/interpreters/:id', (req: Request, res: Response) => {
         };
       });
     }
-    if (body.serviceCategories) profile.serviceCategories = body.serviceCategories;
+    if (body.serviceCategories) {
+      const allowed = ['healthcare', 'legal_court', 'immigration', 'public_services', 'ngo_humanitarian', 'education', 'business'];
+      const next = (Array.isArray(body.serviceCategories) ? body.serviceCategories : [])
+        .map((item: string) => String(item).trim().toLowerCase())
+        .filter((item: string) => allowed.includes(item));
+      if (next.length === 0) {
+        return res.status(400).json({ error: 'Choose a service for this interpreter.' });
+      }
+      profile.serviceCategories = next as ServiceCategory[];
+    }
     if (body.availability) profile.availability = body.availability;
     if (body.currentWorkstation) profile.currentWorkstation = body.currentWorkstation;
   } else {
@@ -1512,6 +1522,25 @@ router.get('/organizations', (req: Request, res: Response) => {
   }
 
   res.json({ organizations: [...groups.values()] });
+});
+
+router.patch('/organizations/workplace', (req: Request, res: Response) => {
+  const currentUser = (req as any).user;
+  if (!currentUser) return res.status(401).json({ error: 'Sign in required' });
+  if (!canManageAccounts(currentUser.role)) {
+    return res.status(403).json({ error: 'Only platform administrators and supervisors can assign an organization service.' });
+  }
+  const organizationName = String(req.body?.organizationName || '').trim();
+  const workplace = String(req.body?.workplace || '').trim();
+  if (!organizationName || !isWorkplace(workplace)) {
+    return res.status(400).json({ error: 'Choose an organization and a service.' });
+  }
+  const belongs = db.users.some(
+    (user) => user.role === 'client' && user.organizationName.trim().toLowerCase() === organizationName.toLowerCase(),
+  );
+  if (!belongs) return res.status(404).json({ error: 'Organization not found.' });
+  db.setOrganizationWorkplace(organizationName, workplace);
+  res.json({ organizationName, workplace });
 });
 
 router.post('/organizations', async (req: Request, res: Response) => {
