@@ -11,6 +11,8 @@ import {
   LogOut,
   Monitor,
   FileCheck,
+  ChevronDown,
+  Globe,
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -148,17 +150,20 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="flex items-center space-x-2 sm:space-x-3">
             {/* Language Locale Preview */}
-            <select
-              value={currentLocale}
-              onChange={(e) => onChangeLocale(e.target.value)}
-              aria-label="Interface language"
-              className="h-9 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg px-2.5 font-medium hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 cursor-pointer hidden md:block"
-            >
-              <option value="en">English (EN)</option>
-              <option value="am">አማርኛ (Amharic)</option>
-              <option value="om">Afaan Oromoo</option>
-              <option value="ti">ትግርኛ (Tigrinya)</option>
-            </select>
+            <div className="relative hidden md:block">
+              <select
+                value={currentLocale}
+                onChange={(e) => onChangeLocale(e.target.value)}
+                aria-label="Interface language"
+                className="h-9 appearance-none cursor-pointer rounded-lg border border-slate-300 bg-white pl-2.5 pr-8 text-xs font-semibold text-slate-800 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2E7370]/30"
+              >
+                <option value="en">English (EN)</option>
+                <option value="am">አማርኛ (Amharic)</option>
+                <option value="om">Afaan Oromoo</option>
+                <option value="ti">ትግርኛ (Tigrinya)</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            </div>
 
             {/* Notifications Button */}
             <button
@@ -213,6 +218,28 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
           </div>
+        </div>
+
+        {/* Phone: language choice sits on its own row so it stays readable */}
+        <div className="border-t border-slate-100 pb-3 pt-2.5 md:hidden">
+          <label className="flex items-center gap-2.5">
+            <Globe className="h-4 w-4 shrink-0 text-[#2E7370]" />
+            <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-600">Language</span>
+            <span className="relative min-w-0 flex-1">
+              <select
+                value={currentLocale}
+                onChange={(e) => onChangeLocale(e.target.value)}
+                aria-label="Interface language"
+                className="h-11 w-full appearance-none cursor-pointer rounded-xl border-2 border-[#2E7370] bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:outline-none focus:ring-4 focus:ring-[#2E7370]/20"
+              >
+                <option value="en">English (EN)</option>
+                <option value="am">አማርኛ (Amharic)</option>
+                <option value="om">Afaan Oromoo</option>
+                <option value="ti">ትግርኛ (Tigrinya)</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2E7370]" />
+            </span>
+          </label>
         </div>
       </div>
     </header>

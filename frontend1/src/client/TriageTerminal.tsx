@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { createPortal } from 'react-dom';
+import { motion } from 'motion/react';
 import {
   User,
   InterpretationRequest,
@@ -55,6 +56,46 @@ function LanguageGlyph({ code }: { code: string }) {
 
 const metalPillClass =
   'flex h-[46px] w-full items-center gap-2 rounded-full bg-gradient-to-b from-[#fbfcfe] via-[#e6edf4] to-[#c5d0dc] pl-2.5 pr-1.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-2px_3px_rgba(15,23,42,0.1),0_8px_16px_rgba(0,0,0,0.28)] ring-1 ring-white/80 cursor-pointer';
+
+function LanguageSheet({
+  title,
+  onClose,
+  align,
+  search,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  align: 'left' | 'right';
+  search?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const desktopAlign = align === 'right' ? 'right-0' : 'left-0';
+  return (
+    <>
+      {createPortal(
+        <div data-language-sheet className="sm:hidden">
+          <button
+            type="button"
+            aria-label="Close language list"
+            className="fixed inset-0 z-[80] bg-slate-950/45"
+            onClick={onClose}
+          />
+          <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[81] flex max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <p className="px-4 pb-1 pt-3.5 text-sm font-bold text-slate-900">{title}</p>
+            {search}
+            <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-1.5">{children}</div>
+          </div>
+        </div>,
+        document.body,
+      )}
+      <div className={`absolute z-50 mt-1.5 hidden w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:block ${desktopAlign}`}>
+        {search}
+        <div className="max-h-64 space-y-0.5 overflow-y-auto p-1.5">{children}</div>
+      </div>
+    </>
+  );
+}
 
 function SwapArrows({ className }: { className?: string }) {
   return (
@@ -425,7 +466,8 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
   useEffect(() => {
     if (!sourceOpen && !targetOpen) return;
     const onOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
+      const target = e.target as HTMLElement;
+      if (target.closest?.('[data-language-sheet]')) return;
       if (sourceDropdownRef.current && !sourceDropdownRef.current.contains(target)) {
         setSourceOpen(false);
       }
@@ -535,10 +577,10 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
   }, [phoneRinging]);
 
   return (
-    <div className={`relative w-full flex flex-col items-center justify-center overflow-hidden ${showCalling ? 'min-h-[calc(100vh-140px)] bg-[radial-gradient(circle_at_top,_rgba(46,115,112,0.45),transparent_55%),linear-gradient(160deg,#0a1615,#0f2524_60%,#0a1615)]' : 'min-h-[calc(100vh-140px)] pb-16 bg-slate-50'}`}>
+    <div className={`relative w-full flex flex-col items-center justify-center ${showCalling ? 'min-h-[calc(100vh-140px)] bg-[radial-gradient(circle_at_top,_rgba(46,115,112,0.45),transparent_55%),linear-gradient(160deg,#0a1615,#0f2524_60%,#0a1615)]' : 'min-h-[calc(100vh-140px)] pb-16 bg-slate-50'}`}>
       {/* Animated ambient orbs & subtle bottom skyline glow */}
       {!showCalling && (
-        <>
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <motion.div
             aria-hidden
             animate={{ x: [0, 30, -15, 0], y: [0, -25, 15, 0], scale: [1, 1.08, 0.96, 1] }}
@@ -551,7 +593,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
             transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
             className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-blue-200/20 blur-3xl"
           />
-        </>
+        </div>
       )}
 
       {!showCalling && (
@@ -718,11 +760,10 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Languages Row */}
           <div className="rounded-[22px] bg-[radial-gradient(ellipse_at_18%_0%,rgba(255,255,255,0.22),transparent_46%),linear-gradient(180deg,#4b8fd0_0%,#2d6aa8_100%)] px-3 py-3.5 sm:px-4 sm:py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto] items-end gap-x-2 gap-y-2 sm:gap-x-3">
-              <p className="col-start-1 row-start-1 text-[13px] sm:text-[15px] font-medium text-white">From Language</p>
-              <p className="col-start-3 row-start-1 text-[13px] sm:text-[15px] font-medium text-white">To Language</p>
+            <div className="flex flex-col gap-2.5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:grid-rows-[auto_auto] sm:items-end sm:gap-x-3 sm:gap-y-2">
+              <p className="text-[13px] font-medium text-white sm:col-start-1 sm:row-start-1 sm:text-[15px]">From Language</p>
 
-              <div ref={sourceDropdownRef} className="relative col-start-1 row-start-2">
+              <div ref={sourceDropdownRef} className={`relative sm:col-start-1 sm:row-start-2 ${sourceOpen ? 'z-30' : ''}`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -739,29 +780,29 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                     <ChevronDown className={`h-4 w-4 text-slate-700 transition-transform ${sourceOpen ? 'rotate-180' : ''}`} />
                   </span>
                 </button>
-                <AnimatePresence>
-                  {sourceOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute left-0 right-0 mt-1.5 z-40 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
-                    >
-                      <div className="p-2 border-b border-slate-100 bg-slate-50/70">
-                        <div className="relative">
-                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-                          <input
-                            type="text"
-                            autoFocus
-                            value={sourceSearch}
-                            onChange={(e) => setSourceSearch(e.target.value)}
-                            placeholder="Search language..."
-                            className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
+                {sourceOpen && (
+                    <LanguageSheet
+                      title="From language"
+                      align="left"
+                      onClose={() => {
+                        setSourceOpen(false);
+                        setSourceSearch('');
+                      }}
+                      search={
+                        <div className="border-b border-slate-100 bg-slate-50/70 p-2">
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+                            <input
+                              type="text"
+                              value={sourceSearch}
+                              onChange={(e) => setSourceSearch(e.target.value)}
+                              placeholder="Search language..."
+                              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                          </div>
                         </div>
-                      </div>
-                      <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
+                      }
+                    >
                         {filteredSourceLanguages.map((lang) => {
                           const selected = lang.code === sourceLanguage;
                           return (
@@ -773,12 +814,12 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                                 setSourceOpen(false);
                                 setSourceSearch('');
                               }}
-                              className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                              className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-sm font-semibold transition-colors ${
                                 selected ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
                               }`}
                             >
                               <LanguageGlyph code={lang.code} />
-                              <span className="min-w-0 flex-1 truncate">{lang.name} ({lang.nativeName})</span>
+                              <span className="min-w-0 flex-1 whitespace-normal leading-snug">{lang.name} ({lang.nativeName})</span>
                               {selected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
                             </button>
                           );
@@ -791,22 +832,20 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                               setSourceOpen(false);
                               setSourceSearch('');
                             }}
-                            className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                            className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-sm font-semibold transition-colors ${
                               sourceLanguage === 'unknown' ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
                             }`}
                           >
                             <LanguageGlyph code="unknown" />
-                            <span className="min-w-0 flex-1 truncate">Uncertain / Other Dialect</span>
+                            <span className="min-w-0 flex-1 whitespace-normal leading-snug">Uncertain / Other Dialect</span>
                             {sourceLanguage === 'unknown' && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
                           </button>
                         )}
                         {filteredSourceLanguages.length === 0 && !'uncertain / other dialect'.includes(sourceSearch.trim().toLowerCase()) && (
                           <p className="px-3 py-3 text-xs text-slate-400 text-center">No matching language found.</p>
                         )}
-                      </div>
-                    </motion.div>
+                    </LanguageSheet>
                   )}
-                </AnimatePresence>
               </div>
 
               <button
@@ -814,12 +853,14 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                 onClick={swapLanguages}
                 disabled={sourceLanguage === 'unknown'}
                 aria-label="Swap languages"
-                className="col-start-2 row-start-2 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full bg-gradient-to-b from-[#f7f9fc] via-[#dfe6ee] to-[#b7c3d0] text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_12px_rgba(0,0,0,0.28)] ring-1 ring-white/70 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="mx-auto inline-flex h-[46px] w-[46px] items-center justify-center rounded-full bg-gradient-to-b from-[#f7f9fc] via-[#dfe6ee] to-[#b7c3d0] text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_6px_12px_rgba(0,0,0,0.28)] ring-1 ring-white/70 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed sm:col-start-2 sm:row-start-2 sm:mx-0"
               >
                 <SwapArrows className="h-5 w-5" />
               </button>
 
-              <div ref={targetDropdownRef} className="relative col-start-3 row-start-2">
+              <p className="text-[13px] font-medium text-white sm:col-start-3 sm:row-start-1 sm:text-[15px]">To Language</p>
+
+              <div ref={targetDropdownRef} className={`relative sm:col-start-3 sm:row-start-2 ${targetOpen ? 'z-30' : ''}`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -836,16 +877,8 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                     <ChevronDown className={`h-4 w-4 text-slate-700 transition-transform ${targetOpen ? 'rotate-180' : ''}`} />
                   </span>
                 </button>
-                <AnimatePresence>
-                  {targetOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute left-0 right-0 mt-1.5 z-40 rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden"
-                    >
-                      <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5">
+                {targetOpen && (
+                    <LanguageSheet title="To language" align="right" onClose={() => setTargetOpen(false)}>
                         {targetLanguageOptions.map((lang) => {
                           const selected = lang.code === targetLanguage;
                           return (
@@ -856,20 +889,18 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                                 setTargetLanguage(lang.code);
                                 setTargetOpen(false);
                               }}
-                              className={`w-full text-left px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+                              className={`flex w-full cursor-pointer items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-sm font-semibold transition-colors ${
                                 selected ? 'bg-blue-50 text-blue-700' : 'text-slate-800 hover:bg-slate-100'
                               }`}
                             >
                               <LanguageGlyph code={lang.code} />
-                              <span className="min-w-0 flex-1 truncate">{lang.name} ({lang.nativeName})</span>
+                              <span className="min-w-0 flex-1 whitespace-normal leading-snug">{lang.name} ({lang.nativeName})</span>
                               {selected && <Check className="w-3.5 h-3.5 text-blue-600 shrink-0" />}
                             </button>
                           );
                         })}
-                      </div>
-                    </motion.div>
+                    </LanguageSheet>
                   )}
-                </AnimatePresence>
               </div>
             </div>
           </div>

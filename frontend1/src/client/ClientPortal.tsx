@@ -28,6 +28,7 @@ import {
   History,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Search
 } from 'lucide-react';
 
@@ -566,50 +567,58 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-2">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    <label className="mb-1.5 block text-xs font-bold uppercase text-slate-700">
                       Patient Language
                     </label>
-                    <select
-                      value={sourceLanguage}
-                      onChange={(e) => {
-                        const nextSource = e.target.value;
-                        setSourceLanguage(nextSource);
-                        if (nextSource === targetLanguage) {
-                          const fallback = activeLanguages.find((l) => l.code !== nextSource);
-                          if (fallback) setTargetLanguage(fallback.code);
-                        }
-                      }}
-                      className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"
-                    >
-                      {activeLanguages
-                        .filter((lang) => lang.code !== targetLanguage)
-                        .map((lang) => (
-                          <option key={lang.code} value={lang.code}>
-                            {lang.name} ({lang.nativeName})
-                          </option>
-                        ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={sourceLanguage}
+                        onChange={(e) => {
+                          const nextSource = e.target.value;
+                          setSourceLanguage(nextSource);
+                          if (nextSource === targetLanguage) {
+                            const fallback = activeLanguages.find((l) => l.code !== nextSource);
+                            if (fallback) setTargetLanguage(fallback.code);
+                          }
+                        }}
+                        aria-label="Patient language"
+                        className="h-12 w-full appearance-none cursor-pointer rounded-xl border-2 border-slate-300 bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
+                      >
+                        {activeLanguages
+                          .filter((lang) => lang.code !== targetLanguage)
+                          .map((lang) => (
+                            <option key={lang.code} value={lang.code}>
+                              {lang.name} ({lang.nativeName})
+                            </option>
+                          ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
+                    </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                    <label className="mb-1.5 block text-xs font-bold uppercase text-slate-700">
                       Staff Language
                     </label>
-                    <select
-                      value={targetLanguage}
-                      onChange={(e) => setTargetLanguage(e.target.value)}
-                      className="w-full text-xs border border-slate-300 rounded-lg p-2 bg-white"
-                    >
-                      {activeLanguages
-                        .filter((lang) => lang.code !== sourceLanguage)
-                        .map((lang) => (
-                          <option key={lang.code} value={lang.code}>
-                            {lang.name} ({lang.nativeName})
-                          </option>
-                        ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={targetLanguage}
+                        onChange={(e) => setTargetLanguage(e.target.value)}
+                        aria-label="Staff language"
+                        className="h-12 w-full appearance-none cursor-pointer rounded-xl border-2 border-slate-300 bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
+                      >
+                        {activeLanguages
+                          .filter((lang) => lang.code !== sourceLanguage)
+                          .map((lang) => (
+                            <option key={lang.code} value={lang.code}>
+                              {lang.name} ({lang.nativeName})
+                            </option>
+                          ))}
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
+                    </div>
                   </div>
               </div>
 
