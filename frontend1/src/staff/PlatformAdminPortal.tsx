@@ -679,30 +679,53 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="text-sm font-bold text-slate-900">Interpreter registry</h3>
             <div className="mt-3 space-y-2">
-              {interpreters.map((item) => (
+              {interpreters.map((item) => {
+                const primary = item.serviceCategories[0] || 'healthcare';
+                const secondary = item.serviceCategories[1] || '';
+                const dualCount = interpreters.filter((person) => person.serviceCategories.length >= 2).length;
+                const canHaveSecond = Boolean(secondary) || dualCount < 2;
+                const saveDomains = (nextPrimary: string, nextSecondary: string) => {
+                  const domains = [nextPrimary, nextSecondary].filter((domain, index, list) => domain && list.indexOf(domain) === index);
+                  api.updateInterpreterProfile(item.id, { serviceCategories: domains as InterpreterProfile['serviceCategories'] })
+                    .then(() => onAccountsCreated?.())
+                    .catch((err: Error) => setOrgError(err.message));
+                };
+                return (
                 <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-xs font-bold text-slate-900">{item.fullName}</p>
                       <p className="mt-1 text-[11px] capitalize text-slate-500">{item.verificationState}</p>
                     </div>
-                    <select
-                      value={item.serviceCategories[0] || 'healthcare'}
-                      aria-label={`Service for ${item.fullName}`}
-                      onChange={(event) => {
-                        api.updateInterpreterProfile(item.id, { serviceCategories: [event.target.value as InterpreterProfile['serviceCategories'][number]] })
-                          .then(() => onAccountsCreated?.())
-                          .catch((err: Error) => setOrgError(err.message));
-                      }}
-                      className="h-8 shrink-0 rounded-full border border-[#2E7370]/20 bg-white px-2 text-[11px] font-semibold text-[#245B58]"
-                    >
-                      {WORKPLACE_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </select>
+                    <div className="flex shrink-0 flex-col gap-1.5">
+                      <select
+                        value={primary}
+                        aria-label={`Service for ${item.fullName}`}
+                        onChange={(event) => saveDomains(event.target.value, secondary)}
+                        className="h-8 rounded-full border border-[#2E7370]/20 bg-white px-2 text-[11px] font-semibold text-[#245B58]"
+                      >
+                        {WORKPLACE_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
+                      {canHaveSecond && (
+                        <select
+                          value={secondary}
+                          aria-label={`Second service for ${item.fullName}`}
+                          onChange={(event) => saveDomains(primary, event.target.value)}
+                          className="h-8 rounded-full border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-600"
+                        >
+                          <option value="">One service</option>
+                          {WORKPLACE_OPTIONS.filter((option) => option.value !== primary).map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                          ))}
+                        </select>
+                      )}
+                    </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               {interpreters.length === 0 && <p className="text-xs text-slate-500">No interpreters registered.</p>}
             </div>
           </div>

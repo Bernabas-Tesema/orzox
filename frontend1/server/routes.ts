@@ -399,6 +399,7 @@ router.post('/interpreters', async (req: Request, res: Response) => {
   if (serviceCategories.length === 0) {
     return res.status(400).json({ error: 'Add at least one service category.' });
   }
+  serviceCategories.splice(1);
 
   let created: ReturnType<typeof db.createInterpreterAccount> | null = null;
   try {
@@ -502,6 +503,13 @@ router.patch('/interpreters/:id', (req: Request, res: Response) => {
         .filter((item: string) => allowed.includes(item));
       if (next.length === 0) {
         return res.status(400).json({ error: 'Choose a service for this interpreter.' });
+      }
+      if (next.length > 2) {
+        return res.status(400).json({ error: 'An interpreter can have at most two services.' });
+      }
+      const othersWithTwo = db.interpreters.filter((item) => item.id !== profile.id && item.serviceCategories.length >= 2).length;
+      if (next.length >= 2 && othersWithTwo >= 2) {
+        return res.status(400).json({ error: 'Only two interpreters can have two services. Everyone else has one.' });
       }
       profile.serviceCategories = next as ServiceCategory[];
     }

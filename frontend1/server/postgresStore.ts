@@ -1,5 +1,5 @@
 import pg from 'pg';
-import { db, INITIAL_INTERPRETERS, INITIAL_LANGUAGES, INITIAL_REQUESTS, INITIAL_SESSIONS, INITIAL_USERS, isSupportedLanguageCode, isUsablePasswordRecord } from './db';
+import { db, INITIAL_INTERPRETERS, INITIAL_LANGUAGES, INITIAL_REQUESTS, INITIAL_SESSIONS, INITIAL_USERS, isSupportedLanguageCode, isUsablePasswordRecord, limitInterpreterDomains } from './db';
 import type { InterpreterProfile, InterpretationRequest, InterpretationSession, User } from './types';
 
 const { Pool } = pg;
@@ -293,7 +293,7 @@ export async function connectPortalDatabase(): Promise<boolean> {
     const sessionIds = new Set(dbSessions.map((session) => session.id));
     db.sessions = [...dbSessions, ...INITIAL_SESSIONS.filter((session) => !sessionIds.has(session.id))];
     db.users = users.filter((user, index, list) => list.findIndex((item) => item.email.toLowerCase() === user.email.toLowerCase()) === index);
-    db.interpreters = profiles.length ? profiles : [...INITIAL_INTERPRETERS];
+    db.interpreters = limitInterpreterDomains(profiles.length ? profiles : [...INITIAL_INTERPRETERS]);
 
     if (db.currentUserId && !db.users.some((user) => user.id === db.currentUserId)) {
       db.currentUserId = null;

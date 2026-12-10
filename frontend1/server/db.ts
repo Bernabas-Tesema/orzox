@@ -174,7 +174,7 @@ export const INITIAL_INTERPRETERS: InterpreterProfile[] = [
       { languageCode: 'amh', proficiency: 'fluent', pairDirection: 'bidirectional' },
       { languageCode: 'eng', proficiency: 'professional', pairDirection: 'bidirectional' },
     ],
-    serviceCategories: ['healthcare', 'public_services', 'ngo_humanitarian', 'education'],
+    serviceCategories: ['healthcare', 'ngo_humanitarian'],
     qualifications: [
       {
         id: 'q-1',
@@ -212,7 +212,7 @@ export const INITIAL_INTERPRETERS: InterpreterProfile[] = [
       { languageCode: 'amh', proficiency: 'native', pairDirection: 'bidirectional' },
       { languageCode: 'eng', proficiency: 'professional', pairDirection: 'bidirectional' },
     ],
-    serviceCategories: ['legal_court', 'immigration', 'healthcare', 'public_services'],
+    serviceCategories: ['legal_court', 'immigration'],
     qualifications: [
       {
         id: 'q-3',
@@ -250,7 +250,7 @@ export const INITIAL_INTERPRETERS: InterpreterProfile[] = [
       { languageCode: 'amh', proficiency: 'fluent', pairDirection: 'bidirectional' },
       { languageCode: 'eng', proficiency: 'professional', pairDirection: 'bidirectional' },
     ],
-    serviceCategories: ['healthcare', 'immigration', 'ngo_humanitarian'],
+    serviceCategories: ['healthcare'],
     qualifications: [
       {
         id: 'q-5',
@@ -288,7 +288,7 @@ export const INITIAL_INTERPRETERS: InterpreterProfile[] = [
       { languageCode: 'wal', proficiency: 'fluent', pairDirection: 'bidirectional' },
       { languageCode: 'amh', proficiency: 'fluent', pairDirection: 'bidirectional' },
     ],
-    serviceCategories: ['healthcare', 'public_services', 'education'],
+    serviceCategories: ['healthcare'],
     qualifications: [
       {
         id: 'q-7',
@@ -307,6 +307,35 @@ export const INITIAL_INTERPRETERS: InterpreterProfile[] = [
     currentWorkstation: 'Hawassa Regional Desk',
   },
 ];
+
+const TWO_DOMAIN_EMAILS = new Set([
+  'chaltu.kebede@interpreters.et',
+  'berhane.gebre@interpreters.et',
+]);
+
+/** One domain each. Only two interpreters keep two domains. */
+export function limitInterpreterDomains(interpreters: InterpreterProfile[]): InterpreterProfile[] {
+  const dualIds = new Set<string>();
+  for (const person of interpreters) {
+    if (TWO_DOMAIN_EMAILS.has(person.email.toLowerCase())) dualIds.add(person.id);
+  }
+  for (const person of interpreters) {
+    if (dualIds.size >= 2) break;
+    if (person.serviceCategories.length >= 2) dualIds.add(person.id);
+  }
+  return interpreters.map((person) => {
+    const categories = person.serviceCategories.filter(Boolean);
+    if (!dualIds.has(person.id)) {
+      return { ...person, serviceCategories: [categories[0] || 'healthcare'] };
+    }
+    const seeded = INITIAL_INTERPRETERS.find((item) => item.email.toLowerCase() === person.email.toLowerCase());
+    if (seeded && seeded.serviceCategories.length === 2 && categories.length > 2) {
+      return { ...person, serviceCategories: [...seeded.serviceCategories] };
+    }
+    const two = categories.slice(0, 2);
+    return { ...person, serviceCategories: two.length === 2 ? two : [categories[0] || 'healthcare'] };
+  });
+}
 
 // Initial requests demonstrating various states per SRS Section 8
 export const INITIAL_REQUESTS: InterpretationRequest[] = [
@@ -645,7 +674,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
 class DatabaseStore {
   languages: SupportedLanguage[] = [...INITIAL_LANGUAGES];
   users: User[] = [...INITIAL_USERS];
-  interpreters: InterpreterProfile[] = [...INITIAL_INTERPRETERS];
+  interpreters: InterpreterProfile[] = limitInterpreterDomains([...INITIAL_INTERPRETERS]);
   requests: InterpretationRequest[] = [...INITIAL_REQUESTS];
   assignments: Assignment[] = [...INITIAL_ASSIGNMENTS];
   sessions: InterpretationSession[] = [...INITIAL_SESSIONS];
