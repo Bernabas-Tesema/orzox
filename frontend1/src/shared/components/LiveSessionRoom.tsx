@@ -114,9 +114,9 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
   const [takingCall, setTakingCall] = useState<string | null>(null);
   // Live countdown ticker — increments every second to force sidebar re-renders
   const [tick, setTick] = useState(0);
-  // Right-side Live Session Chat (open by default on desktop, toggled via Chat button on mobile)
+  // Chat stays closed on phone and tablet, the same as the phone call. It opens beside the call on a desktop.
   const [showRightPanel, setShowRightPanel] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+    typeof window !== 'undefined' ? window.innerWidth >= 1280 : true,
   );
   const [chatWidth, setChatWidth] = useState<'narrow' | 'normal' | 'wide'>('normal');
   const [chatHeight, setChatHeight] = useState<'short' | 'normal' | 'tall'>('normal');
@@ -815,12 +815,12 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
       )}
 
       {/* Main Workspace Body */}
-      <div className="relative z-10 flex flex-1 flex-col overflow-hidden md:flex-row">
+      <div className="relative z-10 flex flex-1 flex-col overflow-hidden xl:flex-row">
         {/* Stage + controls */}
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 sm:p-5">
-          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-3 md:grid-cols-2 md:grid-rows-1 sm:gap-4">
+          <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-2 gap-3 sm:gap-4 xl:grid-cols-2 xl:grid-rows-1">
             {/* Remote participant */}
-            <div className="group relative min-h-0 overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40 md:order-2">
+            <div className="group relative min-h-0 overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40 xl:order-2">
               <video ref={remoteVideoRef} autoPlay playsInline className="h-full w-full object-cover" />
               {!hasRemoteVideo && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 pb-10 sm:gap-5 sm:pb-0 bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.45),#0f2524_70%)]">
@@ -854,7 +854,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
             </div>
 
             {/* Local participant */}
-            <div className="relative min-h-0 overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40 md:order-1">
+            <div className="relative min-h-0 overflow-hidden rounded-3xl bg-[#13302f] ring-1 ring-white/10 shadow-2xl shadow-black/40 xl:order-1">
               <video ref={localVideoRef} autoPlay playsInline muted className="h-full w-full object-cover -scale-x-100" />
               {isVideoOff && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 pb-10 sm:pb-0 bg-[radial-gradient(circle_at_center,rgba(46,115,112,0.35),#0f2524_70%)]">
@@ -938,10 +938,10 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
           const isInterpreter = currentUser.role === 'interpreter' && !endingCall;
           const hasWaiting = isInterpreter && visibleWaiting.length > 0;
           if (!showRightPanel && !hasWaiting) return null;
-          const widthClass = chatWidth === 'narrow' ? 'md:w-72' : chatWidth === 'wide' ? 'md:w-[28rem] lg:w-[32rem]' : 'md:w-80 lg:w-96';
+          const widthClass = chatWidth === 'narrow' ? 'xl:w-72' : chatWidth === 'wide' ? 'xl:w-[28rem] 2xl:w-[32rem]' : 'xl:w-80 2xl:w-96';
           const iconBtn = 'rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-30 cursor-pointer';
           return (
-        <aside className={`w-full ${widthClass} flex max-h-[44vh] flex-shrink-0 flex-col gap-3 overflow-hidden border-t border-white/[0.08] bg-black/20 p-3 backdrop-blur-xl transition-all duration-200 md:max-h-none md:border-l md:border-t-0`}>
+        <aside className={`w-full ${widthClass} flex max-h-[44vh] flex-shrink-0 flex-col gap-3 overflow-hidden border-t border-white/[0.08] bg-black/20 p-3 backdrop-blur-xl transition-all duration-200 xl:max-h-none xl:border-l xl:border-t-0`}>
           {/* Waiting / Incoming Calls (always visible for interpreters in live session) */}
           {isInterpreter && (
             <div className={`flex max-h-64 flex-shrink-0 flex-col gap-2.5 overflow-y-auto rounded-2xl border p-3 ${hasWaiting ? 'border-emerald-400/25 bg-emerald-500/[0.06]' : 'border-white/[0.08] bg-white/[0.03]'}`}>
@@ -1072,10 +1072,10 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
               <button type="button" onClick={() => setChatHeight((h) => (h === 'tall' ? 'normal' : h === 'normal' ? 'short' : 'short'))} disabled={chatHeight === 'short'} className={iconBtn} title="Make chat shorter" aria-label="Make chat shorter">
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={() => setChatWidth((w) => (w === 'wide' ? 'normal' : w === 'normal' ? 'narrow' : 'normal'))} disabled={chatWidth === 'narrow'} className={`${iconBtn} hidden md:inline-flex`} title="Make chat narrower" aria-label="Make chat narrower">
+              <button type="button" onClick={() => setChatWidth((w) => (w === 'wide' ? 'normal' : w === 'normal' ? 'narrow' : 'normal'))} disabled={chatWidth === 'narrow'} className={`${iconBtn} hidden xl:inline-flex`} title="Make chat narrower" aria-label="Make chat narrower">
                 <Minimize2 className="h-3.5 w-3.5" />
               </button>
-              <button type="button" onClick={() => setChatWidth((w) => (w === 'narrow' ? 'normal' : w === 'normal' ? 'wide' : 'wide'))} disabled={chatWidth === 'wide'} className={`${iconBtn} hidden md:inline-flex`} title="Make chat wider" aria-label="Make chat wider">
+              <button type="button" onClick={() => setChatWidth((w) => (w === 'narrow' ? 'normal' : w === 'normal' ? 'wide' : 'wide'))} disabled={chatWidth === 'wide'} className={`${iconBtn} hidden xl:inline-flex`} title="Make chat wider" aria-label="Make chat wider">
                 <Maximize2 className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -1159,7 +1159,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
 
         {/* Sidebar Glossary */}
         {showTerminology && (
-          <div className="z-20 flex w-full flex-col justify-between overflow-y-auto border-t border-white/[0.08] bg-black/30 p-4 backdrop-blur-xl md:w-80 md:border-l md:border-t-0">
+          <div className="z-20 flex w-full flex-col justify-between overflow-y-auto border-t border-white/[0.08] bg-black/30 p-4 backdrop-blur-xl xl:w-80 xl:border-l xl:border-t-0">
             <div>
               <div className="flex items-center justify-between pb-3 border-b border-white/10">
                 <div className="flex items-center space-x-2">
