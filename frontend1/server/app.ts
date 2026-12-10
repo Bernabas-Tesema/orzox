@@ -117,7 +117,10 @@ export function createApiApp() {
   app.use((req, res, next) => {
     const url = req.originalUrl || req.url || '';
     const writesData = req.method !== 'GET' && req.method !== 'HEAD' && url.includes('/api/v1') && !url.includes('/support/');
-    if (!writesData) {
+    // Sign-in must answer immediately. A full database save was holding the response
+    // until the client gave up.
+    const sessionOnly = /\/auth\/(?:login|logout)(?:\?|$)/.test(url);
+    if (!writesData || sessionOnly) {
       next();
       return;
     }

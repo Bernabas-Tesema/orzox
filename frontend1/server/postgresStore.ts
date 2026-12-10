@@ -4,14 +4,20 @@ import type { InterpreterProfile, InterpretationRequest, InterpretationSession, 
 
 const { Pool } = pg;
 
+const poolOptions = {
+  connectionTimeoutMillis: 8000,
+  query_timeout: 20000,
+  statement_timeout: 20000,
+};
 const pool = process.env.DATABASE_URL
-  ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } })
+  ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, ...poolOptions })
   : new Pool({
       host: process.env.DB_HOST || 'localhost',
       port: Number(process.env.DB_PORT || 5432),
       user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || '',
+      password: String(process.env.DB_PASSWORD ?? ''),
       database: process.env.DB_NAME || 'orzo_db',
+      ...poolOptions,
     });
 
 let persistChain: Promise<void> = Promise.resolve();
@@ -560,5 +566,20 @@ export async function flushPortalPersist() {
   persistChain = run.catch((error) => {
     console.error('Portal persist failed:', error);
   });
-  await run;
+  let timedOut = false;
+  const timeout = new Promise<never>((_, reject) => {
+    setTimeout(() => {
+      timedOut = true;
+      reject(new Error('Saving to the database took too long.'));
+    }, 12000);
+  });
+  try {
+    await Promise.race([run, timeout]);
+  } catch (error) {
+    if (timedOut) {
+      // Let the save finish in the background without blocking the next request.
+      persistChain = Promise.resolve();
+    }
+    throw error;
+  }
 }

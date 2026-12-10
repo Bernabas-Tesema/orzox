@@ -135,6 +135,7 @@ router.post('/auth/login', (req: Request, res: Response) => {
     result: 'success',
     securityMetadata: { note: `Authenticated as ${user.fullName} (${user.role})` },
   });
+  schedulePortalPersist();
 
   res.json({
     success: true,
