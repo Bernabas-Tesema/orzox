@@ -827,9 +827,10 @@ class DatabaseStore {
 
   checkPassword(userId: string, password: string): boolean {
     const stored = this.passwords.get(userId);
-    if (!stored || !password || !isUsablePasswordRecord(stored)) return false;
-    if (stored.startsWith('pbkdf2_sha256$')) return verifyDjangoPbkdf2(password, stored);
-    return stored === password;
+    const attempt = String(password || '');
+    if (typeof stored !== 'string' || !stored || !attempt || !isUsablePasswordRecord(stored)) return false;
+    if (stored.startsWith('pbkdf2_sha256$')) return verifyDjangoPbkdf2(attempt, stored);
+    return stored === attempt;
   }
 
   requiresPasswordChange(userId: string): boolean {
@@ -1041,15 +1042,34 @@ class DatabaseStore {
   importPasswords(record: Record<string, string> | null | undefined) {
     if (!record) return;
     for (const [userId, password] of Object.entries(record)) {
-      if (userId && password) this.passwords.set(userId, password);
+      if (userId && typeof password === 'string' && password) this.passwords.set(userId, password);
     }
   }
 
-  /** Built-in desks such as triage can sign in when no real password was stored. */
+  /**
+   * Built-in desks such as triage sign in with orzo.
+   * A leftover hash must not keep that password from working.
+   * Other built-in accounts get orzo only when no real password was stored.
+   */
   ensureDemoAccess() {
     const demoEmails = new Set(INITIAL_USERS.map((user) => user.email.toLowerCase()));
+    const deskEmails = new Set(
+      INITIAL_USERS
+        .filter((user) => user.clientAccountType === 'common_terminal')
+        .map((user) => user.email.toLowerCase()),
+    );
+    for (const seed of INITIAL_USERS) {
+      if (seed.clientAccountType !== 'common_terminal') continue;
+      if (this.users.some((user) => user.email.trim().toLowerCase() === seed.email.toLowerCase())) continue;
+      this.users.push({ ...seed });
+    }
     for (const user of this.users) {
-      if (!demoEmails.has(user.email.toLowerCase())) continue;
+      const email = user.email.trim().toLowerCase();
+      if (!demoEmails.has(email)) continue;
+      if (deskEmails.has(email)) {
+        if (!this.checkPassword(user.id, 'orzo')) this.rememberPassword(user.id, 'orzo', false);
+        continue;
+      }
       if (this.hasPassword(user.id)) continue;
       this.rememberPassword(user.id, 'orzo', false);
     }

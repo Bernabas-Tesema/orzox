@@ -90,7 +90,7 @@ function mapUser(row: Record<string, unknown>): User {
   const accountType = String(row.client_account_type || '');
   return {
     id: String(row.id),
-    email: String(row.email),
+    email: String(row.email || '').trim(),
     fullName: String(row.full_name),
     role: row.role as User['role'],
     clientAccountType: accountType ? (accountType as User['clientAccountType']) : undefined,
@@ -194,6 +194,7 @@ export async function connectPortalDatabase(): Promise<boolean> {
     client = await pool.connect();
   } catch (error) {
     console.error('PostgreSQL connection failed. The portal is using its built-in records.', error);
+    db.ensureDemoAccess();
     return false;
   }
 
@@ -210,6 +211,7 @@ export async function connectPortalDatabase(): Promise<boolean> {
     if (accounts.rowCount === 0) {
       console.warn('PostgreSQL orzo_db has no accounts. The portal is using its built-in records.');
       applyEnvAdminPassword();
+      db.ensureDemoAccess();
       return false;
     }
 
@@ -308,11 +310,14 @@ export async function connectPortalDatabase(): Promise<boolean> {
     }
     for (const row of accounts.rows) {
       const storedPassword = String(row.password_hash || '');
-      if (isUsablePasswordRecord(storedPassword) && !db.hasPassword(String(row.id))) {
-        db.importPasswords({ [String(row.id)]: storedPassword });
-      }
-      if (row.must_change_password === true) {
-        db.importPasswordPolicy([String(row.id)]);
+      const email = String(row.email || '').trim().toLowerCase();
+      const user = db.users.find((item) => item.email.trim().toLowerCase() === email);
+      if (!user) continue;
+      if (row.must_change_password === true) db.importPasswordPolicy([user.id]);
+      if (!isUsablePasswordRecord(storedPassword)) continue;
+      const rowId = String(row.id);
+      if (rowId === user.id || !db.hasPassword(user.id)) {
+        db.importPasswords({ [user.id]: storedPassword });
       }
     }
     applyEnvAdminPassword();
@@ -330,6 +335,7 @@ export async function connectPortalDatabase(): Promise<boolean> {
   } catch (error) {
     console.error('PostgreSQL connection failed. The portal is using its built-in records.', error);
     applyEnvAdminPassword();
+    db.ensureDemoAccess();
     return false;
   } finally {
     client.release();

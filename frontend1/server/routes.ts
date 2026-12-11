@@ -116,7 +116,7 @@ router.post('/auth/login', (req: Request, res: Response) => {
   const { email, userId, password } = req.body;
   const normalizedEmail = String(email || '').trim().toLowerCase();
   const targetUser = normalizedEmail
-    ? db.users.find((u) => u.email.toLowerCase() === normalizedEmail)
+    ? db.users.find((u) => u.email.trim().toLowerCase() === normalizedEmail)
     : userId
       ? db.users.find((u) => u.id === userId)
       : null;

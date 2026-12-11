@@ -27,14 +27,16 @@ function authHeader(): Record<string, string> {
 }
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...authHeader(),
+    ...(options?.headers as Record<string, string> | undefined),
+  };
+  if (!headers.Authorization) delete headers.Authorization;
   const res = await fetch(`${BASE_URL}${endpoint}`, {
     cache: 'no-store',
-    headers: {
-      'Content-Type': 'application/json',
-      ...authHeader(),
-      ...options?.headers,
-    },
     ...options,
+    headers,
   });
 
   if (!res.ok) {
