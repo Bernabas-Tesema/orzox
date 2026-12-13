@@ -429,7 +429,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             onClick={onLogin}
             className="group flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#2E7370] hover:bg-[#245B58] px-4 sm:px-5 h-10 sm:h-11 text-[13px] sm:text-sm font-semibold text-white shadow-sm shadow-[#2E7370]/30 transition cursor-pointer"
           >
-            Request Interpreter
+            Login
             <ArrowRight className="hidden sm:block h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
@@ -501,7 +501,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                       onClick={onLogin}
                       className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-[#1f4a48] shadow-lg shadow-black/20 transition hover:bg-[#eef7f6] cursor-pointer"
                     >
-                      Request Interpreter
+                      Login
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </button>
                     <button
@@ -691,7 +691,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                     onClick={onLogin}
                     className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#2E7370] hover:bg-[#245B58] px-7 text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/25 cursor-pointer"
                   >
-                    Request Interpreter
+                    Login
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </button>
                 </div>
@@ -822,7 +822,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   onClick={onLogin}
                   className="shrink-0 inline-flex h-11 items-center rounded-full bg-[#2E7370] hover:bg-[#245B58] px-6 text-sm font-semibold text-white cursor-pointer transition"
                 >
-                  Request Interpreter
+                  Login
                 </button>
               </div>
             </div>
