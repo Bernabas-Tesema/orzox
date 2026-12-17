@@ -42,31 +42,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
-      {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-[#0A1B33] text-white lg:flex lg:flex-col lg:justify-between p-12 xl:p-16">
-        <div className="absolute inset-0 orzo-grid" aria-hidden="true" />
-        <div className="absolute -left-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#0E9384]/50 blur-3xl" aria-hidden="true" />
-        <div className="relative flex items-center gap-3">
-          <img src="/orzo-logo.jpg" alt="" className="h-11 w-11 rounded-full object-cover ring-1 ring-white/20" />
-          <div>
-            <p className="text-lg font-bold">ORZO Ethiopia</p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">Translation &amp; Interpretation</p>
-          </div>
-        </div>
-        <div className="relative">
-          <div className="overflow-hidden rounded-3xl border border-white/15 shadow-2xl shadow-black/40">
-            <img src="/ethiopia-hero.jpg" alt="" className="aspect-[4/3] w-full object-cover" />
-          </div>
-          <h2 className="mt-10 text-4xl font-extrabold leading-tight tracking-tight">
-            Every Ethiopian voice
-            <span className="block bg-gradient-to-r from-[#0E9384] via-emerald-300 to-[#D9A23B] bg-clip-text text-transparent">understood clearly</span>
-          </h2>
-        </div>
-        <p className="relative text-xs text-white/50">© 2026 Addis Ababa, Ethiopia. All rights reserved.</p>
-      </aside>
-
-      {/* Form panel */}
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F6F7F4] px-4 py-10 sm:px-8">
       <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-[#D9A23B]/20 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-[#0E9384]/15 blur-3xl" aria-hidden="true" />
@@ -171,7 +146,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             </div>
           )}
         </form>
-      </div>
       </div>
     </div>
   );
