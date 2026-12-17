@@ -4,7 +4,6 @@ import type { LucideIcon } from 'lucide-react';
 import {
   ArrowRight,
   ArrowUpRight,
-  AudioLines,
   Briefcase,
   ChevronDown,
   GraduationCap,
@@ -188,9 +187,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
       >
         <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
           <button type="button" onClick={() => go('home')} className="flex items-center gap-3 text-left cursor-pointer">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl rounded-tr-sm text-[#0A1B33]" style={{ background: `linear-gradient(to bottom right, ${TEAL}, ${GOLD})` }}>
-              <AudioLines className="h-5 w-5" />
-            </span>
+            <img
+              src="/orzo-logo.jpg"
+              alt=""
+              className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-white/30 sm:h-11 sm:w-11"
+            />
             <span className="leading-tight">
               <span className="block font-extrabold text-white">ORZO Ethiopia</span>
               <span className="block text-[11px] text-white/60">Translation &amp; Interpretation</span>
@@ -272,7 +273,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 <span className="h-2 w-2 rounded-full bg-[#D9A23B]" />
                 Welcome to ORZO Ethiopia
               </motion.p>
-              <motion.h1 {...pageMotion} transition={{ ...pageMotion.transition, delay: 0.1 }} className="mt-6 text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.5rem]">
+              <motion.h1 {...pageMotion} transition={{ ...pageMotion.transition, delay: 0.1 }} className="mt-6 text-lg font-extrabold leading-[1.04] tracking-tight sm:text-3xl lg:text-4xl">
                 Every Ethiopian voice understood <span className="bg-gradient-to-r from-[#0E9384] via-emerald-300 to-[#D9A23B] bg-clip-text text-transparent">clearly</span>
               </motion.h1>
               <motion.p {...pageMotion} transition={{ ...pageMotion.transition, delay: 0.2 }} className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">
