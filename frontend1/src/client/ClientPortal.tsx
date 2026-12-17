@@ -232,7 +232,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
         role="tab"
         aria-selected={workspace === 'triage'}
         className={`px-4 py-2 rounded-lg text-[13px] font-semibold cursor-pointer whitespace-nowrap ${
-          workspace === 'triage' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+          workspace === 'triage' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-[#F6F7F4]'
         }`}
       >
         Triage desk
@@ -242,7 +242,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
         role="tab"
         aria-selected={workspace === 'report'}
         className={`px-4 py-2 rounded-lg text-[13px] font-semibold cursor-pointer whitespace-nowrap ${
-          workspace === 'report' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+          workspace === 'report' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-[#F6F7F4]'
         }`}
       >
         Organization report
@@ -281,10 +281,10 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
     <div className="w-full flex-1 flex">
       <div className="min-h-[calc(100vh-66px)] w-full bg-white flex flex-col md:flex-row">
         {/* Left Sidebar Menu Bar */}
-        <aside className="relative w-full md:w-64 shrink-0 overflow-hidden bg-[#13302f] text-white flex flex-col">
-          <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-[#2E7370]/40 blur-3xl" />
+        <aside className="relative w-full md:w-64 shrink-0 overflow-hidden bg-[#0A1B33] text-white flex flex-col">
+          <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-56 w-56 rounded-full bg-[#0E9384]/40 blur-3xl" />
           <div className="relative p-5 border-b border-white/10">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#a6eee4]/80">Organization</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E8C56A]/80">Organization</p>
             <h2 className="mt-1 text-sm font-extrabold tracking-tight text-white truncate">
               {currentUser.organizationName || 'Organization report'}
             </h2>
@@ -325,7 +325,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
         </aside>
 
         {/* Right Content Area */}
-        <div className="min-w-0 flex-1 bg-slate-50 p-4 sm:p-8 space-y-6">
+        <div className="min-w-0 flex-1 bg-[#F6F7F4] p-4 sm:p-8 space-y-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600">Organization Report</p>
@@ -346,7 +346,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
             <OrgReport range={historyRange} section={reportTab} />
           ) : (
             <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+              <div className="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-[#F6F7F4]/70">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
                     {isOrgAdmin ? 'Organization Request History' : 'Terminal Active Requests'}
@@ -468,7 +468,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                     })}
                   </div>
                   {visibleRequests.length > HISTORY_PAGE_SIZE && (
-                    <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between bg-slate-50/50">
+                    <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between bg-[#F6F7F4]/50">
                       <span className="text-xs font-semibold text-slate-500">
                         Page {safeHistoryPage} of {totalHistoryPages}
                       </span>
@@ -477,7 +477,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                           type="button"
                           disabled={safeHistoryPage <= 1}
                           onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-[#F6F7F4] disabled:opacity-40 cursor-pointer"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                           Previous
@@ -486,7 +486,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                           type="button"
                           disabled={safeHistoryPage >= totalHistoryPages}
                           onClick={() => setHistoryPage((p) => Math.min(totalHistoryPages, p + 1))}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-[#F6F7F4] disabled:opacity-40 cursor-pointer"
                         >
                           Next
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -525,9 +525,9 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
             )}
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-[#F6F7F4] px-3 py-2.5">
                 <span className="text-xs font-bold uppercase text-slate-700">Service</span>
-                <span className="rounded-full bg-[#2E7370]/10 px-2.5 py-1 text-xs font-bold text-[#245B58]">{workplaceName(serviceCategory)}</span>
+                <span className="rounded-full bg-[#0E9384]/10 px-2.5 py-1 text-xs font-bold text-[#0C7A6E]">{workplaceName(serviceCategory)}</span>
               </div>
               {/* Urgency */}
               <div>
@@ -588,7 +588,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                           }
                         }}
                         aria-label="Patient language"
-                        className="h-12 w-full appearance-none cursor-pointer rounded-xl border-2 border-slate-300 bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
+                        className="h-12 w-full appearance-none cursor-pointer rounded-xl border-2 border-slate-300 bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15"
                       >
                         {activeLanguages
                           .filter((lang) => lang.code !== targetLanguage)
@@ -611,7 +611,7 @@ export const ClientPortal: React.FC<ClientPortalProps> = ({
                         value={targetLanguage}
                         onChange={(e) => setTargetLanguage(e.target.value)}
                         aria-label="Staff language"
-                        className="h-12 w-full appearance-none cursor-pointer rounded-xl border-2 border-slate-300 bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
+                        className="h-12 w-full appearance-none cursor-pointer rounded-xl border-2 border-slate-300 bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15"
                       >
                         {activeLanguages
                           .filter((lang) => lang.code !== sourceLanguage)

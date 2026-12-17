@@ -415,14 +415,14 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
   const { cols, rows } = meetingGrid(total);
   const compact = total > 4;
   const tileClass =
-    'relative h-full min-h-0 w-full min-w-0 overflow-hidden rounded-2xl bg-[#13302f] ring-1 ring-white/10';
-  const avatarBg = ['from-[#4f9b96] to-[#1f4a48]', 'from-[#7fbbb6] to-[#245b58]', 'from-[#8E989E] to-[#4b5563]', 'from-[#3a8580] to-[#13302f]'];
+    'relative h-full min-h-0 w-full min-w-0 overflow-hidden rounded-2xl bg-[#0A1B33] ring-1 ring-white/10';
+  const avatarBg = ['from-[#2BB5A6] to-[#0F2B4D]', 'from-[#7fbbb6] to-[#0C7A6E]', 'from-[#8E989E] to-[#4b5563]', 'from-[#0E9384] to-[#0A1B33]'];
   const ctrlBase = 'flex h-12 w-12 items-center justify-center rounded-full transition-all cursor-pointer';
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#0a1615] text-white select-none safe-inset">
-      <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-[#2E7370]/25 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-[#2E7370]/15 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-[#0E9384]/25 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-40 right-0 h-[26rem] w-[26rem] rounded-full bg-[#0E9384]/15 blur-3xl" />
 
       {/* Hidden audio element as fallback */}
       <audio ref={remoteAudioRef} autoPlay playsInline />
@@ -447,7 +447,7 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
       {/* Header */}
       <header className="relative z-10 flex items-center justify-between gap-3 border-b border-white/[0.08] bg-black/20 px-4 py-3 backdrop-blur-xl sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2E7370]/40 text-[#a6eee4] ring-1 ring-white/10">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0E9384]/40 text-[#E8C56A] ring-1 ring-white/10">
             <Users className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -514,7 +514,7 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
             )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
             {isHost && (
-              <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f]">Host</span>
+              <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0A1B33]">Host</span>
             )}
             <div className={`absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/45 py-1 pl-1 pr-2.5 font-medium backdrop-blur-md ${compact ? 'text-[11px]' : 'bottom-3 left-3 text-sm'}`}>
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(currentUser.fullName)}</span>
@@ -545,7 +545,7 @@ export const MeetingRoom: React.FC<MeetingRoomProps> = ({
 
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
               {p.identity === meeting.creatorId && (
-                <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#13302f]">Host</span>
+                <span className="absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#0A1B33]">Host</span>
               )}
               <div className={`absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/45 py-1 pl-1 pr-2.5 font-medium backdrop-blur-md ${compact ? 'text-[11px]' : 'bottom-3 left-3 text-sm'}`}>
                 <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold">{initialsOf(p.name)}</span>

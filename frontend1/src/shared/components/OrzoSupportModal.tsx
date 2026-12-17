@@ -352,7 +352,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
     <div className={`fixed z-[80] overflow-hidden bg-black/40 flex ${maximized ? 'inset-0 items-center justify-center p-4' : 'inset-0 justify-end'}`}>
       <div className={`bg-white shadow-2xl flex flex-col ${maximized ? 'h-full w-full max-w-5xl rounded-2xl' : 'h-full w-full max-w-md'}`}>
         {/* Header: Blue Theme */}
-        <div className="bg-[#1f4a48] text-white p-4 flex items-center justify-between gap-3">
+        <div className="bg-[#0F2B4D] text-white p-4 flex items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
             <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold shadow-md">
               <Bot className="w-6 h-6" />
@@ -387,7 +387,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
         </div>
 
         {/* Mode Switcher Tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50 px-3 pt-2">
+        <div className="flex border-b border-slate-200 bg-[#F6F7F4] px-3 pt-2">
           <button
             onClick={() => setActiveTab('chat')}
             className={`pb-2.5 px-4 text-xs font-bold border-b-2 transition-all flex items-center space-x-1.5 cursor-pointer ${
@@ -495,7 +495,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
             </div>
 
             {/* Quick Prompt Suggestions */}
-            <div className="px-4 py-2 bg-slate-50 border-t border-slate-100 flex items-center space-x-2 overflow-x-auto text-[11px] text-slate-600">
+            <div className="px-4 py-2 bg-[#F6F7F4] border-t border-slate-100 flex items-center space-x-2 overflow-x-auto text-[11px] text-slate-600">
               <span className="font-semibold text-slate-400 shrink-0">Quick Ask:</span>
               <button
                 onClick={() => handleSendMessage('Who is Estif?')}
@@ -663,7 +663,7 @@ export const OrzoSupportModal: React.FC<OrzoSupportModalProps> = ({
                     key={sample.id}
                     onClick={() => handleAnalyzeAudio(sample.id, sample.name)}
                     disabled={analyzingAudio}
-                    className="p-3 text-left bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl transition-all cursor-pointer group"
+                    className="p-3 text-left bg-[#F6F7F4] hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl transition-all cursor-pointer group"
                   >
                     <div className="flex items-center justify-between text-xs font-bold text-slate-900 group-hover:text-blue-900">
                       <span>{sample.name}</span>

@@ -91,7 +91,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
         onSubmit={handleSubmit}
         className="flex max-h-[min(92vh,720px)] w-full max-w-md flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
       >
-        <div className="bg-gradient-to-br from-[#1f4a48] via-[#245B58] to-[#2E7370] px-5 py-5 text-white">
+        <div className="bg-gradient-to-br from-[#0F2B4D] via-[#0C7A6E] to-[#0E9384] px-5 py-5 text-white">
           <p className="text-[11px] font-bold uppercase tracking-wider text-white/70">Call finished</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Session report</h2>
           <div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/10 px-3 py-3 ring-1 ring-white/15">
@@ -118,7 +118,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
                     onClick={() => setOutcome(item.id)}
                     className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold cursor-pointer ${
                       selected
-                        ? 'border-[#2E7370] bg-[#2E7370]/10 text-[#245B58]'
+                        ? 'border-[#0E9384] bg-[#0E9384]/10 text-[#0C7A6E]'
                         : 'border-slate-200 bg-white text-slate-600'
                     }`}
                   >
@@ -150,7 +150,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="Optional"
-              className="mt-2 w-full resize-none rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#2E7370]"
+              className="mt-2 w-full resize-none rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-[#0E9384]"
             />
           </label>
         </div>
@@ -166,7 +166,7 @@ export const CompletionReportModal: React.FC<CompletionReportModalProps> = ({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="h-11 rounded-xl bg-[#2E7370] text-sm font-bold text-white disabled:opacity-60 cursor-pointer"
+            className="h-11 rounded-xl bg-[#0E9384] text-sm font-bold text-white disabled:opacity-60 cursor-pointer"
           >
             {isSubmitting ? 'Saving...' : 'Save report'}
           </button>

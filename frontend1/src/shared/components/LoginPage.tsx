@@ -44,9 +44,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   return (
     <div className="min-h-screen bg-white lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-[#13302f] text-white lg:flex lg:flex-col lg:justify-between p-12 xl:p-16">
+      <aside className="relative hidden overflow-hidden bg-[#0A1B33] text-white lg:flex lg:flex-col lg:justify-between p-12 xl:p-16">
         <div className="absolute inset-0 orzo-grid" aria-hidden="true" />
-        <div className="absolute -left-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#2E7370]/50 blur-3xl" aria-hidden="true" />
+        <div className="absolute -left-32 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#0E9384]/50 blur-3xl" aria-hidden="true" />
         <div className="relative flex items-center gap-3">
           <img src="/orzo-logo.jpg" alt="" className="h-11 w-11 rounded-full object-cover ring-1 ring-white/20" />
           <div>
@@ -60,14 +60,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </div>
           <h2 className="mt-10 text-4xl font-extrabold leading-tight tracking-tight">
             Every Ethiopian voice
-            <span className="block text-[#a6eee4]">understood clearly</span>
+            <span className="block bg-gradient-to-r from-[#0E9384] via-emerald-300 to-[#D9A23B] bg-clip-text text-transparent">understood clearly</span>
           </h2>
         </div>
         <p className="relative text-xs text-white/50">© 2026 Addis Ababa, Ethiopia. All rights reserved.</p>
       </aside>
 
       {/* Form panel */}
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 lg:bg-white px-4 py-10 sm:px-8">
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F7F4] lg:bg-white px-4 py-10 sm:px-8">
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white shadow-xl shadow-slate-900/5 lg:border-0 lg:shadow-none">
         <form onSubmit={handleSubmit} className="px-7 sm:px-9 py-9 sm:py-10 lg:px-2">
           <div className="text-center lg:text-left">
@@ -76,17 +76,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               alt="ORZO Ethiopia"
               className="mx-auto lg:hidden w-14 h-14 rounded-full object-cover ring-1 ring-slate-200"
             />
-            <div className="mt-4 lg:mt-0 inline-flex items-center gap-2 rounded-full bg-[#2E7370]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2E7370]">
+            <div className="mt-4 lg:mt-0 inline-flex items-center gap-2 rounded-full bg-[#0E9384]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0E9384]">
               <EthiopianFlag className="w-4 h-3" />
-              <ShieldCheck className="w-3.5 h-3.5 text-[#2E7370]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#0E9384]" />
               <span>ORZO Ethiopia</span>
             </div>
             <h1 className="mt-4 text-3xl sm:text-[2.25rem] font-extrabold tracking-tight text-slate-900">Welcome back</h1>
             <p className="mt-2 text-[15px] text-[#5F6B72]">Sign in to open your Ethiopian interpretation workspace.</p>
           </div>
 
-          <label className="mt-7 flex items-center gap-3 border border-slate-200 bg-white rounded-xl px-4 h-12 transition focus-within:border-[#2E7370] focus-within:ring-4 focus-within:ring-[#2E7370]/15">
-            <UserRound className="w-4 h-4 text-[#2E7370]" />
+          <label className="mt-7 flex items-center gap-3 border border-slate-200 bg-white rounded-xl px-4 h-12 transition focus-within:border-[#0E9384] focus-within:ring-4 focus-within:ring-[#0E9384]/15">
+            <UserRound className="w-4 h-4 text-[#0E9384]" />
             <input
               type="email"
               required
@@ -99,8 +99,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
             />
           </label>
 
-          <label className="mt-4 flex items-center gap-3 border border-slate-200 bg-white rounded-xl px-4 h-12 transition focus-within:border-[#2E7370] focus-within:ring-4 focus-within:ring-[#2E7370]/15">
-            <Lock className="w-4 h-4 text-[#2E7370]" />
+          <label className="mt-4 flex items-center gap-3 border border-slate-200 bg-white rounded-xl px-4 h-12 transition focus-within:border-[#0E9384] focus-within:ring-4 focus-within:ring-[#0E9384]/15">
+            <Lock className="w-4 h-4 text-[#0E9384]" />
             <input
               type={showPassword ? 'text' : 'password'}
               required
@@ -115,7 +115,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               type="button"
               onClick={() => setShowPassword((open) => !open)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="shrink-0 rounded-md px-1.5 py-1 text-[11px] font-bold tracking-wide text-[#2E7370] hover:bg-[#2E7370]/10 cursor-pointer"
+              className="shrink-0 rounded-md px-1.5 py-1 text-[11px] font-bold tracking-wide text-[#0E9384] hover:bg-[#0E9384]/10 cursor-pointer"
             >
               {showPassword ? 'HIDE' : 'SHOW'}
             </button>
@@ -123,7 +123,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
 
           <div className="mt-4 flex items-center justify-between gap-3 text-[13px] text-[#5F6B72]">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" className="h-4 w-4 rounded accent-[#2E7370]" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+              <input type="checkbox" className="h-4 w-4 rounded accent-[#0E9384]" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               Remember me
             </label>
             <button
@@ -132,7 +132,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
                 setNoticeTone('info');
                 setNotice('Passwords are issued by your Ethiopian institution desk.');
               }}
-              className="cursor-pointer text-[#2E7370] hover:text-[#245B58] font-semibold"
+              className="cursor-pointer text-[#0E9384] hover:text-[#0C7A6E] font-semibold"
             >
               Forgot Password?
             </button>
@@ -141,7 +141,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="mt-7 w-full bg-[#2E7370] hover:bg-[#245B58] disabled:opacity-70 text-white font-semibold h-12 rounded-xl cursor-pointer shadow-lg shadow-[#2E7370]/25 transition-all flex items-center justify-center gap-2"
+            className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#D9A23B] font-bold text-[#0A1B33] shadow-lg shadow-[#D9A23B]/25 transition-all hover:bg-[#c4922e] disabled:opacity-70"
           >
             {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
             {isSubmitting ? 'Signing in...' : 'Sign in'}
@@ -154,7 +154,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
               className={`mt-4 flex items-start gap-2 rounded-xl border px-3.5 py-3 text-sm ${
                 noticeTone === 'error'
                   ? 'border-red-200 bg-red-50 text-red-700'
-                  : 'border-[#2E7370]/20 bg-[#2E7370]/5 text-[#245B58]'
+                  : 'border-[#0E9384]/20 bg-[#0E9384]/5 text-[#0C7A6E]'
               }`}
             >
               {noticeTone === 'error' ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> : <Info className="mt-0.5 h-4 w-4 shrink-0" />}

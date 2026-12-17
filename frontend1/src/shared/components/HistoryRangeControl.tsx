@@ -14,7 +14,7 @@ export function HistoryRangeControl({
       className={
         tone === 'dark'
           ? 'inline-flex rounded-xl border border-white/15 bg-white/10 p-1'
-          : 'inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1'
+          : 'inline-flex rounded-xl border border-slate-200 bg-[#F6F7F4] p-1'
       }
       role="group"
       aria-label="History period"

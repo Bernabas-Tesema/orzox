@@ -257,7 +257,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
             className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'unknown_language'
                 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
-                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-[#F6F7F4]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
@@ -275,7 +275,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
             className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'delayed_unmatched'
                 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
-                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-[#F6F7F4]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
@@ -293,7 +293,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
             className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'active_sessions'
                 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
-                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-[#F6F7F4]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
@@ -311,7 +311,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
             className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'flagged_issues'
                 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
-                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-[#F6F7F4]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
@@ -329,7 +329,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
             className={`col-span-2 sm:col-span-1 p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
               activeTab === 'ratings'
                 ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500'
-                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-[#F6F7F4]'
             }`}
           >
             <div className="flex items-center justify-between gap-2 text-xs text-slate-600 font-semibold mb-1">
@@ -479,7 +479,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
               </div>
             ) : (
               delayedOrUnmatchedList.map((req) => (
-                <div key={req.reference} className="p-5 hover:bg-slate-50 transition-colors">
+                <div key={req.reference} className="p-5 hover:bg-[#F6F7F4] transition-colors">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
@@ -591,7 +591,7 @@ export const SupervisorWorkspace: React.FC<SupervisorWorkspaceProps> = ({
                       <h4 className="text-sm font-bold text-slate-900">
                         Interpreter: {comp.interpreterName} • Duration: {comp.durationMinutes} mins
                       </h4>
-                      <p className="text-xs text-slate-700 bg-slate-50 p-2.5 rounded-lg border border-slate-200 max-w-2xl">
+                      <p className="text-xs text-slate-700 bg-[#F6F7F4] p-2.5 rounded-lg border border-slate-200 max-w-2xl">
                         <strong>Notes:</strong> {comp.notes}
                       </p>
                     </div>

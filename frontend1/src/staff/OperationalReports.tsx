@@ -66,7 +66,7 @@ export const OperationalReports: React.FC<{ compact?: boolean }> = ({ compact = 
         <button
           type="button"
           onClick={loadReports}
-          className="h-9 px-4 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          className="h-9 px-4 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-[#F6F7F4] cursor-pointer"
         >
           Retry
         </button>

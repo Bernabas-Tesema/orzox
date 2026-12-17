@@ -130,7 +130,7 @@ export default function App() {
 
   if (loading && !currentUser && isSessionMarked()) {
     return (
-      <div className="min-h-screen bg-[#1f4a48] flex flex-col items-center justify-center text-white p-4">
+      <div className="min-h-screen bg-[#0F2B4D] flex flex-col items-center justify-center text-white p-4">
         <img src="/orzo-logo.png" alt="ORZO" className="w-20 h-20 rounded-full mb-5 ring-1 ring-white/20" />
         <h2 className="text-lg font-bold">ORZO Translation & Interpretation</h2>
         <p className="text-sm text-white/70 mt-1">Connecting to secure dispatch platform...</p>
@@ -141,7 +141,7 @@ export default function App() {
 
   if (error && !currentUser) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#F6F7F4] flex items-center justify-center p-4">
         <div role="alert" className="bg-white p-8 rounded-2xl shadow-sm max-w-md w-full border border-slate-200 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50">
             <AlertCircle className="w-6 h-6 text-red-600" />
@@ -206,10 +206,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-900">
+    <div className="min-h-screen bg-[#F6F7F4] flex flex-col font-sans text-[#0A1B33]">
       {offlineBanner}
       {settings?.systemBannerNotice && (
-        <div className="bg-[#1f4a48] text-white/85 text-xs font-medium py-2 px-4 text-center flex items-center justify-center gap-2">
+        <div className="bg-[#0F2B4D] text-white/85 text-xs font-medium py-2 px-4 text-center flex items-center justify-center gap-2">
           <Info className="w-3.5 h-3.5 text-white/70 shrink-0" />
           <span>{settings.systemBannerNotice}</span>
         </div>
@@ -248,15 +248,15 @@ export default function App() {
 
       {isStaff(currentUser) && <StaffWorkspace portal={portal} onOpenCreateMeeting={currentUser.role === 'platform_admin' ? () => setShowCreateMeeting(true) : undefined} />}
 
-      <footer className="bg-white border-t border-slate-200 mt-auto pt-5 pb-20 sm:pb-5 safe-bottom-pad">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-center md:text-left text-xs text-slate-500 gap-2">
+      <footer className="mt-auto border-t border-white/10 bg-[#0A1B33] pt-5 pb-20 text-white/70 sm:pb-5 safe-bottom-pad">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-center md:text-left text-xs gap-2">
           <div>
-            <strong>ORZO Translation & Interpretation</strong> • Ethiopian Language Interpretation Platform
+            <strong className="text-white">ORZO Translation & Interpretation</strong> • Ethiopian Language Interpretation Platform
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px]">
             <span>Amharic • English • Afaan Oromo • Sidama • Wolaytta • Tigrinya</span>
             <span>•</span>
-            <span className="text-blue-700 font-semibold">Institutional Dispatch</span>
+            <span className="font-semibold text-[#D9A23B]">Institutional Dispatch</span>
           </div>
         </div>
       </footer>

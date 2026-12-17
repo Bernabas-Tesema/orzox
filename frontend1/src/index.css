@@ -1,42 +1,41 @@
 @import "tailwindcss";
 
-/* Brand palette: primary #2E7370 (teal) and secondary #8E989E (steel grey).
-   Legacy blue/indigo/sky utilities map onto the primary scale and purple/violet
-   onto the secondary scale so every screen shares one colour system. */
+/* Brand palette matches the landing page: navy #0A1B33, teal #0E9384, gold #D9A23B.
+   Legacy blue/indigo/sky utilities use that teal and navy scale. */
 @theme {
-  --color-blue-50: #eef7f6;
-  --color-blue-100: #d6ebe9;
-  --color-blue-200: #afd6d2;
-  --color-blue-300: #7fbbb6;
-  --color-blue-400: #4f9b96;
-  --color-blue-500: #3a8580;
-  --color-blue-600: #2e7370;
-  --color-blue-700: #245b58;
-  --color-blue-800: #1f4a48;
-  --color-blue-900: #1b3e3c;
-  --color-blue-950: #0f2928;
-  --color-indigo-50: #eef7f6;
-  --color-indigo-100: #d6ebe9;
-  --color-indigo-200: #afd6d2;
-  --color-indigo-300: #7fbbb6;
-  --color-indigo-400: #4f9b96;
-  --color-indigo-500: #3a8580;
-  --color-indigo-600: #2e7370;
-  --color-indigo-700: #245b58;
-  --color-indigo-800: #1f4a48;
-  --color-indigo-900: #1b3e3c;
-  --color-indigo-950: #0f2928;
-  --color-sky-50: #eef7f6;
-  --color-sky-100: #d6ebe9;
-  --color-sky-200: #afd6d2;
-  --color-sky-300: #7fbbb6;
-  --color-sky-400: #4f9b96;
-  --color-sky-500: #3a8580;
-  --color-sky-600: #2e7370;
-  --color-sky-700: #245b58;
-  --color-sky-800: #1f4a48;
-  --color-sky-900: #1b3e3c;
-  --color-sky-950: #0f2928;
+  --color-blue-50: #f3fbfa;
+  --color-blue-100: #d7f3ef;
+  --color-blue-200: #aee6de;
+  --color-blue-300: #6fcfc2;
+  --color-blue-400: #2bb5a6;
+  --color-blue-500: #12988a;
+  --color-blue-600: #0e9384;
+  --color-blue-700: #0c7a6e;
+  --color-blue-800: #0f2b4d;
+  --color-blue-900: #0a1b33;
+  --color-blue-950: #071422;
+  --color-indigo-50: #f3fbfa;
+  --color-indigo-100: #d7f3ef;
+  --color-indigo-200: #aee6de;
+  --color-indigo-300: #6fcfc2;
+  --color-indigo-400: #2bb5a6;
+  --color-indigo-500: #12988a;
+  --color-indigo-600: #0e9384;
+  --color-indigo-700: #0c7a6e;
+  --color-indigo-800: #0f2b4d;
+  --color-indigo-900: #0a1b33;
+  --color-indigo-950: #071422;
+  --color-sky-50: #f3fbfa;
+  --color-sky-100: #d7f3ef;
+  --color-sky-200: #aee6de;
+  --color-sky-300: #6fcfc2;
+  --color-sky-400: #2bb5a6;
+  --color-sky-500: #12988a;
+  --color-sky-600: #0e9384;
+  --color-sky-700: #0c7a6e;
+  --color-sky-800: #0f2b4d;
+  --color-sky-900: #0a1b33;
+  --color-sky-950: #071422;
   --color-purple-50: #f4f6f7;
   --color-purple-100: #e6eaec;
   --color-purple-200: #cfd5d8;
@@ -68,14 +67,14 @@
 
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', Inter, system-ui, -apple-system, sans-serif;
-    background: #f8fafc;
-    color: #111827;
+    background: #F6F7F4;
+    color: #0A1B33;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: rgba(46, 115, 112, 0.2);
+    background: rgba(14, 147, 132, 0.22);
     color: inherit;
   }
 
@@ -93,7 +92,7 @@
   }
 
   input[type='checkbox'], input[type='radio'], input[type='range'] {
-    accent-color: #2e7370;
+    accent-color: #0E9384;
   }
 
   button:disabled {
@@ -110,7 +109,7 @@
   }
 
   button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid rgba(46, 115, 112, 0.55);
+    outline: 2px solid rgba(217, 162, 59, 0.75);
     outline-offset: 2px;
   }
 }
@@ -209,7 +208,7 @@
 }
 
 .orzo-dots {
-  background-image: radial-gradient(rgba(46, 115, 112, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(14, 147, 132, 0.16) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 

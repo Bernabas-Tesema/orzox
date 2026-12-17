@@ -329,9 +329,9 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] w-full bg-slate-50 flex">
+    <div className="min-h-[calc(100vh-64px)] w-full bg-[#F6F7F4] flex">
       {/* Cobalt Blue Sidebar (SilverLogix style) */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-[#1f4a48] text-white md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col bg-[#0F2B4D] text-white md:flex">
         <div className="flex h-20 items-center gap-3 px-5 border-b border-white/10">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 border border-white/20 shadow-sm">
             <ShieldCheck className="h-5 w-5 text-white" />
@@ -359,7 +359,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
             <button
               type="button"
               onClick={onOpenCreateMeeting}
-              className="mb-2 w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold bg-white text-[#245B58] hover:bg-white/90 cursor-pointer transition-all"
+              className="mb-2 w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold bg-white text-[#0C7A6E] hover:bg-white/90 cursor-pointer transition-all"
             >
               <Video className="h-4 w-4" />
               <span>Start Meeting</span>
@@ -425,7 +425,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
         </nav>
       </aside>
 
-      <main className="min-w-0 flex-1 flex flex-col overflow-auto bg-slate-50">
+      <main className="min-w-0 flex-1 flex flex-col overflow-auto bg-[#F6F7F4]">
         {/* Top White Search & Profile Bar */}
         <div className="bg-white border-b border-slate-200/80 px-5 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="relative flex-1 min-w-0 max-w-md">
@@ -437,7 +437,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
               value={searchAudit}
               onChange={(e) => setSearchAudit(e.target.value)}
               placeholder="Search organizations, interpreters, logs..."
-              className="w-full h-10 pl-10 pr-16 text-sm rounded-xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 focus:bg-white transition"
+              className="w-full h-10 pl-10 pr-16 text-sm rounded-xl border border-slate-200 bg-[#F6F7F4] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 focus:bg-white transition"
             />
             <span className="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-slate-400">
               Ctrl + K
@@ -603,7 +603,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
             <h3 className="text-sm font-bold text-slate-900">Organizations</h3>
             <div className="mt-3 space-y-3">
               {registeredOrgs.map((org) => (
-                <div key={org.organizationName} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div key={org.organizationName} className="rounded-2xl border border-slate-200 bg-[#F6F7F4] p-4">
                   <div className="text-xs font-bold text-slate-900">{org.organizationName}</div>
                   <ul className="mt-2 space-y-2">
                     {org.accounts.map((account) => (
@@ -627,7 +627,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                               .then(() => onAccountsCreated?.())
                               .catch((err: Error) => setOrgError(err.message));
                           }}
-                          className="h-8 shrink-0 rounded-full border border-[#2E7370]/20 bg-[#2E7370]/10 px-2.5 text-[11px] font-semibold text-[#245B58]"
+                          className="h-8 shrink-0 rounded-full border border-[#0E9384]/20 bg-[#0E9384]/10 px-2.5 text-[11px] font-semibold text-[#0C7A6E]"
                         >
                           {WORKPLACE_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>{option.label}</option>
@@ -691,7 +691,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                     .catch((err: Error) => setOrgError(err.message));
                 };
                 return (
-                <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div key={item.id} className="rounded-xl border border-slate-200 bg-[#F6F7F4] p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-xs font-bold text-slate-900">{item.fullName}</p>
@@ -702,7 +702,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                         value={primary}
                         aria-label={`Service for ${item.fullName}`}
                         onChange={(event) => saveDomains(event.target.value, secondary)}
-                        className="h-8 rounded-full border border-[#2E7370]/20 bg-white px-2 text-[11px] font-semibold text-[#245B58]"
+                        className="h-8 rounded-full border border-[#0E9384]/20 bg-white px-2 text-[11px] font-semibold text-[#0C7A6E]"
                       >
                         {WORKPLACE_OPTIONS.map((option) => (
                           <option key={option.value} value={option.value}>{option.label}</option>
@@ -754,7 +754,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
             <h3 className="text-sm font-bold text-slate-900">Supervisor accounts</h3>
             <div className="mt-3 space-y-2">
               {supervisors.map((person) => (
-                <div key={person.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div key={person.id} className="rounded-xl border border-slate-200 bg-[#F6F7F4] p-3">
                   <p className="text-xs font-bold text-slate-900">{person.fullName}</p>
                   <p className="mt-1 text-[11px] text-slate-500">{person.email}</p>
                 </div>
@@ -768,7 +768,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
       {/* TAB 1: SUPPORTED LANGUAGES CATALOG (FR-014, FR-019) */}
       {activeTab === 'languages' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div className="p-4 border-b border-slate-200 bg-[#F6F7F4] flex items-center justify-between">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
                 National Supported Language Catalog (SRS FR-014)
@@ -794,7 +794,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {languages.map((l) => (
-                  <tr key={l.code} className="hover:bg-slate-50/80">
+                  <tr key={l.code} className="hover:bg-[#F6F7F4]/80">
                     <td className="py-3 px-4 font-mono font-bold text-slate-900 uppercase">{l.code}</td>
                     <td className="py-3 px-4 font-semibold text-slate-900">{l.name}</td>
                     <td className="py-3 px-4 text-slate-700 font-medium">{l.nativeName}</td>
@@ -840,7 +840,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
       {/* TAB 2: INTERPRETER ACCREDITATION REGISTRY (FR-011, FR-012, FR-013) */}
       {activeTab === 'verification' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-200 bg-slate-50">
+          <div className="p-4 border-b border-slate-200 bg-[#F6F7F4]">
             <h3 className="text-sm font-bold text-slate-900">
               Accredited Interpreters Verification Status (SRS FR-012)
             </h3>
@@ -851,7 +851,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
 
           <div className="divide-y divide-slate-100">
             {interpreters.map((int) => (
-              <div key={int.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50">
+              <div key={int.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F6F7F4]">
                 <div className="space-y-1.5">
                   <div className="flex items-center space-x-2">
                     <h4 className="text-sm font-bold text-slate-900">{int.fullName}</h4>
@@ -985,7 +985,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
             </div>
 
             {/* Telecom Low Bandwidth Preset */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+            <div className="p-4 bg-[#F6F7F4] border border-slate-200 rounded-xl">
               <label className="flex items-center justify-between cursor-pointer">
                 <div>
                   <div className="text-xs font-bold text-slate-900">
@@ -1054,7 +1054,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
       {/* TAB 4: AUDIT LOGS (FR-066, FR-067, 7.5) */}
       {activeTab === 'audit' && (
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-5 border-b border-slate-200 bg-slate-50 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="p-5 border-b border-slate-200 bg-[#F6F7F4] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
                 Security & Operational Audit Trail (SRS FR-066)
@@ -1097,7 +1097,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
                   </tr>
                 )}
                 {filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50">
+                  <tr key={log.id} className="hover:bg-[#F6F7F4]">
                     <td className="py-2.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">
                       {new Date(log.timestamp).toLocaleString()}
                     </td>

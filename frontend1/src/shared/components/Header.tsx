@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
   const badge = getRoleBadge(currentUser.role, currentUser);
 
   return (
-    <header className="sticky top-0 z-40 safe-top border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 safe-top border-b border-white/10 bg-[#0A1B33]/95 text-white backdrop-blur-xl">
       
       {/* Pending First-Session Completion Report Banner */}
       {currentUser.role === 'interpreter' && pendingCompletionSessionIds.length > 0 && onOpenPendingCompletion && (
@@ -143,8 +143,8 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Logo & Platform Name */}
           <div className="flex items-center space-x-3">
             <img src="/orzo-logo.png" alt="ORZO" className="w-10 h-10 rounded-full" />
-            <span className="font-bold text-[#2E7370] text-lg tracking-tight">
-              ORZO
+            <span className="text-lg font-bold tracking-tight text-white">
+              ORZO <span className="text-[#D9A23B]">Ethiopia</span>
             </span>
           </div>
 
@@ -155,33 +155,33 @@ export const Header: React.FC<HeaderProps> = ({
                 value={currentLocale}
                 onChange={(e) => onChangeLocale(e.target.value)}
                 aria-label="Interface language"
-                className="h-9 appearance-none cursor-pointer rounded-lg border border-slate-300 bg-white pl-2.5 pr-8 text-xs font-semibold text-slate-800 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2E7370]/30"
+                className="h-9 appearance-none cursor-pointer rounded-lg border border-white/15 bg-white/10 pl-2.5 pr-8 text-xs font-semibold text-white hover:border-white/30 focus:outline-none focus:ring-2 focus:ring-[#D9A23B]/40"
               >
                 <option value="en">English (EN)</option>
                 <option value="am">አማርኛ (Amharic)</option>
                 <option value="om">Afaan Oromoo</option>
                 <option value="ti">ትግርኛ (Tigrinya)</option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/70" />
             </div>
 
             {/* Notifications Button */}
             <button
               onClick={onOpenNotifications}
-              className="relative p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="relative p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               title="Notifications"
               aria-label="Notifications"
             >
               <Bell className="w-5 h-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white ring-2 ring-white">
+                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#D9A23B] text-[11px] font-bold text-[#0A1B33] ring-2 ring-[#0A1B33]">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {/* Current Active User Profile Badge */}
-            <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+            <div className="flex items-center gap-2.5 pl-3 border-l border-white/15">
               {currentUser.avatarUrl ? (
                 <img src={currentUser.avatarUrl} alt="" className="w-8 h-8 rounded-full object-cover shrink-0" />
               ) : (
@@ -192,7 +192,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               )}
               <div className="hidden lg:block text-left">
-                <div className="text-xs font-bold text-slate-900 leading-tight">
+                <div className="text-xs font-bold text-white leading-tight">
                   {currentUser.fullName}
                 </div>
                 <div className="flex items-center mt-0.5">
@@ -210,7 +210,7 @@ export const Header: React.FC<HeaderProps> = ({
             {onLogout && (
               <button
                 onClick={onLogout}
-                className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                className="p-2 rounded-lg text-white/70 hover:text-red-200 hover:bg-white/10 transition-colors cursor-pointer"
                 title="Sign out / Switch Role"
                 aria-label="Sign out"
               >
@@ -221,23 +221,23 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Phone: language choice sits on its own row so it stays readable */}
-        <div className="border-t border-slate-100 pb-3 pt-2.5 md:hidden">
+        <div className="border-t border-white/10 pb-3 pt-2.5 md:hidden">
           <label className="flex items-center gap-2.5">
-            <Globe className="h-4 w-4 shrink-0 text-[#2E7370]" />
-            <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-slate-600">Language</span>
+            <Globe className="h-4 w-4 shrink-0 text-[#D9A23B]" />
+            <span className="shrink-0 text-xs font-bold uppercase tracking-wide text-white/70">Language</span>
             <span className="relative min-w-0 flex-1">
               <select
                 value={currentLocale}
                 onChange={(e) => onChangeLocale(e.target.value)}
                 aria-label="Interface language"
-                className="h-11 w-full appearance-none cursor-pointer rounded-xl border-2 border-[#2E7370] bg-white pl-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm focus:outline-none focus:ring-4 focus:ring-[#2E7370]/20"
+                className="h-11 w-full appearance-none cursor-pointer rounded-xl border-2 border-[#D9A23B] bg-white/10 pl-3 pr-10 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4 focus:ring-[#D9A23B]/25"
               >
                 <option value="en">English (EN)</option>
                 <option value="am">አማርኛ (Amharic)</option>
                 <option value="om">Afaan Oromoo</option>
                 <option value="ti">ትግርኛ (Tigrinya)</option>
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2E7370]" />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D9A23B]" />
             </span>
           </label>
         </div>

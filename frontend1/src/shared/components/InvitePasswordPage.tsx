@@ -71,8 +71,8 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
   return (
     <div className="min-h-screen bg-[#eef4f3] flex items-center justify-center p-4 sm:p-8">
       <div className="w-full max-w-5xl overflow-hidden rounded-[32px] bg-white shadow-[0_30px_80px_rgba(18,60,104,0.18)] grid lg:grid-cols-[0.92fr_1.08fr]">
-        <section className="relative min-h-[280px] overflow-hidden bg-gradient-to-br from-[#1f4a48] via-[#245B58] to-[#2E7370] px-8 py-10 text-white sm:px-10">
-          <div className="absolute -left-16 bottom-[-70px] h-56 w-56 rounded-full bg-[#3a8580]/30" />
+        <section className="relative min-h-[280px] overflow-hidden bg-gradient-to-br from-[#0F2B4D] via-[#0C7A6E] to-[#0E9384] px-8 py-10 text-white sm:px-10">
+          <div className="absolute -left-16 bottom-[-70px] h-56 w-56 rounded-full bg-[#0E9384]/30" />
           <div className="absolute right-[-70px] top-[-50px] h-48 w-48 rounded-full border-[28px] border-white/10" />
           <div className="relative z-10 flex h-full flex-col">
             <div className="flex items-center gap-3">
@@ -83,7 +83,7 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
               </div>
             </div>
             <div className="mt-10 max-w-sm">
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#a6eee4]">From your welcome email</p>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#E8C56A]">From your welcome email</p>
               <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Choose the password only you know.</h1>
               <p className="mt-4 text-sm leading-relaxed text-white/80">
                 Enter the temporary password from the ORZO message, then save a new one. The workspace opens when it is stored.
@@ -92,7 +92,7 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
             <div className="mt-8 space-y-3 text-sm text-white/85">
               {['The temporary password stops working', 'Your account stays on this email', 'You continue straight into ORZO'].map((item) => (
                 <p key={item} className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-[#a6eee4]" />
+                  <ShieldCheck className="h-4 w-4 text-[#E8C56A]" />
                   {item}
                 </p>
               ))}
@@ -103,11 +103,11 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
         <section className="relative px-7 py-9 sm:px-12 sm:py-12">
           <div className="absolute bottom-[-46px] right-[-40px] h-32 w-32 rounded-full bg-[#dff4f2]" />
           <form onSubmit={submit} className="relative z-10 mx-auto w-full max-w-md">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#2E7370]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#0E9384]">
               <KeyRound className="h-4 w-4" />
               Change password
             </div>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#245B58]">Set your password</h2>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0C7A6E]">Set your password</h2>
             <p className="mt-2 text-sm text-slate-500">Use the email and temporary password from the ORZO message.</p>
 
             <label className="mt-5 block">
@@ -117,7 +117,7 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5 text-sm text-slate-800 outline-none focus:border-[#2E7370] focus:ring-4 focus:ring-[#2E7370]/10"
+                className="w-full rounded-xl border border-slate-200 bg-[#F6F7F4]/80 px-4 py-3.5 text-sm text-slate-800 outline-none focus:border-[#0E9384] focus:ring-4 focus:ring-[#0E9384]/10"
               />
             </label>
 
@@ -125,7 +125,7 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
             <SecretField label="New password" value={nextPassword} shown={showNext} onToggle={() => setShowNext((open) => !open)} onChange={setNextPassword} autoComplete="new-password" />
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
               <div
-                className={`h-full rounded-full transition-all ${strength >= 3 ? 'bg-[#2E7370]' : strength >= 2 ? 'bg-[#e2b15a]' : 'bg-[#d36b6b]'}`}
+                className={`h-full rounded-full transition-all ${strength >= 3 ? 'bg-[#0E9384]' : strength >= 2 ? 'bg-[#e2b15a]' : 'bg-[#d36b6b]'}`}
                 style={{ width: `${Math.max(8, strength * 25)}%` }}
               />
             </div>
@@ -142,14 +142,14 @@ export const InvitePasswordPage: React.FC<InvitePasswordPageProps> = ({ initialE
             <button
               type="submit"
               disabled={busy || saved}
-              className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#245B58] text-sm font-bold text-white shadow-lg shadow-[#245B58]/20 hover:bg-[#1f4a48] disabled:opacity-60"
+              className="mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0C7A6E] text-sm font-bold text-white shadow-lg shadow-[#0C7A6E]/20 hover:bg-[#0F2B4D] disabled:opacity-60"
             >
               {saved ? 'Opening your workspace' : busy ? 'Saving...' : 'Save my password'}
               {!busy && !saved && <ArrowRight className="h-4 w-4" />}
             </button>
             {notice && <p className="mt-3 text-center text-sm text-red-600">{notice}</p>}
             <div className="mt-4 text-center">
-              <button type="button" onClick={onBack} className="text-sm font-semibold text-slate-500 hover:text-[#245B58]">
+              <button type="button" onClick={onBack} className="text-sm font-semibold text-slate-500 hover:text-[#0C7A6E]">
                 Back to sign in
               </button>
             </div>
@@ -178,8 +178,8 @@ function SecretField({
   return (
     <label className="mt-4 block">
       <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-slate-400">{label}</span>
-      <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5 focus-within:border-[#2E7370] focus-within:ring-4 focus-within:ring-[#2E7370]/10">
-        <LockKeyhole className="h-4 w-4 text-[#2E7370]" />
+      <span className="flex items-center gap-3 rounded-xl border border-slate-200 bg-[#F6F7F4]/80 px-4 py-3.5 focus-within:border-[#0E9384] focus-within:ring-4 focus-within:ring-[#0E9384]/10">
+        <LockKeyhole className="h-4 w-4 text-[#0E9384]" />
         <input
           type={shown ? 'text' : 'password'}
           required
@@ -188,7 +188,7 @@ function SecretField({
           onChange={(event) => onChange(event.target.value)}
           className="w-full bg-transparent text-sm text-slate-800 outline-none"
         />
-        <button type="button" onClick={onToggle} className="text-[#2E7370]" aria-label={shown ? 'Hide password' : 'Show password'}>
+        <button type="button" onClick={onToggle} className="text-[#0E9384]" aria-label={shown ? 'Hide password' : 'Show password'}>
           {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </span>

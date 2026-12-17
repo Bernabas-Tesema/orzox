@@ -273,7 +273,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 <span className="h-2 w-2 rounded-full bg-[#D9A23B]" />
                 Welcome to ORZO Ethiopia
               </motion.p>
-              <motion.h1 {...pageMotion} transition={{ ...pageMotion.transition, delay: 0.1 }} className="mt-6 text-lg font-extrabold leading-[1.04] tracking-tight sm:text-3xl lg:text-4xl">
+              <motion.h1 {...pageMotion} transition={{ ...pageMotion.transition, delay: 0.1 }} className="mt-6 text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl">
                 Every Ethiopian voice understood <span className="bg-gradient-to-r from-[#0E9384] via-emerald-300 to-[#D9A23B] bg-clip-text text-transparent">clearly</span>
               </motion.h1>
               <motion.p {...pageMotion} transition={{ ...pageMotion.transition, delay: 0.2 }} className="mt-6 max-w-xl text-lg leading-relaxed text-white/75">

@@ -163,7 +163,7 @@ function WaitingState({
       </div>
       <div className="flex items-center justify-between gap-4 px-4 py-2.5">
         <dt className="text-white/45">Languages</dt>
-        <dd className="text-right font-semibold text-[#a6eee4]">{languageName(src)} → {languageName(tgt)}</dd>
+        <dd className="text-right font-semibold text-[#E8C56A]">{languageName(src)} → {languageName(tgt)}</dd>
       </div>
       <div className="flex items-center justify-between gap-4 px-4 py-2.5">
         <dt className="text-white/45">Mode</dt>
@@ -185,7 +185,7 @@ function WaitingState({
   // Large status icon with optional pulsing halo.
   const statusIcon = (tone: 'teal' | 'emerald' | 'amber' | 'red', icon: React.ReactNode, pulse = false) => {
     const tones = {
-      teal: { halo: 'bg-[#2E7370]/30', ring: 'bg-[#2E7370]/20', core: 'from-[#4f9b96] to-[#1f4a48] shadow-[#2E7370]/40' },
+      teal: { halo: 'bg-[#0E9384]/30', ring: 'bg-[#0E9384]/20', core: 'from-[#2BB5A6] to-[#0F2B4D] shadow-[#0E9384]/40' },
       emerald: { halo: 'bg-emerald-400/20', ring: 'bg-emerald-400/15', core: 'from-emerald-400 to-emerald-600 shadow-emerald-500/40' },
       amber: { halo: 'bg-amber-400/20', ring: 'bg-amber-400/10', core: 'from-amber-400 to-amber-600 shadow-amber-500/30' },
       red: { halo: 'bg-red-400/20', ring: 'bg-red-400/10', core: 'from-red-400 to-red-600 shadow-red-500/30' },
@@ -228,7 +228,7 @@ function WaitingState({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2E7370] text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/30 transition hover:bg-[#3a8580] cursor-pointer"
+              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0E9384] text-sm font-semibold text-white shadow-lg shadow-[#0E9384]/30 transition hover:bg-[#0E9384] cursor-pointer"
             >
               <RefreshCw className="h-4 w-4" />
               Call Again
@@ -291,7 +291,7 @@ function WaitingState({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#2E7370] text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/30 transition hover:bg-[#3a8580] cursor-pointer"
+              className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0E9384] text-sm font-semibold text-white shadow-lg shadow-[#0E9384]/30 transition hover:bg-[#0E9384] cursor-pointer"
             >
               <RefreshCw className="h-4 w-4" />
               {attempt === 1 ? 'Try again (second attempt)' : 'Open ORZO Support'}
@@ -309,10 +309,10 @@ function WaitingState({
     <>
       {shell(
         <>
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#2E7370]/30 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#a6eee4] ring-1 ring-[#a6eee4]/20">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#0E9384]/30 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#E8C56A] ring-1 ring-[#E8C56A]/20">
             <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#a6eee4] opacity-75" style={{ animationDuration: '1.2s' }} />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#a6eee4]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E8C56A] opacity-75" style={{ animationDuration: '1.2s' }} />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E8C56A]" />
             </span>
             {attempt === 2 ? 'Ringing (Attempt 2)' : 'Ringing…'}
           </span>
@@ -322,15 +322,15 @@ function WaitingState({
               <circle cx="80" cy="80" r={R} fill="none" strokeWidth="4" className="stroke-white/[0.08]" />
               <circle
                 cx="80" cy="80" r={R} fill="none" strokeWidth="4" strokeLinecap="round"
-                stroke="#a6eee4"
+                stroke="#E8C56A"
                 strokeDasharray={C}
                 strokeDashoffset={C * (1 - countdown / 60)}
                 style={{ transition: 'stroke-dashoffset 1s linear' }}
               />
             </svg>
             <div className="absolute inset-2 flex items-center justify-center">
-              <span className="absolute inset-4 animate-ping rounded-full bg-[#2E7370]/30" style={{ animationDuration: '1.8s' }} />
-              <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#4f9b96] to-[#1f4a48] shadow-2xl shadow-[#2E7370]/40">
+              <span className="absolute inset-4 animate-ping rounded-full bg-[#0E9384]/30" style={{ animationDuration: '1.8s' }} />
+              <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#2BB5A6] to-[#0F2B4D] shadow-2xl shadow-[#0E9384]/40">
                 <PhoneCall className="h-8 w-8 animate-pulse" />
               </span>
             </div>
@@ -347,7 +347,7 @@ function WaitingState({
             {[0.3, 0.6, 1.0, 0.7, 0.4, 0.9, 0.5, 0.8, 0.3].map((h, i) => (
               <span
                 key={i}
-                className="w-1.5 animate-bounce rounded-full bg-[#a6eee4]/70"
+                className="w-1.5 animate-bounce rounded-full bg-[#E8C56A]/70"
                 style={{ height: `${Math.round(h * 28)}px`, animationDelay: `${i * 0.08}s`, animationDuration: '0.9s' }}
               />
             ))}
@@ -573,7 +573,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
   }, [phoneRinging]);
 
   return (
-    <div className={`relative w-full flex flex-col items-center justify-center ${showCalling ? 'min-h-[calc(100vh-140px)] bg-[radial-gradient(circle_at_top,_rgba(46,115,112,0.45),transparent_55%),linear-gradient(160deg,#0a1615,#0f2524_60%,#0a1615)]' : 'min-h-[calc(100vh-140px)] pb-16 bg-slate-50'}`}>
+    <div className={`relative w-full flex flex-col items-center justify-center ${showCalling ? 'min-h-[calc(100vh-140px)] bg-[radial-gradient(circle_at_top,_rgba(46,115,112,0.45),transparent_55%),linear-gradient(160deg,#0a1615,#0f2524_60%,#0a1615)]' : 'min-h-[calc(100vh-140px)] pb-16 bg-[#F6F7F4]'}`}>
       {/* Animated ambient orbs & subtle bottom skyline glow */}
       {!showCalling && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -597,18 +597,18 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full overflow-hidden bg-[#13302f] text-white"
+          className="relative w-full overflow-hidden bg-[#0A1B33] text-white"
         >
           {/* Decorative animated radial glow & Ethiopian-inspired accent ribbon */}
           <motion.div
             aria-hidden
             animate={{ scale: [1, 1.12, 1], opacity: [0.25, 0.4, 0.25] }}
             transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#2E7370]/60 blur-3xl"
+            className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-[#0E9384]/60 blur-3xl"
           />
 
           <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
-          <div aria-hidden className="pointer-events-none absolute -left-24 bottom-0 h-64 w-96 rounded-full bg-[#2E7370]/40 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -left-24 bottom-0 h-64 w-96 rounded-full bg-[#0E9384]/40 blur-3xl" />
           <div className="relative z-10 mx-auto max-w-4xl px-5 sm:px-8 pt-8 pb-24 sm:pb-28">
             {/* Top Bar */}
             <div className="flex items-center justify-between gap-3">
@@ -635,7 +635,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
             <div className="mt-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
               <div>
                 <h1 className="text-[2rem] sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
-                  Request an <span className="text-[#a6eee4]">Interpreter</span>
+                  Request an <span className="text-[#E8C56A]">Interpreter</span>
                 </h1>
                 <p className="mt-3 text-[15px] sm:text-base text-white/70">
                   Get real-time language support for better communication.
@@ -755,9 +755,9 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
           />
         ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-[#F6F7F4] px-4 py-3">
             <span className="text-sm font-semibold text-slate-700">Service</span>
-            <span className="rounded-full bg-[#2E7370]/10 px-3 py-1 text-sm font-bold text-[#245B58]">{workplaceName(workplace)}</span>
+            <span className="rounded-full bg-[#0E9384]/10 px-3 py-1 text-sm font-bold text-[#0C7A6E]">{workplaceName(workplace)}</span>
           </div>
           {/* Languages Row */}
           <div className="rounded-[22px] bg-[radial-gradient(ellipse_at_18%_0%,rgba(255,255,255,0.22),transparent_46%),linear-gradient(180deg,#4b8fd0_0%,#2d6aa8_100%)] px-3 py-3.5 sm:px-4 sm:py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]">
@@ -790,7 +790,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                         setSourceSearch('');
                       }}
                       search={
-                        <div className="border-b border-slate-100 bg-slate-50/70 p-2">
+                        <div className="border-b border-slate-100 bg-[#F6F7F4]/70 p-2">
                           <div className="relative">
                             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
                             <input
@@ -944,7 +944,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                 className={`h-14 sm:h-16 px-3 sm:px-4 gap-2 rounded-xl border font-semibold text-sm whitespace-nowrap flex items-center justify-between transition-all cursor-pointer ${
                   callMode === 'audio'
                     ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500 text-blue-800'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-[#F6F7F4]'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -970,7 +970,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
                 className={`h-14 sm:h-16 px-3 sm:px-4 gap-2 rounded-xl border font-semibold text-sm whitespace-nowrap flex items-center justify-between transition-all cursor-pointer ${
                   callMode === 'video'
                     ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500 text-blue-800'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-[#F6F7F4]'
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
@@ -996,7 +996,7 @@ export const TriageTerminal: React.FC<TriageTerminalProps> = ({
               disabled={isSubmitting}
               whileHover={{ scale: 1.01, y: -1 }}
               whileTap={{ scale: 0.99 }}
-              className="w-full h-14 rounded-xl bg-[#2E7370] hover:bg-[#245B58] text-white font-semibold text-[15px] transition-colors shadow-lg shadow-[#2E7370]/30 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
+              className="w-full h-14 rounded-xl bg-[#0E9384] hover:bg-[#0C7A6E] text-white font-semibold text-[15px] transition-colors shadow-lg shadow-[#0E9384]/30 flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>

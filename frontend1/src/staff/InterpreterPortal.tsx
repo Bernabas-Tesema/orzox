@@ -256,7 +256,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
   if (!profile) {
     return (
       <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2E7370]/10 text-[#2E7370]">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0E9384]/10 text-[#0E9384]">
           <Headphones className="h-5 w-5" />
         </span>
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Interpreter desk</h1>
@@ -366,7 +366,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               <p className="font-mono text-xs text-amber-900/70">{pendingAssignment.requestReference}</p>
             </div>
             <p className="text-3xl font-bold tabular-nums text-amber-600">{timeLeft}</p>
-            <button type="button" onClick={() => setDetail(null)} className="h-10 rounded-xl bg-[#2E7370] hover:bg-[#245B58] px-4 text-sm font-semibold text-white cursor-pointer">Open</button>
+            <button type="button" onClick={() => setDetail(null)} className="h-10 rounded-xl bg-[#0E9384] hover:bg-[#0C7A6E] px-4 text-sm font-semibold text-white cursor-pointer">Open</button>
           </div>
         )}
         {detail === 'languages' && (
@@ -376,14 +376,14 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               return (
                 <article key={lang.languageCode} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="flex h-20 items-center justify-between bg-gradient-to-br from-[#eef7f6] to-[#d6ebe9] px-5">
-                    <span className="text-2xl font-bold text-[#245B58]" lang="und">{langObj?.nativeName || langObj?.name || lang.languageCode.toUpperCase()}</span>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#2E7370] shadow-sm"><Languages className="h-4 w-4" /></span>
+                    <span className="text-2xl font-bold text-[#0C7A6E]" lang="und">{langObj?.nativeName || langObj?.name || lang.languageCode.toUpperCase()}</span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#0E9384] shadow-sm"><Languages className="h-4 w-4" /></span>
                   </div>
                   <div className="p-5">
                     <p className="text-lg font-bold text-slate-900">{langObj?.name || lang.languageCode.toUpperCase()}</p>
                     <p className="text-sm text-slate-500">{langObj?.nativeName}</p>
                     <div className="mt-3 flex flex-wrap gap-1.5 text-xs font-medium capitalize">
-                      <span className="rounded-full bg-[#2E7370]/10 px-2.5 py-0.5 text-[#245B58]">{lang.proficiency}</span>
+                      <span className="rounded-full bg-[#0E9384]/10 px-2.5 py-0.5 text-[#0C7A6E]">{lang.proficiency}</span>
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">{lang.pairDirection.replaceAll('_', ' ')}</span>
                     </div>
                   </div>
@@ -417,7 +417,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               </div>
               <div className="mt-4 space-y-2.5">
                 {visibleReviews.map((note) => (
-                  <div key={`${note.requestReference}-${note.submittedAt}`} className="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                  <div key={`${note.requestReference}-${note.submittedAt}`} className="rounded-xl border border-slate-100 bg-[#F6F7F4] px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span className="flex items-center gap-0.5">
                         {[1, 2, 3, 4, 5].map((n) => (
@@ -436,7 +436,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               <p className="text-sm font-semibold text-slate-900">Registered services</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {profile.serviceCategories.map((cat) => (
-                  <span key={cat} className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7370]/10 px-3 py-1 text-xs font-semibold text-[#245B58]">
+                  <span key={cat} className="inline-flex items-center gap-1.5 rounded-full bg-[#0E9384]/10 px-3 py-1 text-xs font-semibold text-[#0C7A6E]">
                     <Briefcase className="h-3.5 w-3.5" />
                     {serviceName(cat)}
                   </span>
@@ -527,10 +527,10 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
     <>
     <div className="space-y-5 sm:space-y-6">
       {/* Profile header */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#13302f] text-white shadow-xl shadow-[#13302f]/20">
+      <section className="relative overflow-hidden rounded-3xl bg-[#0A1B33] text-white shadow-xl shadow-[#0A1B33]/20">
         <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#2E7370]/60 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -left-20 bottom-0 h-56 w-72 rounded-full bg-[#2E7370]/30 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#0E9384]/60 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -left-20 bottom-0 h-56 w-72 rounded-full bg-[#0E9384]/30 blur-3xl" />
         <div className="relative flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
             <div className="relative shrink-0">
@@ -541,13 +541,13 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                   {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
                 </div>
               )}
-              <span className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-4 ring-[#13302f] ${isOnline ? 'bg-emerald-400' : 'bg-slate-400'}`} aria-hidden />
+              <span className={`absolute -bottom-1 -right-1 h-4 w-4 rounded-full ring-4 ring-[#0A1B33] ${isOnline ? 'bg-emerald-400' : 'bg-slate-400'}`} aria-hidden />
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{profile.fullName}</h1>
                 {profile.verificationState === 'verified' && (
-                  <span className="inline-flex items-center rounded-full border border-[#a6eee4]/30 bg-[#a6eee4]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#a6eee4]">
+                  <span className="inline-flex items-center rounded-full border border-[#E8C56A]/30 bg-[#E8C56A]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#E8C56A]">
                     <ShieldCheck className="mr-1 h-3.5 w-3.5" />
                     Verified
                   </span>
@@ -607,7 +607,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               type="button"
               onClick={item.onClick}
               className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 sm:px-4 text-[13px] font-semibold transition-colors cursor-pointer ${
-                item.primary ? 'bg-white text-[#1f4a48] hover:bg-[#eef7f6]' : 'text-white/75 hover:bg-white/10 hover:text-white'
+                item.primary ? 'bg-white text-[#0F2B4D] hover:bg-[#eef7f6]' : 'text-white/75 hover:bg-white/10 hover:text-white'
               }`}
             >
               <item.icon className="h-4 w-4" />
@@ -629,7 +629,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
             const tgtName = pendingReq ? (languages.find((l) => l.code === pendingReq.targetLanguage)?.name || pendingReq.targetLanguage) : '';
             return (
               <div className={`relative overflow-hidden rounded-3xl text-white shadow-2xl ${
-                isMissed ? 'bg-[#2a1214] shadow-red-900/30' : 'bg-[#13302f] shadow-[#13302f]/40'
+                isMissed ? 'bg-[#2a1214] shadow-red-900/30' : 'bg-[#0A1B33] shadow-[#0A1B33]/40'
               }`}>
                 <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
                 <div aria-hidden className={`pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full blur-3xl ${isMissed ? 'bg-red-500/30' : 'bg-emerald-400/25'}`} />
@@ -668,7 +668,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                       <div className="absolute inset-3 flex items-center justify-center">
                         {!isMissed && <span className="absolute inset-2 animate-ping rounded-full bg-emerald-400/25" style={{ animationDuration: '1.4s' }} />}
                         <span className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br shadow-xl ${
-                          isMissed ? 'from-red-400 to-red-600' : 'from-emerald-400 to-[#2E7370]'
+                          isMissed ? 'from-red-400 to-red-600' : 'from-emerald-400 to-[#0E9384]'
                         }`}>
                           <PhoneCall className={`h-7 w-7 ${isMissed ? '' : 'animate-pulse'}`} />
                         </span>
@@ -681,7 +681,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                           <p className="text-2xl font-bold tracking-tight">
                             {srcName} <span className="text-white/40">to</span> {tgtName}
                           </p>
-                          <p className="mt-1 text-sm text-[#a6eee4]">{serviceName(pendingReq.serviceCategory)}</p>
+                          <p className="mt-1 text-sm text-[#E8C56A]">{serviceName(pendingReq.serviceCategory)}</p>
                           <p className="mt-2 text-sm leading-6 text-white/60 line-clamp-2">
                             {pendingReq.organizationName}. {pendingReq.minRoutingContext}
                           </p>
@@ -735,7 +735,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
             <button
               type="button"
               onClick={() => onJoinSession(profile.activeSessionId!)}
-              className="group flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#2E7370] hover:bg-[#245B58] px-5 py-4 text-sm font-semibold text-white shadow-lg shadow-[#2E7370]/30 cursor-pointer"
+              className="group flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#0E9384] hover:bg-[#0C7A6E] px-5 py-4 text-sm font-semibold text-white shadow-lg shadow-[#0E9384]/30 cursor-pointer"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
                 <PhoneCall className="h-4 w-4" />
@@ -782,12 +782,12 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
               <div className="relative flex h-24 w-24 items-center justify-center">
                 {isOnline && (
                   <>
-                    <span className="absolute inset-0 animate-ping rounded-full bg-[#2E7370]/15 [animation-duration:2.4s]" />
-                    <span className="absolute inset-3 rounded-full bg-[#2E7370]/10" />
+                    <span className="absolute inset-0 animate-ping rounded-full bg-[#0E9384]/15 [animation-duration:2.4s]" />
+                    <span className="absolute inset-3 rounded-full bg-[#0E9384]/10" />
                   </>
                 )}
                 <span className={`relative flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg ${
-                  isOnline ? 'bg-[#2E7370] text-white shadow-[#2E7370]/30' : 'bg-slate-100 text-slate-400 shadow-slate-200'
+                  isOnline ? 'bg-[#0E9384] text-white shadow-[#0E9384]/30' : 'bg-slate-100 text-slate-400 shadow-slate-200'
                 }`}>
                   <Headphones className="h-7 w-7" />
                 </span>
@@ -832,13 +832,13 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-slate-900">Languages</p>
-              <button type="button" onClick={() => setDetail('languages')} className="text-xs font-semibold text-[#2E7370] hover:text-[#245B58] cursor-pointer">View all</button>
+              <button type="button" onClick={() => setDetail('languages')} className="text-xs font-semibold text-[#0E9384] hover:text-[#0C7A6E] cursor-pointer">View all</button>
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
               {profile.supportedLanguages.map((lang) => {
                 const langObj = languages.find((item) => item.code === lang.languageCode);
                 return (
-                  <span key={lang.languageCode} className="rounded-full bg-[#2E7370]/10 px-3 py-1 text-xs font-semibold text-[#245B58]">
+                  <span key={lang.languageCode} className="rounded-full bg-[#0E9384]/10 px-3 py-1 text-xs font-semibold text-[#0C7A6E]">
                     {langObj?.name || lang.languageCode.toUpperCase()}
                   </span>
                 );
@@ -850,12 +850,12 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-slate-900">Services</p>
-              <button type="button" onClick={() => setDetail('record')} className="text-xs font-semibold text-[#2E7370] hover:text-[#245B58] cursor-pointer">View record</button>
+              <button type="button" onClick={() => setDetail('record')} className="text-xs font-semibold text-[#0E9384] hover:text-[#0C7A6E] cursor-pointer">View record</button>
             </div>
             <p className="mt-1 text-xs text-slate-500">Domains this interpreter is registered to take.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {profile.serviceCategories.map((cat) => (
-                <span key={cat} className="inline-flex items-center gap-1.5 rounded-full bg-[#2E7370]/10 px-3 py-1.5 text-xs font-semibold text-[#245B58]">
+                <span key={cat} className="inline-flex items-center gap-1.5 rounded-full bg-[#0E9384]/10 px-3 py-1.5 text-xs font-semibold text-[#0C7A6E]">
                   <Briefcase className="h-3.5 w-3.5" />
                   {serviceName(cat)}
                 </span>
@@ -882,7 +882,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
                 aria-label="Decline reason"
-                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-900 focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
+                className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm text-slate-900 focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15"
               >
                 <option value="clinical_conflict">Clinical / ethical conflict</option>
                 <option value="technical_audio_failure">Hardware / bandwidth issue</option>
@@ -898,14 +898,14 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                 value={customRejectionText}
                 onChange={(e) => setCustomRejectionText(e.target.value)}
                 placeholder="Specify reason..."
-                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15"
+                className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15"
               />
             )}
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => setRejectingAssignmentId(null)}
-                className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-[#F6F7F4] cursor-pointer"
               >
                 Cancel
               </button>
@@ -923,7 +923,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
       {profileOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <form onSubmit={saveProfile} className="w-full max-w-lg overflow-hidden rounded-2xl bg-white text-slate-900 shadow-2xl">
-            <div className="relative bg-[#13302f] px-6 pb-12 pt-6 text-white">
+            <div className="relative bg-[#0A1B33] px-6 pb-12 pt-6 text-white">
               <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
               <div className="relative flex items-center justify-between">
                 <h2 className="text-lg font-bold">My profile</h2>
@@ -938,7 +938,7 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                   {photoUrl ? (
                     <img src={photoUrl} alt="" className="h-20 w-20 rounded-2xl object-cover ring-4 ring-white shadow-md" />
                   ) : (
-                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#2E7370] text-xl font-bold text-white ring-4 ring-white shadow-md">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0E9384] text-xl font-bold text-white ring-4 ring-white shadow-md">
                       {profile.fullName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}
                     </div>
                   )}
@@ -948,19 +948,19 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
                 <h2 className="mb-1 min-w-0 truncate text-lg font-bold">{profile.fullName}</h2>
               </div>
               <div className="mt-5 space-y-3">
-                <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone" aria-label="Phone" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15" />
-                <input value={workstation} onChange={(event) => setWorkstation(event.target.value)} placeholder="Your desk or workstation" aria-label="Your desk or workstation" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15" />
+                <input value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Phone" aria-label="Phone" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15" />
+                <input value={workstation} onChange={(event) => setWorkstation(event.target.value)} placeholder="Your desk or workstation" aria-label="Your desk or workstation" className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15" />
               </div>
               <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
-                <button type="button" aria-pressed={preferredMode === 'audio'} onClick={() => setPreferredMode('audio')} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${preferredMode === 'audio' ? 'bg-white text-[#2E7370] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}><Headphones className="h-4 w-4" />Audio</button>
-                <button type="button" aria-pressed={preferredMode === 'video'} onClick={() => setPreferredMode('video')} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${preferredMode === 'video' ? 'bg-white text-[#2E7370] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}><Video className="h-4 w-4" />Video</button>
+                <button type="button" aria-pressed={preferredMode === 'audio'} onClick={() => setPreferredMode('audio')} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${preferredMode === 'audio' ? 'bg-white text-[#0E9384] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}><Headphones className="h-4 w-4" />Audio</button>
+                <button type="button" aria-pressed={preferredMode === 'video'} onClick={() => setPreferredMode('video')} className={`flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold cursor-pointer ${preferredMode === 'video' ? 'bg-white text-[#0E9384] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}><Video className="h-4 w-4" />Video</button>
               </div>
-              <textarea value={aboutNote} onChange={(event) => setAboutNote(event.target.value)} maxLength={280} rows={3} placeholder="A short note about how you work" aria-label="A short note about how you work" className="mt-3 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#2E7370] focus:outline-none focus:ring-4 focus:ring-[#2E7370]/15" />
+              <textarea value={aboutNote} onChange={(event) => setAboutNote(event.target.value)} maxLength={280} rows={3} placeholder="A short note about how you work" aria-label="A short note about how you work" className="mt-3 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-[#0E9384] focus:outline-none focus:ring-4 focus:ring-[#0E9384]/15" />
               <p className="mt-2 text-xs text-slate-400">Languages, domains, verification, and rating stay with the platform.</p>
-              {profileMessage && <p role="status" className="mt-3 rounded-lg bg-[#2E7370]/5 px-3 py-2 text-sm text-[#245B58]">{profileMessage}</p>}
+              {profileMessage && <p role="status" className="mt-3 rounded-lg bg-[#0E9384]/5 px-3 py-2 text-sm text-[#0C7A6E]">{profileMessage}</p>}
               <div className="mt-5 grid grid-cols-2 gap-3">
-                <button type="button" onClick={() => setProfileOpen(false)} className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Close</button>
-                <button disabled={savingProfile} className="h-11 rounded-xl bg-[#2E7370] hover:bg-[#245B58] text-sm font-semibold text-white disabled:opacity-60 cursor-pointer">{savingProfile ? 'Saving...' : 'Save'}</button>
+                <button type="button" onClick={() => setProfileOpen(false)} className="h-11 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-[#F6F7F4] cursor-pointer">Close</button>
+                <button disabled={savingProfile} className="h-11 rounded-xl bg-[#0E9384] hover:bg-[#0C7A6E] text-sm font-semibold text-white disabled:opacity-60 cursor-pointer">{savingProfile ? 'Saving...' : 'Save'}</button>
               </div>
             </div>
           </form>
@@ -973,9 +973,9 @@ export const InterpreterPortal: React.FC<InterpreterPortalProps> = ({
 function DetailPage({ title, onBack, children }: { title: string; onBack: () => void; children: React.ReactNode }) {
   return (
     <div className="space-y-5 sm:space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-[#13302f] px-5 py-6 text-white shadow-xl shadow-[#13302f]/20 sm:px-8 sm:py-8">
+      <section className="relative overflow-hidden rounded-3xl bg-[#0A1B33] px-5 py-6 text-white shadow-xl shadow-[#0A1B33]/20 sm:px-8 sm:py-8">
         <div aria-hidden className="pointer-events-none absolute inset-0 orzo-grid" />
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-[#2E7370]/60 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 h-72 w-72 rounded-full bg-[#0E9384]/60 blur-3xl" />
         <div className="relative">
           <button type="button" onClick={onBack} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20 cursor-pointer">
             <ArrowLeft className="h-3.5 w-3.5" />

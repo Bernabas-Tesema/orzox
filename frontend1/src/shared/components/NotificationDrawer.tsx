@@ -74,7 +74,7 @@ export const NotificationDrawer: React.FC<NotificationDrawerProps> = ({
         className="h-full w-[480px] max-w-[92vw] bg-white shadow-2xl flex flex-col"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F6F7F4]">
           <div className="flex items-center gap-2 min-w-0">
             {selected ? (
               <button type="button" onClick={() => setSelectedId(null)} className="rounded-md p-1 text-slate-500 hover:bg-slate-200 cursor-pointer" title="Back to notifications">

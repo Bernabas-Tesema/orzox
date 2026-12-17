@@ -50,7 +50,7 @@ export function StaffWorkspace({
                 role="tab"
                 aria-selected={view === 'main'}
                 className={`px-3.5 sm:px-4 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  view === 'main' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                  view === 'main' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-[#F6F7F4]'
                 }`}
               >
                 <LayoutDashboard className="w-4 h-4" />
@@ -61,7 +61,7 @@ export function StaffWorkspace({
                 role="tab"
                 aria-selected={view === 'reports'}
                 className={`px-3.5 sm:px-4 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                  view === 'reports' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                  view === 'reports' ? 'bg-blue-50 text-blue-700' : 'text-slate-500 hover:text-slate-900 hover:bg-[#F6F7F4]'
                 }`}
               >
                 <BarChart3 className="w-4 h-4" />

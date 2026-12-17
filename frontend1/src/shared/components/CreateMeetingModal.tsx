@@ -112,7 +112,7 @@ export const CreateMeetingModal: React.FC<CreateMeetingModalProps> = ({
                   type="button"
                   onClick={() => setCommunicationMode('video')}
                   className={`py-3 px-4 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold cursor-pointer transition ${
-                    communicationMode === 'video' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    communicationMode === 'video' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-[#F6F7F4]'
                   }`}
                 >
                   <Video className="w-4 h-4" /> Video Call
@@ -121,7 +121,7 @@ export const CreateMeetingModal: React.FC<CreateMeetingModalProps> = ({
                   type="button"
                   onClick={() => setCommunicationMode('audio')}
                   className={`py-3 px-4 rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold cursor-pointer transition ${
-                    communicationMode === 'audio' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+                    communicationMode === 'audio' ? 'bg-blue-50 border-blue-600 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-[#F6F7F4]'
                   }`}
                 >
                   <PhoneCall className="w-4 h-4" /> Audio Only
@@ -179,7 +179,7 @@ export const CreateMeetingModal: React.FC<CreateMeetingModalProps> = ({
                 {filtered.map((person) => (
                   <label
                     key={person.id}
-                    className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-slate-50 transition"
+                    className="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-[#F6F7F4] transition"
                   >
                     <input
                       type="checkbox"
@@ -211,7 +211,7 @@ export const CreateMeetingModal: React.FC<CreateMeetingModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between bg-slate-50">
+          <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between bg-[#F6F7F4]">
             <span className="text-xs text-slate-500">
               You will be the meeting host.
             </span>
