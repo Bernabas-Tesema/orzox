@@ -25,6 +25,18 @@ services:
         value: "https://orzox-1.onrender.com"
       - key: APP_URL
         value: "https://orzox.vercel.app"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_SECURE
+        value: "false"
+      - key: MAIL_FROM
+        sync: false
       - key: LIVEKIT_URL
         value: "wss://orozo-translation-8nvelq7r.livekit.cloud"
       - key: LIVEKIT_API_KEY

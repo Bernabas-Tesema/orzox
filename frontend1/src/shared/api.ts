@@ -26,18 +26,28 @@ function authHeader(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
+async function request<T>(endpoint: string, options?: RequestInit, attempt = 0): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...authHeader(),
     ...(options?.headers as Record<string, string> | undefined),
   };
   if (!headers.Authorization) delete headers.Authorization;
-  const res = await fetch(`${BASE_URL}${endpoint}`, {
-    cache: 'no-store',
-    ...options,
-    headers,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}${endpoint}`, {
+      cache: 'no-store',
+      ...options,
+      headers,
+    });
+  } catch (err) {
+    // Chrome sometimes drops the first call on a broken HTTP/3 connection, then succeeds on HTTP/2.
+    if (attempt < 1 && err instanceof TypeError) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      return request(endpoint, options, attempt + 1);
+    }
+    throw err;
+  }
 
   if (!res.ok) {
     const contentType = res.headers.get('content-type') || '';

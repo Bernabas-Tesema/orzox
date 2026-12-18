@@ -14,7 +14,7 @@ import { dispatchRequest, handleAssignmentResponse, findEligibleInterpreters, ex
 import { schedulePortalPersist } from './postgresStore';
 import { isWorkplace } from './workplace';
 import { answerSpokenQuestion, askOrzoSupport, identifyAudioLanguage } from './orzoSupportService';
-import { mailConfigured, sendCredentialEmail, sendOrganizationCredentials } from './mail';
+import { mailConfigured, sendCredentialEmail } from './mail';
 import { AccessToken } from 'livekit-server-sdk';
 
 const router = Router();
@@ -1618,19 +1618,23 @@ router.post('/organizations', async (req: Request, res: Response) => {
     });
     let message: string;
     if (mailConfigured()) {
-      await sendOrganizationCredentials({
+      await sendCredentialEmail({
         to: created.admin.email,
-        adminName: created.admin.fullName,
+        name: created.admin.fullName,
+        roleLabel: 'organization admin',
         organizationName: created.admin.organizationName,
-        adminEmail: created.admin.email,
-        adminPassword: String(adminPassword),
-        deskName: created.desk.fullName,
-        deskEmail: created.desk.email,
-        deskPassword: String(deskPassword),
+        password: String(adminPassword),
       });
-      message = `Both the organization admin and triage desk sign-in details were sent to ${created.admin.email}.`;
+      await sendCredentialEmail({
+        to: created.desk.email,
+        name: created.desk.fullName,
+        roleLabel: 'triage desk',
+        organizationName: created.desk.organizationName,
+        password: String(deskPassword),
+      });
+      message = `Sign-in details were sent to ${created.admin.email} and ${created.desk.email}.`;
     } else {
-      message = `Saved in the database. Email is not configured, so share both temporary passwords with ${created.admin.email}.`;
+      message = `Saved in the database. Email is not configured, so share the temporary passwords with ${created.admin.email} and ${created.desk.email}.`;
     }
     db.logAudit({
       actorId: currentUser.id,

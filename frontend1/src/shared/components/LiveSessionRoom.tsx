@@ -18,7 +18,6 @@ import {
   PhoneOff,
   PhoneCall,
   Signal,
-  Wifi,
   Shield,
   Clock,
   Volume2,
@@ -73,7 +72,7 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
 
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(!isVideoMode);
-  const [isLowBandwidth, setIsLowBandwidth] = useState(session.lowBandwidthMode);
+  const isLowBandwidth = Boolean(session.lowBandwidthMode);
   const [duration, setDuration] = useState(session.durationSeconds || 0);
   const [audioBlocked, setAudioBlocked] = useState(false);
   const [showTerminology, setShowTerminology] = useState(false);
@@ -894,15 +893,6 @@ export const LiveSessionRoom: React.FC<LiveSessionRoomProps> = ({
               </button>
               <button onClick={handleToggleVideo} className={`${ctrlBase} ${isVideoOff ? 'bg-red-500 text-white hover:bg-red-400' : ctrlIdle}`} title={isVideoOff ? 'Turn on camera' : 'Turn off camera'} aria-label={isVideoOff ? 'Turn on camera' : 'Turn off camera'} aria-pressed={isVideoOff}>
                 {isVideoOff ? <VideoOff className="h-5 w-5" /> : <VideoIcon className="h-5 w-5" />}
-              </button>
-              <button
-                onClick={() => setIsLowBandwidth(!isLowBandwidth)}
-                aria-pressed={isLowBandwidth}
-                title="Low-Bandwidth"
-                className={`flex h-12 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all cursor-pointer sm:px-4 ${isLowBandwidth ? 'bg-[#E8C56A] text-[#0A1B33]' : ctrlIdle}`}
-              >
-                <Wifi className="h-4 w-4" />
-                <span className="hidden sm:inline">Low-Bandwidth</span>
               </button>
               <button
                 type="button"
