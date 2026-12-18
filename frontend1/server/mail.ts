@@ -308,10 +308,11 @@ export async function sendCredentialEmail(input: {
   const link = changePasswordUrl(input.to);
   await deliver({
     to: input.to,
-    subject: 'Your ORZO account is ready',
+    subject: `Your ORZO ${input.roleLabel} account for ${input.to}`,
     text: [
       `Hello ${input.name},`,
       '',
+      `This message is only for ${input.to}.`,
       `An ORZO administrator created your ${input.roleLabel} account for ${input.organizationName}.`,
       '',
       `Email: ${input.to}`,
@@ -320,9 +321,9 @@ export async function sendCredentialEmail(input: {
       `Change your password: ${link}`,
     ].join('\n'),
     html: emailShell({
-      headline: 'Your account is ready',
+      headline: `Your ${input.roleLabel} account`,
       intro: `<p style="margin:0;">Hello ${escapeHtml(input.name)},</p>
-        <p style="margin:12px 0 0;">An administrator opened your <strong>${escapeHtml(input.roleLabel)}</strong> account for <strong>${escapeHtml(input.organizationName)}</strong>. Use the temporary password once, then choose the password only you know.</p>`,
+        <p style="margin:12px 0 0;">This message was sent only to <strong>${escapeHtml(input.to)}</strong>. An administrator opened your <strong>${escapeHtml(input.roleLabel)}</strong> account for <strong>${escapeHtml(input.organizationName)}</strong>. Use the temporary password once, then choose the password only you know.</p>`,
       body: accountCard({
         title: input.roleLabel,
         name: input.name,

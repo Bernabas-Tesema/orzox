@@ -1631,7 +1631,7 @@ router.post('/organizations', async (req: Request, res: Response) => {
         organizationName: String(organizationName).trim(),
         password: String(deskPassword),
       });
-      message = `Sign-in details were sent to ${String(adminEmail).trim()} and ${String(deskEmail).trim()}.`;
+      message = `Organization admin sign-in was sent to ${String(adminEmail).trim()}. Triage desk sign-in was sent to ${String(deskEmail).trim()}.`;
     } else {
       message = `Saved in the database. Email is not configured, so share the temporary passwords with ${String(adminEmail).trim()} and ${String(deskEmail).trim()}.`;
     }

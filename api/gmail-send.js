@@ -9,66 +9,78 @@ function safeEmail(value) {
   return email;
 }
 
-function readReply(socket) {
-  return new Promise((resolve, reject) => {
-    let buf = '';
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error('Gmail took too long to answer.'));
-    }, 10000);
-    function onData(chunk) {
-      buf += chunk.toString('utf8');
-      const lines = buf.split(/\r?\n/).filter((line) => line.length > 0);
-      const last = lines[lines.length - 1] || '';
-      if (!/^\d{3} /.test(last)) return;
-      cleanup();
-      const code = Number(last.slice(0, 3));
-      if (code >= 400) reject(new Error(last));
-      else resolve(buf);
-    }
-    function onError(error) {
-      cleanup();
-      reject(error);
-    }
-    function cleanup() {
-      clearTimeout(timer);
-      socket.off('data', onData);
-      socket.off('error', onError);
-    }
-    socket.on('data', onData);
-    socket.on('error', onError);
-  });
-}
-
-function command(socket, line) {
-  socket.write(`${line}\r\n`);
-  return readReply(socket);
-}
-
 function dotStuff(value) {
   return String(value || '').replace(/\r?\n/g, '\r\n').replace(/^\./gm, '..');
 }
 
+function sessionReader(socket) {
+  let buf = '';
+  let failed = null;
+  socket.on('data', (chunk) => {
+    buf += chunk.toString('utf8');
+  });
+  socket.on('error', (error) => {
+    failed = error;
+  });
+  return async function readReply() {
+    const started = Date.now();
+    while (Date.now() - started < 12000) {
+      if (failed) throw failed;
+      const parts = buf.split(/\r?\n/);
+      let end = -1;
+      for (let i = 0; i < parts.length; i += 1) {
+        if (/^\d{3} /.test(parts[i])) {
+          end = i;
+          break;
+        }
+      }
+      if (end >= 0 && parts.length > end + 1) {
+        const last = parts[end];
+        buf = parts.slice(end + 1).join('\n');
+        const code = Number(last.slice(0, 3));
+        if (code >= 400) throw new Error(last);
+        return last;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    throw new Error('Gmail took too long to answer.');
+  };
+}
+
 async function sendThroughGmail({ user, pass, to, subject, text, html }) {
   const socket = tls.connect({ host: 'smtp.gmail.com', port: 465, servername: 'smtp.gmail.com' });
+  const readReply = sessionReader(socket);
   await new Promise((resolve, reject) => {
     socket.once('secureConnect', resolve);
     socket.once('error', reject);
   });
+  const write = (line) => socket.write(`${line}\r\n`);
   try {
-    await readReply(socket);
-    await command(socket, 'EHLO orzox.vercel.app');
-    await command(socket, 'AUTH LOGIN');
-    await command(socket, Buffer.from(user).toString('base64'));
-    await command(socket, Buffer.from(pass).toString('base64'));
-    await command(socket, `MAIL FROM:<${user}>`);
-    await command(socket, `RCPT TO:<${to}>`);
-    await command(socket, 'DATA');
+    await readReply();
+    write('EHLO orzox.vercel.app');
+    await readReply();
+    write('AUTH LOGIN');
+    await readReply();
+    write(Buffer.from(user).toString('base64'));
+    await readReply();
+    write(Buffer.from(pass).toString('base64'));
+    await readReply();
+    write(`MAIL FROM:<${user}>`);
+    await readReply();
+    write(`RCPT TO:<${to}>`);
+    const accepted = await readReply();
+    if (!accepted.includes(to) && !/^250 /.test(accepted)) {
+      throw new Error(`Gmail did not accept ${to} as the recipient.`);
+    }
+    write('DATA');
+    await readReply();
     const boundary = `orzo_${Date.now()}`;
     const safeSubject = String(subject || 'Your ORZO account is ready').replace(/[\r\n]+/g, ' ');
     const message = [
       `From: ORZO <${user}>`,
       `To: ${to}`,
+      `Date: ${new Date().toUTCString()}`,
+      `Message-ID: <${Date.now()}.${boundary}@orzox.vercel.app>`,
       `Subject: ${safeSubject}`,
       'MIME-Version: 1.0',
       `Content-Type: multipart/alternative; boundary="${boundary}"`,
@@ -85,8 +97,8 @@ async function sendThroughGmail({ user, pass, to, subject, text, html }) {
       '',
     ].join('\r\n');
     socket.write(`${message}\r\n.\r\n`);
-    await readReply(socket);
-    socket.write('QUIT\r\n');
+    await readReply();
+    write('QUIT');
   } finally {
     socket.end();
   }
@@ -95,7 +107,7 @@ async function sendThroughGmail({ user, pass, to, subject, text, html }) {
 function welcomeMail(body, secretHeader) {
   const subject = String(body.subject || '');
   const text = String(body.text || '');
-  const allowedSubject = subject === 'Your ORZO account is ready' || subject.startsWith('Welcome to ORZO,');
+  const allowedSubject = subject.startsWith('Your ORZO ') || subject.startsWith('Welcome to ORZO,');
   if (!allowedSubject || !text.includes('Temporary password:') || !text.includes('An ORZO administrator created')) {
     throw new Error('This relay only sends ORZO welcome email.');
   }
