@@ -186,6 +186,7 @@ async function loadDocuments(client: pg.PoolClient) {
   db.importPasswords(docs.get('passwords'));
   db.importPasswordPolicy(docs.get('passwordPolicy'));
   db.importWorkplaces(docs.get('workplaces'));
+  db.importRemovedOrganizations(docs.get('removedOrganizations'));
 }
 
 export async function connectPortalDatabase(): Promise<boolean> {
@@ -302,6 +303,24 @@ export async function connectPortalDatabase(): Promise<boolean> {
     }
 
     await loadDocuments(client);
+    const removedSeedRequests = new Set(
+      INITIAL_REQUESTS
+        .filter((request) => db.isOrganizationRemoved(request.organizationName))
+        .map((request) => request.reference),
+    );
+    const storedRequestRefs = new Set(dbRequests.map((request) => request.reference));
+    db.requests = db.requests.filter(
+      (request: InterpretationRequest) => !removedSeedRequests.has(request.reference) || storedRequestRefs.has(request.reference),
+    );
+    const removedSeedSessions = new Set(
+      INITIAL_SESSIONS
+        .filter((session) => db.isOrganizationRemoved(session.organizationName) || removedSeedRequests.has(session.requestReference))
+        .map((session) => session.id),
+    );
+    const storedSessionIds = new Set(dbSessions.map((session) => session.id));
+    db.sessions = db.sessions.filter(
+      (session: InterpretationSession) => !removedSeedSessions.has(session.id) || storedSessionIds.has(session.id),
+    );
     if (
       db.settings.systemBannerNotice ===
       'Platform operational across Addis Ababa, Oromia, Tigray, Somali, and Sidama regional health & judicial hubs.'
@@ -345,6 +364,11 @@ export async function connectPortalDatabase(): Promise<boolean> {
 async function upsertRows(client: pg.PoolClient, sql: string, rows: unknown[]) {
   if (rows.length === 0) return;
   await client.query(sql, [JSON.stringify(rows)]);
+}
+
+async function deleteRowsNotIn(client: pg.PoolClient, table: string, column: string, ids: string[]) {
+  if ((table === 'api_account' || table === 'api_interpreter') && ids.length === 0) return;
+  await client.query(`DELETE FROM ${table} WHERE NOT (${column} = ANY($1::text[]))`, [ids]);
 }
 
 async function persistPortalDatabase(existing?: pg.PoolClient) {
@@ -581,6 +605,7 @@ async function persistPortalDatabase(existing?: pg.PoolClient) {
       passwords: db.exportPasswords(),
       passwordPolicy: db.exportPasswordPolicy(),
       workplaces: db.exportWorkplaces(),
+      removedOrganizations: db.exportRemovedOrganizations(),
     };
     await upsertRows(
       client,
@@ -590,6 +615,10 @@ async function persistPortalDatabase(existing?: pg.PoolClient) {
        ON CONFLICT (key) DO UPDATE SET payload = EXCLUDED.payload`,
       Object.entries(documents).map(([key, payload]) => ({ key, payload })),
     );
+    await deleteRowsNotIn(client, 'api_account', 'id', db.users.map((user) => user.id));
+    await deleteRowsNotIn(client, 'api_interpreter', 'id', db.interpreters.map((person) => person.id));
+    await deleteRowsNotIn(client, 'api_interpretationrequest', 'reference', db.requests.map((request) => request.reference));
+    await deleteRowsNotIn(client, 'api_interpretationsession', 'id', db.sessions.map((session) => session.id));
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);

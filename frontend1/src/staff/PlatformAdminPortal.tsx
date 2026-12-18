@@ -28,6 +28,7 @@ import {
   Radio,
   Server,
   Ban,
+  Trash2,
   LayoutDashboard,
   ChevronDown,
   UserPlus,
@@ -203,6 +204,32 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
         await onAccountsCreated?.();
       } catch {
         // Account was created; refresh failures should not look like create failures.
+      }
+    } catch (err: any) {
+      setOrgError(err.message);
+    } finally {
+      setOrgBusy(false);
+    }
+  };
+
+  const removeOrganization = async (organizationName: string) => {
+    const confirmed = window.confirm(
+      `Delete ${organizationName}? This removes its accounts, calls, sessions, and reports.`,
+    );
+    if (!confirmed) return;
+    setOrgBusy(true);
+    setOrgError(null);
+    setOrgMessage(null);
+    try {
+      const result = await api.deleteOrganization(organizationName);
+      setOrgMessage(
+        `${organizationName} was deleted with ${result.removed.accounts} accounts, ${result.removed.requests} requests, and ${result.removed.sessions} sessions.`,
+      );
+      try {
+        await loadRegistry();
+        await onAccountsCreated?.();
+      } catch {
+        setRegisteredOrgs((current) => current.filter((item) => item.organizationName !== organizationName));
       }
     } catch (err: any) {
       setOrgError(err.message);
@@ -604,7 +631,18 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
             <div className="mt-3 space-y-3">
               {registeredOrgs.map((org) => (
                 <div key={org.organizationName} className="rounded-2xl border border-slate-200 bg-[#F6F7F4] p-4">
-                  <div className="text-xs font-bold text-slate-900">{org.organizationName}</div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="text-xs font-bold text-slate-900">{org.organizationName}</div>
+                    <button
+                      type="button"
+                      disabled={orgBusy}
+                      onClick={() => removeOrganization(org.organizationName)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60 cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
                   <ul className="mt-2 space-y-2">
                     {org.accounts.map((account) => (
                       <li key={account.id} className="flex items-center justify-between gap-3 text-xs text-slate-600">

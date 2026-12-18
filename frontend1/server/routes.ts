@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { db, INITIAL_LANGUAGES, isSupportedLanguageCode } from './db';
+import { db, INITIAL_LANGUAGES, isSupportedLanguageCode, organizationKey } from './db';
 import {
   InterpretationRequest,
   Assignment,
@@ -24,10 +24,6 @@ const livekitConfig = {
   apiKey: process.env.LIVEKIT_API_KEY || '',
   apiSecret: process.env.LIVEKIT_API_SECRET || '',
 };
-
-function organizationKey(name: string) {
-  return name.toLowerCase().replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-}
 
 function sameOrganization(left: string, right: string) {
   return organizationKey(left) === organizationKey(right);
@@ -1661,6 +1657,37 @@ router.post('/organizations', async (req: Request, res: Response) => {
     const refused = /already registered|already exists|different email|not sent/i.test(message);
     res.status(refused ? 400 : 502).json({ error: message });
   }
+});
+
+router.delete('/organizations', (req: Request, res: Response) => {
+  const currentUser = (req as any).user;
+  if (!currentUser) {
+    return res.status(401).json({ error: 'Sign in required' });
+  }
+  if (currentUser.role !== 'platform_admin') {
+    return res.status(403).json({ error: 'Only a platform administrator can delete an organization.' });
+  }
+  const organizationName = String(req.body?.organizationName || '').trim();
+  if (!organizationName) {
+    return res.status(400).json({ error: 'Choose an organization to delete.' });
+  }
+  const removed = db.forgetOrganization(organizationName);
+  if (!removed) {
+    return res.status(404).json({ error: 'Organization not found.' });
+  }
+  db.logAudit({
+    actorId: currentUser.id,
+    actorName: currentUser.fullName,
+    actorRole: currentUser.role,
+    action: 'ORGANIZATION_DELETED',
+    resourceType: 'organization',
+    resourceId: organizationName,
+    result: 'success',
+    securityMetadata: {
+      note: `Removed ${removed.accounts} accounts, ${removed.requests} requests, and ${removed.sessions} sessions.`,
+    },
+  });
+  res.json({ organizationName, removed });
 });
 
 router.get('/supervisors', (req: Request, res: Response) => {

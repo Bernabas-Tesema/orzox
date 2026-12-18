@@ -422,6 +422,15 @@ export const api = {
       body: JSON.stringify({ organizationName, workplace }),
     });
   },
+  async deleteOrganization(organizationName: string): Promise<{
+    organizationName: string;
+    removed: { accounts: number; requests: number; sessions: number };
+  }> {
+    return request('/organizations', {
+      method: 'DELETE',
+      body: JSON.stringify({ organizationName }),
+    });
+  },
   async createOrganizationAccounts(data: {
     organizationName: string;
     adminName: string;

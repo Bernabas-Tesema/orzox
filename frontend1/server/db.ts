@@ -670,6 +670,10 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
   },
 ];
 
+export function organizationKey(name: string) {
+  return name.toLowerCase().replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 // In-Memory Database store instance with getter and mutation methods
 class DatabaseStore {
   languages: SupportedLanguage[] = [...INITIAL_LANGUAGES];
@@ -819,6 +823,7 @@ class DatabaseStore {
 
   private mustChangePassword = new Set<string>();
   private organizationWorkplaces: Record<string, ServiceCategory> = {};
+  private removedOrganizationKeys = new Set<string>();
 
   hasPassword(userId: string): boolean {
     const stored = this.passwords.get(userId);
@@ -1060,12 +1065,14 @@ class DatabaseStore {
     );
     for (const seed of INITIAL_USERS) {
       if (seed.clientAccountType !== 'common_terminal') continue;
+      if (this.isOrganizationRemoved(seed.organizationName)) continue;
       if (this.users.some((user) => user.email.trim().toLowerCase() === seed.email.toLowerCase())) continue;
       this.users.push({ ...seed });
     }
     for (const user of this.users) {
       const email = user.email.trim().toLowerCase();
       if (!demoEmails.has(email)) continue;
+      if (user.role === 'client' && this.isOrganizationRemoved(user.organizationName || '')) continue;
       if (deskEmails.has(email)) {
         if (!this.checkPassword(user.id, 'orzo')) this.rememberPassword(user.id, 'orzo', false);
         continue;
@@ -1083,6 +1090,73 @@ class DatabaseStore {
       this.passwords.delete(id);
       this.mustChangePassword.delete(id);
     }
+  }
+
+  isOrganizationRemoved(name: string) {
+    return this.removedOrganizationKeys.has(organizationKey(name || ''));
+  }
+
+  exportRemovedOrganizations(): string[] {
+    return [...this.removedOrganizationKeys];
+  }
+
+  importRemovedOrganizations(value: unknown) {
+    if (!Array.isArray(value)) return;
+    for (const item of value) {
+      if (typeof item === 'string' && item) this.removedOrganizationKeys.add(item);
+    }
+  }
+
+  forgetOrganization(organizationName: string) {
+    const key = organizationKey(organizationName);
+    if (!key) return null;
+    const members = this.users.filter(
+      (user) => user.role === 'client' && organizationKey(user.organizationName || '') === key,
+    );
+    const memberIds = new Set(members.map((user) => user.id));
+    const requestRefs = new Set(
+      this.requests
+        .filter((request) => organizationKey(request.organizationName || '') === key || memberIds.has(request.requesterId))
+        .map((request) => request.reference),
+    );
+    if (memberIds.size === 0 && requestRefs.size === 0) return null;
+
+    this.removedOrganizationKeys.add(key);
+    const sessionIds = new Set(
+      this.sessions
+        .filter((session) => requestRefs.has(session.requestReference) || organizationKey(session.organizationName || '') === key)
+        .map((session) => session.id),
+    );
+    this.requests = this.requests.filter((request) => !requestRefs.has(request.reference));
+    this.sessions = this.sessions.filter((session) => !sessionIds.has(session.id));
+    this.assignments = this.assignments.filter((item) => !requestRefs.has(item.requestReference));
+    this.completions = this.completions.filter((item) => !requestRefs.has(item.requestReference));
+    this.sessionParticipants = this.sessionParticipants.filter(
+      (item) => !sessionIds.has(item.sessionId) && !memberIds.has(item.userId),
+    );
+    this.notifications = this.notifications.filter((item) => {
+      if (memberIds.has(item.recipientId)) return false;
+      const blob = `${item.title} ${item.message} ${item.actionUrl || ''}`;
+      for (const reference of requestRefs) {
+        if (blob.includes(reference)) return false;
+      }
+      return true;
+    });
+    this.meetings = this.meetings.flatMap((meeting) => {
+      if (memberIds.has(meeting.creatorId)) return [];
+      const participants = meeting.participants.filter((person) => !memberIds.has(person.accountId));
+      if (participants.length === 0) return [];
+      return [{ ...meeting, participants }];
+    });
+    for (const stored of Object.keys(this.organizationWorkplaces)) {
+      if (organizationKey(stored) === key) delete this.organizationWorkplaces[stored];
+    }
+    for (const [token, userId] of this.webSessions) {
+      if (memberIds.has(userId)) this.webSessions.delete(token);
+    }
+    if (this.currentUserId && memberIds.has(this.currentUserId)) this.currentUserId = null;
+    this.removeAccounts([...memberIds]);
+    return { accounts: memberIds.size, requests: requestRefs.size, sessions: sessionIds.size };
   }
 }
 
