@@ -33,6 +33,17 @@ function canManageAccounts(role: string | undefined) {
   return role === 'platform_admin' || role === 'supervisor';
 }
 
+const organizationSaves = new Set<string>();
+
+function reserveOrganizationEmails(adminEmail: string, deskEmail: string) {
+  const emails = [adminEmail.trim().toLowerCase(), deskEmail.trim().toLowerCase()];
+  if (emails.some((email) => organizationSaves.has(email))) {
+    throw new Error('Those accounts are already being created. Wait a moment, then try again.');
+  }
+  emails.forEach((email) => organizationSaves.add(email));
+  return () => emails.forEach((email) => organizationSaves.delete(email));
+}
+
 async function credentialNotice(input: {
   to: string;
   name: string;
@@ -1600,38 +1611,41 @@ router.post('/organizations', async (req: Request, res: Response) => {
   }
 
   let created: ReturnType<typeof db.createOrganizationAccounts> | null = null;
+  let releaseReservation: (() => void) | null = null;
   try {
+    releaseReservation = reserveOrganizationEmails(String(adminEmail), String(deskEmail));
+    const deskLabel = deskName?.trim() || `${String(organizationName).trim()} triage desk`;
+    let message: string;
+    if (mailConfigured()) {
+      await sendCredentialEmail({
+        to: String(adminEmail).trim(),
+        name: String(adminName).trim(),
+        roleLabel: 'organization admin',
+        organizationName: String(organizationName).trim(),
+        password: String(adminPassword),
+      });
+      await sendCredentialEmail({
+        to: String(deskEmail).trim(),
+        name: deskLabel,
+        roleLabel: 'triage desk',
+        organizationName: String(organizationName).trim(),
+        password: String(deskPassword),
+      });
+      message = `Sign-in details were sent to ${String(adminEmail).trim()} and ${String(deskEmail).trim()}.`;
+    } else {
+      message = `Saved in the database. Email is not configured, so share the temporary passwords with ${String(adminEmail).trim()} and ${String(deskEmail).trim()}.`;
+    }
     created = db.createOrganizationAccounts({
       organizationName,
       adminName,
       adminEmail,
       adminPassword: String(adminPassword),
-      deskName: deskName?.trim() || `${String(organizationName).trim()} triage desk`,
+      deskName: deskLabel,
       deskEmail,
       deskPassword: String(deskPassword),
       phone,
       workplace,
     });
-    let message: string;
-    if (mailConfigured()) {
-      await sendCredentialEmail({
-        to: created.admin.email,
-        name: created.admin.fullName,
-        roleLabel: 'organization admin',
-        organizationName: created.admin.organizationName,
-        password: String(adminPassword),
-      });
-      await sendCredentialEmail({
-        to: created.desk.email,
-        name: created.desk.fullName,
-        roleLabel: 'triage desk',
-        organizationName: created.desk.organizationName,
-        password: String(deskPassword),
-      });
-      message = `Sign-in details were sent to ${created.admin.email} and ${created.desk.email}.`;
-    } else {
-      message = `Saved in the database. Email is not configured, so share the temporary passwords with ${created.admin.email} and ${created.desk.email}.`;
-    }
     db.logAudit({
       actorId: currentUser.id,
       actorName: currentUser.fullName,
@@ -1655,8 +1669,10 @@ router.post('/organizations', async (req: Request, res: Response) => {
     if (created) db.removeAccounts([created.admin.id, created.desk.id]);
     const message = err instanceof Error ? err.message : 'Could not create the accounts.';
     console.error('Organization email was not sent:', message);
-    const refused = /already registered|already exists|different email/i.test(message);
+    const refused = /already registered|already exists|different email|already being created/i.test(message);
     res.status(refused ? 400 : 502).json({ error: message });
+  } finally {
+    releaseReservation?.();
   }
 });
 

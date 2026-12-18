@@ -1,10 +1,13 @@
 import 'dotenv/config';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
 
 export function mailConfigured() {
-  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+  return Boolean(
+    (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS)
+    || process.env.RESEND_API_KEY
+    || process.env.SENDGRID_API_KEY
+    || process.env.BREVO_API_KEY,
+  );
 }
 
 function portalUrl() {
@@ -23,12 +26,8 @@ function escapeHtml(value: string) {
     .replace(/"/g, '&quot;');
 }
 
-function logoAttachment() {
-  return {
-    filename: 'orzo-logo.png',
-    path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../public/orzo-logo.png'),
-    cid: 'orzo-logo',
-  };
+function logoUrl() {
+  return `${portalUrl()}/orzo-logo.png`;
 }
 
 function passwordButton(email: string, label: string) {
@@ -70,7 +69,7 @@ function emailShell(input: { headline: string; intro: string; body: string }) {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:28px;overflow:hidden;box-shadow:0 18px 50px rgba(18,60,104,0.16);">
             <tr>
               <td style="background:linear-gradient(135deg,#102f52,#155b86 55%,#168b91);padding:32px 28px;text-align:center;">
-                <img src="cid:orzo-logo" alt="ORZO" width="92" height="92" style="display:block;margin:0 auto 14px;border-radius:46px;border:3px solid rgba(255,255,255,0.35);" />
+                <img src="${escapeHtml(logoUrl())}" alt="ORZO" width="92" height="92" style="display:block;margin:0 auto 14px;border-radius:46px;border:3px solid rgba(255,255,255,0.35);" />
                 <p style="margin:0;color:#a6eee4;font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;">ORZO Translation</p>
                 <h1 style="margin:10px 0 0;color:#ffffff;font-size:28px;line-height:1.2;">${escapeHtml(input.headline)}</h1>
               </td>
@@ -94,12 +93,124 @@ function emailShell(input: { headline: string; intro: string; body: string }) {
 </html>`;
 }
 
-async function deliver(input: { to: string; subject: string; text: string; html: string }) {
-  if (!mailConfigured()) {
-    throw new Error('Email is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS before creating accounts.');
+type OutboundMail = { to: string; subject: string; text: string; html: string };
+
+function fromAddress() {
+  const user = process.env.SMTP_USER || '';
+  const configured = process.env.MAIL_FROM || '';
+  if (configured) return configured;
+  if (user.includes('@')) return user;
+  return '';
+}
+
+class MailRefusal extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`The welcome email was refused by the mail service (${status}).`);
+    this.status = status;
   }
-  const fromAddress = process.env.MAIL_FROM || process.env.SMTP_USER;
-  const port = Number(process.env.SMTP_PORT || 587);
+}
+
+async function postJson(url: string, headers: Record<string, string>, body: unknown) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    console.error('Welcome email was refused:', response.status, detail.slice(0, 300));
+    throw new MailRefusal(response.status);
+  }
+}
+
+async function sendViaHttps(input: OutboundMail) {
+  try {
+    return await deliverViaHttps(input);
+  } catch (error) {
+    if (error instanceof MailRefusal && (error.status === 401 || error.status === 403)) return false;
+    throw error;
+  }
+}
+
+async function deliverViaHttps(input: OutboundMail) {
+  const host = (process.env.SMTP_HOST || '').toLowerCase();
+  const user = process.env.SMTP_USER || '';
+  const pass = process.env.SMTP_PASS || '';
+  const from = fromAddress();
+  const sender = `ORZO <${from}>`;
+  if (process.env.RESEND_API_KEY || host.includes('resend') || user === 'resend') {
+    if (!from) throw new Error('Set MAIL_FROM to the address that sends welcome email.');
+    await postJson('https://api.resend.com/emails', {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY || pass}`,
+    }, {
+      from: sender,
+      to: [input.to],
+      subject: input.subject,
+      text: input.text,
+      html: input.html,
+    });
+    return true;
+  }
+  if (process.env.SENDGRID_API_KEY || host.includes('sendgrid') || user.toLowerCase() === 'apikey') {
+    if (!from) throw new Error('Set MAIL_FROM to a verified sender address.');
+    await postJson('https://api.sendgrid.com/v3/mail/send', {
+      Authorization: `Bearer ${process.env.SENDGRID_API_KEY || pass}`,
+    }, {
+      personalizations: [{ to: [{ email: input.to }] }],
+      from: { email: from, name: 'ORZO' },
+      subject: input.subject,
+      content: [
+        { type: 'text/plain', value: input.text },
+        { type: 'text/html', value: input.html },
+      ],
+    });
+    return true;
+  }
+  if (process.env.BREVO_API_KEY || host.includes('brevo') || host.includes('sendinblue')) {
+    if (!from) throw new Error('Set MAIL_FROM to the address that sends welcome email.');
+    await postJson('https://api.brevo.com/v3/smtp/email', {
+      'api-key': process.env.BREVO_API_KEY || pass,
+    }, {
+      sender: { email: from, name: 'ORZO' },
+      to: [{ email: input.to }],
+      subject: input.subject,
+      htmlContent: input.html,
+      textContent: input.text,
+    });
+    return true;
+  }
+  if (host.includes('mailgun')) {
+    if (!from) throw new Error('Set MAIL_FROM to the address that sends welcome email.');
+    const domain = process.env.MAILGUN_DOMAIN || from.split('@')[1] || '';
+    const apiHost = host.includes('.eu.') ? 'https://api.eu.mailgun.net' : 'https://api.mailgun.net';
+    const body = new URLSearchParams({
+      from: sender,
+      to: input.to,
+      subject: input.subject,
+      text: input.text,
+      html: input.html,
+    });
+    const response = await fetch(`${apiHost}/v3/${domain}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Basic ${Buffer.from(`api:${pass}`).toString('base64')}` },
+      body,
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      console.error('Welcome email was refused:', response.status, detail.slice(0, 300));
+      throw new MailRefusal(response.status);
+    }
+    return true;
+  }
+  return false;
+}
+
+async function sendViaSmtp(input: OutboundMail, port: number) {
+  const from = fromAddress();
+  if (!from) throw new Error('Set MAIL_FROM to the address that sends welcome email.');
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port,
@@ -108,15 +219,44 @@ async function deliver(input: { to: string; subject: string; text: string; html:
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
   });
   await transporter.sendMail({
-    from: `ORZO <${fromAddress}>`,
+    from: `ORZO <${from}>`,
     to: input.to,
     subject: input.subject,
     text: input.text,
     html: input.html,
-    attachments: [logoAttachment()],
   });
+}
+
+async function deliver(input: OutboundMail) {
+  if (!mailConfigured() && !process.env.RESEND_API_KEY && !process.env.SENDGRID_API_KEY && !process.env.BREVO_API_KEY) {
+    throw new Error('Email is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS before creating accounts.');
+  }
+  if (await sendViaHttps(input)) return;
+
+  const host = process.env.SMTP_HOST || '';
+  const port = Number(process.env.SMTP_PORT || 587);
+  if (/gmail|googlemail/i.test(host) && [25, 465, 587].includes(port)) {
+    throw new Error('Welcome email was not sent. This server cannot open Gmail SMTP ports. Use Resend, SendGrid, or Brevo over HTTPS, or set SMTP_PORT to 2525 with a provider that listens there.');
+  }
+  const ports = [25, 465, 587].includes(port) ? [2525, port] : [port];
+  let lastError: Error | null = null;
+  for (const candidate of ports) {
+    try {
+      await sendViaSmtp(input, candidate);
+      return;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Welcome email was not sent.');
+    }
+  }
+  if ([25, 465, 587].includes(port)) {
+    throw new Error('Welcome email was not sent. This server cannot open SMTP ports 465 and 587. Use an HTTPS mail provider, or set SMTP_PORT to 2525.');
+  }
+  throw lastError || new Error('Welcome email was not sent.');
 }
 
 export async function sendCredentialEmail(input: {
