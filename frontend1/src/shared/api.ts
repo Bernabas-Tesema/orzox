@@ -389,6 +389,7 @@ export const api = {
 
   // Reports, Audit & Settings
   async listOrganizations(): Promise<{
+    emailConfigured?: boolean;
     organizations: Array<{
       organizationName: string;
       workplace?: string;
@@ -444,6 +445,7 @@ export const api = {
   }): Promise<{
     organizationName: string;
     message: string;
+    emailSent?: boolean;
     accounts: Array<{ id: string; fullName: string; email: string; clientAccountType?: string }>;
   }> {
     return request('/organizations', {

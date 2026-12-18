@@ -88,6 +88,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
   const [deskEmail, setDeskEmail] = useState('');
   const [deskPassword, setDeskPassword] = useState('');
   const [orgMessage, setOrgMessage] = useState<string | null>(null);
+  const [emailConfigured, setEmailConfigured] = useState<boolean | null>(null);
   const [orgError, setOrgError] = useState<string | null>(null);
   const [orgBusy, setOrgBusy] = useState(false);
   const [registeredOrgs, setRegisteredOrgs] = useState<Array<{
@@ -135,6 +136,7 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
   const loadRegistry = async () => {
     const [orgData, supervisorData] = await Promise.all([api.listOrganizations(), api.listSupervisors()]);
     setRegisteredOrgs(orgData.organizations);
+    if (typeof orgData.emailConfigured === 'boolean') setEmailConfigured(orgData.emailConfigured);
     setSupervisors(supervisorData.supervisors);
   };
 
@@ -580,7 +582,12 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
           <div className="grid gap-6 lg:grid-cols-2">
           <form onSubmit={registerOrganization} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-3">
             <h3 className="text-sm font-bold text-slate-900">Open an organization</h3>
-            <p className="text-xs text-slate-500">Each organization gets an admin account and a triage desk. Both sign-in details are emailed to the organization admin and are not shown here again.</p>
+            <p className="text-xs text-slate-500">Each organization gets an admin account and a triage desk. Each address receives its own welcome email when mail is set up on the server.</p>
+            {emailConfigured === false && (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                This server cannot send email yet. The account is still saved. Give each person the temporary password yourself until SMTP_HOST, SMTP_USER, and SMTP_PASS are set on the host.
+              </p>
+            )}
             <input
               value={orgName}
               onChange={(e) => {
@@ -623,7 +630,11 @@ export const PlatformAdminPortal: React.FC<PlatformAdminPortalProps> = ({
               {orgBusy ? 'Sending...' : 'Create accounts and email credentials'}
             </button>
             {orgError && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{orgError}</p>}
-            {orgMessage && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{orgMessage}</p>}
+            {orgMessage && (
+              <p className={`rounded-lg px-3 py-2 text-sm ${/not configured/i.test(orgMessage) ? 'border border-amber-200 bg-amber-50 text-amber-950' : 'bg-emerald-50 text-emerald-700'}`}>
+                {orgMessage}
+              </p>
+            )}
           </form>
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">

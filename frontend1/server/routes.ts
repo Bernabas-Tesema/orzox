@@ -1546,7 +1546,7 @@ router.get('/organizations', (req: Request, res: Response) => {
     groups.set(key, group);
   }
 
-  res.json({ organizations: [...groups.values()] });
+  res.json({ organizations: [...groups.values()], emailConfigured: mailConfigured() });
 });
 
 router.patch('/organizations/workplace', (req: Request, res: Response) => {
@@ -1590,13 +1590,13 @@ router.post('/organizations', async (req: Request, res: Response) => {
   } = req.body || {};
 
   if (!organizationName?.trim() || !adminName?.trim() || !adminEmail?.trim() || !deskEmail?.trim()) {
-    return res.status(400).json({ error: 'The welcome email was not sent. The organization name, admin email, and triage desk email are all required.' });
+    return res.status(400).json({ error: 'Organization name, admin name, admin email, and triage desk email are required.' });
   }
   if (String(adminEmail).trim().toLowerCase() === String(deskEmail).trim().toLowerCase()) {
-    return res.status(400).json({ error: 'The welcome email was not sent. The organization admin and the triage desk need two different email addresses.' });
+    return res.status(400).json({ error: 'The organization admin and the triage desk need two different email addresses.' });
   }
   if (!adminPassword || String(adminPassword).length < 6 || !deskPassword || String(deskPassword).length < 6) {
-    return res.status(400).json({ error: 'The welcome email was not sent. Each account needs a password of at least 6 characters.' });
+    return res.status(400).json({ error: 'Each account needs a password of at least 6 characters.' });
   }
 
   let created: ReturnType<typeof db.createOrganizationAccounts> | null = null;
@@ -1645,6 +1645,7 @@ router.post('/organizations', async (req: Request, res: Response) => {
     res.status(201).json({
       organizationName: created.admin.organizationName,
       message,
+      emailSent: mailConfigured(),
       accounts: [
         { id: created.admin.id, fullName: created.admin.fullName, email: created.admin.email, clientAccountType: created.admin.clientAccountType },
         { id: created.desk.id, fullName: created.desk.fullName, email: created.desk.email, clientAccountType: created.desk.clientAccountType },
@@ -1654,7 +1655,7 @@ router.post('/organizations', async (req: Request, res: Response) => {
     if (created) db.removeAccounts([created.admin.id, created.desk.id]);
     const message = err instanceof Error ? err.message : 'Could not create the accounts.';
     console.error('Organization email was not sent:', message);
-    const refused = /already registered|already exists|different email|not sent/i.test(message);
+    const refused = /already registered|already exists|different email/i.test(message);
     res.status(refused ? 400 : 502).json({ error: message });
   }
 });

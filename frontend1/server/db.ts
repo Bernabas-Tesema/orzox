@@ -918,14 +918,14 @@ class DatabaseStore {
     const adminEmail = input.adminEmail.trim().toLowerCase();
     const deskEmail = input.deskEmail.trim().toLowerCase();
     if (adminEmail === deskEmail) {
-      throw new Error('The welcome email was not sent. The organization admin and the triage desk need different emails.');
+      throw new Error('The organization admin and the triage desk need two different email addresses.');
     }
     const taken = this.users.some((user) => {
       const email = user.email.toLowerCase();
       return email === adminEmail || email === deskEmail;
     });
     if (taken) {
-      throw new Error('The welcome email was not sent. That email is already registered. Use a different email for the new account.');
+      throw new Error('That email is already registered. The earlier account was saved, so use a different email or share the temporary password you already chose.');
     }
 
     const now = new Date().toISOString();
