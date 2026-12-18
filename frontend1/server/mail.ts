@@ -123,6 +123,8 @@ async function sendViaGmailRelay(input: OutboundMail) {
         'x-orzo-mail-secret': signature,
       },
       body: JSON.stringify({
+        user: process.env.SMTP_USER || '',
+        pass,
         to: input.to,
         subject: input.subject,
         text: input.text,

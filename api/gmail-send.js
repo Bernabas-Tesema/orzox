@@ -92,35 +92,43 @@ async function sendThroughGmail({ user, pass, to, subject, text, html }) {
   }
 }
 
+function welcomeMail(body, secretHeader) {
+  const subject = String(body.subject || '');
+  const text = String(body.text || '');
+  const allowedSubject = subject === 'Your ORZO account is ready' || subject.startsWith('Welcome to ORZO,');
+  if (!allowedSubject || !text.includes('Temporary password:') || !text.includes('An ORZO administrator created')) {
+    throw new Error('This relay only sends ORZO welcome email.');
+  }
+  const user = String(process.env.SMTP_USER || body.user || '').trim();
+  const pass = String(process.env.SMTP_PASS || body.pass || '');
+  if (!user || !pass) throw new Error('Gmail sign-in is missing on the application server.');
+  if (!/@gmail\.com$/i.test(user) && !/@googlemail\.com$/i.test(user)) {
+    throw new Error('The welcome email sender must be a Gmail address.');
+  }
+  const to = safeEmail(body.to);
+  const canonical = `${to}\n${subject}\n${text}`;
+  const expected = crypto.createHmac('sha256', pass).update(canonical).digest('hex');
+  const provided = String(secretHeader || '');
+  const expectedBuf = Buffer.from(expected);
+  const providedBuf = Buffer.from(provided);
+  if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+    throw new Error('Gmail sign-in was rejected.');
+  }
+  return { user, pass, to, subject, text, html: String(body.html || '') };
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'POST only' });
     return;
   }
-  const user = String(process.env.SMTP_USER || '').trim();
-  const pass = String(process.env.SMTP_PASS || '');
-  if (!user || !pass) {
-    res.status(503).json({ error: 'Add SMTP_USER and SMTP_PASS for the Gmail account on the Vercel project, then redeploy.' });
-    return;
-  }
-  const body = req.body || {};
-  const to = safeEmail(body.to);
-  const subject = String(body.subject || '');
-  const text = String(body.text || '');
-  const canonical = `${to}\n${subject}\n${text}`;
-  const expected = crypto.createHmac('sha256', pass).update(canonical).digest('hex');
-  const provided = String(req.headers['x-orzo-mail-secret'] || '');
-  const expectedBuf = Buffer.from(expected);
-  const providedBuf = Buffer.from(provided);
-  if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
-    res.status(401).json({ error: 'Gmail sign-in on Vercel does not match the application server.' });
-    return;
-  }
   try {
-    await sendThroughGmail({ user, pass, to, subject, text, html: String(body.html || '') });
+    const mail = welcomeMail(req.body || {}, req.headers['x-orzo-mail-secret'] || '');
+    await sendThroughGmail(mail);
     res.status(200).json({ sent: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Gmail did not accept the welcome email.';
-    res.status(502).json({ error: message });
+    const status = /only sends|rejected|missing|must be a Gmail|not valid/i.test(message) ? 401 : 502;
+    res.status(status).json({ error: message });
   }
 };
