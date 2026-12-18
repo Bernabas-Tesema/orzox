@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 
 export function mailConfigured() {
@@ -95,12 +96,48 @@ function emailShell(input: { headline: string; intro: string; body: string }) {
 
 type OutboundMail = { to: string; subject: string; text: string; html: string };
 
+function gmailHost() {
+  return /gmail|googlemail/i.test(process.env.SMTP_HOST || '');
+}
+
 function fromAddress() {
   const user = process.env.SMTP_USER || '';
+  if (gmailHost() && user.includes('@')) return user.trim();
   const configured = process.env.MAIL_FROM || '';
   if (configured) return configured;
   if (user.includes('@')) return user;
   return '';
+}
+
+async function sendViaGmailRelay(input: OutboundMail) {
+  const pass = process.env.SMTP_PASS || '';
+  const url = process.env.GMAIL_RELAY_URL || 'https://orzox.vercel.app/api/gmail-send';
+  const canonical = `${input.to}\n${input.subject}\n${input.text}`;
+  const signature = crypto.createHmac('sha256', pass).update(canonical).digest('hex');
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-orzo-mail-secret': signature,
+      },
+      body: JSON.stringify({
+        to: input.to,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+      }),
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Gmail could not be reached.';
+    throw new Error(`Welcome email was not sent. ${message}`);
+  }
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body.error || `Welcome email was not sent (${response.status}).`);
+  }
 }
 
 class MailRefusal extends Error {
@@ -236,13 +273,13 @@ async function deliver(input: OutboundMail) {
   if (!mailConfigured() && !process.env.RESEND_API_KEY && !process.env.SENDGRID_API_KEY && !process.env.BREVO_API_KEY) {
     throw new Error('Email is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS before creating accounts.');
   }
+  if (gmailHost()) {
+    await sendViaGmailRelay(input);
+    return;
+  }
   if (await sendViaHttps(input)) return;
 
-  const host = process.env.SMTP_HOST || '';
   const port = Number(process.env.SMTP_PORT || 587);
-  if (/gmail|googlemail/i.test(host) && [25, 465, 587].includes(port)) {
-    throw new Error('Welcome email was not sent. This server cannot open Gmail SMTP ports. Use Resend, SendGrid, or Brevo over HTTPS, or set SMTP_PORT to 2525 with a provider that listens there.');
-  }
   const ports = [25, 465, 587].includes(port) ? [2525, port] : [port];
   let lastError: Error | null = null;
   for (const candidate of ports) {
