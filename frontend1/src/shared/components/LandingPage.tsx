@@ -46,11 +46,11 @@ const NAV = [
 
 const CHIPS = ['አማርኛ', 'English', 'Afaan Oromoo', 'Sidaamu Afoo', 'Wolayttatto', 'ትግርኛ'];
 
-type Service = { icon: LucideIcon; title: string; text: string };
+type Service = { icon: LucideIcon; title: string; text: string; image?: string; imageAlt?: string };
 
 const SERVICES: Service[] = [
-  { icon: Stethoscope, title: 'Healthcare & Clinics', text: 'Clear patient–doctor communication in Ethiopian hospitals, health centers, and maternal clinics.' },
-  { icon: Scale, title: 'Courts & Legal Aid', text: 'Accurate interpretation for federal and regional courts, woreda desks, and legal proceedings.' },
+  { icon: Stethoscope, title: 'Healthcare & Clinics', text: 'Clear patient–doctor communication in Ethiopian hospitals, health centers, and maternal clinics.', image: '/hospital-interpretation.jpg', imageAlt: 'Interpreter supporting a patient and doctor in an Ethiopian hospital' },
+  { icon: Scale, title: 'Courts & Legal Aid', text: 'Accurate interpretation for federal and regional courts, woreda desks, and legal proceedings.', image: '/court-interpretation.jpg', imageAlt: 'Interpreter supporting a hearing in an Ethiopian courtroom' },
   { icon: Landmark, title: 'Public & Kebele Services', text: 'Serve citizens across municipal offices, kebele/woreda desks, and civil registration.' },
   { icon: GraduationCap, title: 'Education & Universities', text: 'Support Ethiopian universities, schools, parent–teacher conferences, and academic advising.' },
   { icon: LifeBuoy, title: 'Immigration & Refugee Desks', text: 'Compassionate, accurate communication for border desks, IDPs, and humanitarian protection.' },
@@ -402,16 +402,27 @@ const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   key={service.title}
                   {...pageMotion}
                   transition={{ ...pageMotion.transition, delay: (index % 4) * 0.08 }}
-                  className={`group relative overflow-hidden p-7 transition duration-300 hover:-translate-y-1.5 ${
-                    index < 2 ? 'lg:col-span-3' : 'lg:col-span-2'
+                  className={`group relative overflow-hidden transition duration-300 hover:-translate-y-1.5 ${
+                    index < 2 ? 'lg:col-span-3' : 'p-7 lg:col-span-2'
                   } ${dark ? 'rounded-[2rem] rounded-bl-md bg-[#0F2B4D] text-white' : 'rounded-[2rem] rounded-br-md bg-white shadow-sm ring-1 ring-[#0A1B33]/5'}`}
                 >
-                  <span className={`absolute -right-8 -top-8 h-32 w-32 rounded-full transition-transform duration-500 group-hover:scale-150 ${dark ? 'bg-[#0E9384]/30' : 'bg-[#FBF1DA]'}`} />
-                  <span className={`relative grid h-14 w-14 place-items-center rounded-2xl ${dark ? 'bg-[#D9A23B] text-[#0A1B33]' : 'bg-[#0E9384] text-white'}`}>
-                    <Icon className="h-7 w-7" />
-                  </span>
-                  <h3 className="relative mt-6 text-xl font-bold">{service.title}</h3>
-                  <p className={`relative mt-2 leading-relaxed ${dark ? 'text-white/70' : 'text-[#0A1B33]/65'}`}>{service.text}</p>
+                  {service.image ? (
+                    <div className="relative h-56 overflow-hidden sm:h-64">
+                      <img src={service.image} alt={service.imageAlt || ''} className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105" />
+                      <div className={`absolute inset-0 mix-blend-multiply ${dark ? 'bg-[#0F2B4D]/45' : 'bg-[#0E9384]/25'}`} />
+                      <div className={`absolute inset-0 ${dark ? 'bg-gradient-to-t from-[#0F2B4D] via-[#0A1B33]/25 to-[#D9A23B]/20' : 'bg-gradient-to-t from-white via-[#0E9384]/10 to-[#0A1B33]/20'}`} />
+                      <span className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#0E9384] via-[#2BB5A6] to-[#D9A23B]" />
+                    </div>
+                  ) : (
+                    <span className={`absolute -right-8 -top-8 h-32 w-32 rounded-full transition-transform duration-500 group-hover:scale-150 ${dark ? 'bg-[#0E9384]/30' : 'bg-[#FBF1DA]'}`} />
+                  )}
+                  <div className={service.image ? 'p-7 pt-5' : ''}>
+                    <span className={`relative grid h-14 w-14 place-items-center rounded-2xl ${dark ? 'bg-[#D9A23B] text-[#0A1B33]' : 'bg-[#0E9384] text-white'}`}>
+                      <Icon className="h-7 w-7" />
+                    </span>
+                    <h3 className="relative mt-6 text-xl font-bold">{service.title}</h3>
+                    <p className={`relative mt-2 leading-relaxed ${dark ? 'text-white/70' : 'text-[#0A1B33]/65'}`}>{service.text}</p>
+                  </div>
                 </motion.li>
               );
             })}
