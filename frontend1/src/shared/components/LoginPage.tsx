@@ -51,12 +51,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           <EthiopianFlag className="w-4 h-3" />
           <span>ORZO Ethiopia</span>
         </div>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0A1B33] sm:text-[2.25rem]">Welcome back</h1>
-        <p className="mt-2 text-[15px] text-[#0A1B33]/60">Sign in to your workspace.</p>
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0A1B33]">Welcome back</h1>
+        <p className="mt-1 text-[15px] text-[#0A1B33]/60">Sign in to your workspace.</p>
 
-        <label className="mt-8 block">
-          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[#0A1B33]/55">Work email</span>
-          <span className="flex h-14 items-center gap-3 rounded-2xl border border-[#0A1B33]/10 bg-white px-4 transition focus-within:border-[#D9A23B] focus-within:ring-4 focus-within:ring-[#D9A23B]/20">
+        <label className="mt-5 block">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.14em] text-[#0A1B33]/55">Work email</span>
+          <span className="flex h-12 items-center gap-3 rounded-2xl border border-[#0A1B33]/10 bg-white px-4 transition focus-within:border-[#D9A23B] focus-within:ring-4 focus-within:ring-[#D9A23B]/20">
             <UserRound className="h-4 w-4 text-[#0E9384]" />
             <input
               type="email"
@@ -71,9 +71,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
           </span>
         </label>
 
-        <label className="mt-4 block">
-          <span className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[#0A1B33]/55">Password</span>
-          <span className="flex h-14 items-center gap-3 rounded-2xl border border-[#0A1B33]/10 bg-white px-4 transition focus-within:border-[#D9A23B] focus-within:ring-4 focus-within:ring-[#D9A23B]/20">
+        <label className="mt-3 block">
+          <span className="mb-1.5 block text-xs font-bold uppercase tracking-[0.14em] text-[#0A1B33]/55">Password</span>
+          <span className="flex h-12 items-center gap-3 rounded-2xl border border-[#0A1B33]/10 bg-white px-4 transition focus-within:border-[#D9A23B] focus-within:ring-4 focus-within:ring-[#D9A23B]/20">
             <Lock className="h-4 w-4 text-[#0E9384]" />
             <input
               type={showPassword ? 'text' : 'password'}
@@ -116,7 +116,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#D9A23B] font-bold text-[#0A1B33] shadow-lg shadow-[#D9A23B]/25 transition-all hover:bg-[#c4922e] disabled:opacity-70"
+          className="mt-5 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#D9A23B] font-bold text-[#0A1B33] shadow-lg shadow-[#D9A23B]/25 transition-all hover:bg-[#c4922e] disabled:opacity-70"
         >
           {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
           {isSubmitting ? 'Signing in...' : 'Sign in'}

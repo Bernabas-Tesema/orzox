@@ -78,8 +78,8 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
           <KeyRound className="h-4 w-4" />
           {required ? 'Required before you continue' : 'Update your password'}
         </div>
-        <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0A1B33]">Set your password</h2>
-        <p className="mt-2 text-sm text-[#0A1B33]/60">Signed in as {user.email}</p>
+        <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0A1B33]">Set your password</h2>
+        <p className="mt-1 text-sm text-[#0A1B33]/60">Signed in as {user.email}</p>
 
         <PasswordField
           label="Temporary password"
@@ -125,7 +125,7 @@ export const ChangePasswordPage: React.FC<ChangePasswordPageProps> = ({
         <button
           type="submit"
           disabled={busy || saved}
-          className="mt-7 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#D9A23B] text-sm font-bold text-[#0A1B33] shadow-lg shadow-[#D9A23B]/25 hover:bg-[#c4922e] disabled:opacity-60"
+          className="mt-4 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#D9A23B] text-sm font-bold text-[#0A1B33] shadow-lg shadow-[#D9A23B]/25 hover:bg-[#c4922e] disabled:opacity-60"
         >
           {saved ? 'Saved in your account' : busy ? 'Saving...' : 'Save my password'}
           {!busy && !saved && <ArrowRight className="h-4 w-4" />}
@@ -163,9 +163,9 @@ function PasswordField({
   autoComplete: string;
 }) {
   return (
-    <label className="mt-4 block">
-      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wide text-[#0A1B33]/55">{label}</span>
-      <span className="flex items-center gap-3 rounded-2xl border border-[#0A1B33]/10 bg-white px-4 py-3.5 focus-within:border-[#D9A23B] focus-within:ring-4 focus-within:ring-[#D9A23B]/20">
+    <label className="mt-2.5 block">
+      <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-[#0A1B33]/55">{label}</span>
+      <span className="flex h-11 items-center gap-3 rounded-2xl border border-[#0A1B33]/10 bg-white px-4 focus-within:border-[#D9A23B] focus-within:ring-4 focus-within:ring-[#D9A23B]/20">
         <LockKeyhole className="h-4 w-4 text-[#0E9384]" />
         <input
           type={shown ? 'text' : 'password'}
